@@ -1,0 +1,15 @@
+// coste de incluir los planos: paleta + 8 bits
+const fs=require('fs'),z=require('zlib'),I=require('./img.js'),{render}=require('./rend.js');
+exports.half=s=>{const t=I.make(s.w>>1,s.h>>1);for(let y=0;y<t.h;y++)for(let x=0;x<t.w;x++)for(let c=0;c<4;c++){let v=0;for(let a=0;a<4;a++)v+=s.d[((y*2+(a>>1))*s.w+x*2+(a&1))*4+c];t.d[(y*t.w+x)*4+c]=v/4}return t};
+const T=[];for(let i=0;i<256;i++){let c=i;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;T[i]=c>>>0}
+const crc=b=>{let c=~0>>>0;for(const x of b)c=T[(c^x)&255]^(c>>>8);return(~c)>>>0};
+const ch=(t,d)=>{const b=Buffer.alloc(12+d.length);b.writeUInt32BE(d.length);b.write(t,4,'latin1');d.copy(b,8);b.writeUInt32BE(crc(b.subarray(4,8+d.length)),8+d.length);return b};
+// corte de mediana sobre colores de 5-6 bits
+exports.pal=s=>{const H=new Map();const n=s.w*s.h;for(let i=0;i<n;i++){const a=s.d[i*4+3]<8;const k=a?0:(s.d[i*4]>>2<<12)|(s.d[i*4+1]>>2<<6)|(s.d[i*4+2]>>2);H.set(k,(H.get(k)||0)+1)}
+let B=[[...H].map(([k,c])=>[k>>12&63,k>>6&63,k&63,c,k])];const rng=b=>{let best=[0,0];for(let c=0;c<3;c++){let lo=64,hi=-1;for(const p of b){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c]}if(hi-lo>best[0])best=[hi-lo,c]}return best};
+let R=B.map(rng);while(B.length<256){let m=-1,v=0;B.forEach((b,i)=>{if(b.length<2)return;let c=0;for(const p of b)c+=p[3];const w=R[i][0]*Math.sqrt(Math.sqrt(c));if(w>v){v=w;m=i}});if(m<0)break;const b=B[m],c=R[m][1];b.sort((x,y)=>x[c]-y[c]);let tot=0;for(const p of b)tot+=p[3];let a=0,i=0;while(i<b.length-1&&a+b[i][3]<=tot/2){a+=b[i][3];i++}i=Math.max(1,i);const q=b.splice(i);B.push(q);R[m]=rng(b);R.push(rng(q))}
+const pl=Buffer.alloc(B.length*3),ix=new Map();B.forEach((b,i)=>{let t=0,r=[0,0,0];for(const p of b){t+=p[3];for(let c=0;c<3;c++)r[c]+=(p[c]*4+2)*p[3];ix.set(p[4],i)}for(let c=0;c<3;c++)pl[i*3+c]=ix.get(0)===i&&b.length===1?0:Math.min(255,r[c]/t)});
+const raw=Buffer.alloc((s.w+1)*s.h);for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const i=y*s.w+x;const k=s.d[i*4+3]<8?0:(s.d[i*4]>>2<<12)|(s.d[i*4+1]>>2<<6)|(s.d[i*4+2]>>2);raw[y*(s.w+1)+1+x]=ix.get(k)}
+const h=Buffer.alloc(13);h.writeUInt32BE(s.w);h.writeUInt32BE(s.h,4);h[8]=8;h[9]=3;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',h),ch('PLTE',pl),ch('IDAT',z.deflateSync(raw,{level:9})),ch('IEND',Buffer.alloc(0))])};
+if(require.main===module){let tot=0;for(const n of['SeedShop','ScienceHouse','SamHouse','HaleyHouse','JoshHouse','Saloon','AnimalShop','Hospital','HarveyRoom','ArchaeologyHouse','CommunityCenter_Refurbished','ManorHouse','SebastianRoom','LeahHouse','ElliottHouse','JojaMart','Trailer','Blacksmith','FishShop','SandyHouse','Tent','Mine','WizardHouse','Sewer','Sunroom']){try{const b=exports.pal(render(n));tot+=b.length;console.log(n,b.length>>10)}catch(e){console.log(n,e.message)}}
+for(const n of['Town','Beach','Mountain','Forest','Railroad','BusStop','Desert','Desert-Festival','Island_S','Island_N','Island_E','Island_Shrine','Island_Hut','LeoTreeHouse']){try{const b=exports.pal(exports.half(render(n)));tot+=b.length;console.log('1/2',n,b.length>>10);if(n==='Town')fs.writeFileSync('view/t8.png',b)}catch(e){console.log(n,e.message)}}console.log('total',tot>>10)}

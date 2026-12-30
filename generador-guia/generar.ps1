@@ -1,0 +1,21 @@
+# Crea la guia a partir del juego instalado: extrae datos e imagenes, los procesa y los une en un HTML.
+# No sobrescribe la guia actual salvo que se lo pidas:  generar.ps1 -Salida ..\..\guia-stardew\index.html
+param([string]$Juego = "F:\SteamLibrary\steamapps\common\Stardew Valley", [string]$Salida = "$PSScriptRoot\trabajo\index.html")
+$ErrorActionPreference = 'Stop'
+if (-not (Test-Path "$Juego\Stardew Valley.dll")) { Write-Host "No encuentro el juego en $Juego. Usa: generar.ps1 -Juego <carpeta>"; exit 1 }
+$Salida = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Salida)
+$v = (Get-Item "$Juego\Stardew Valley.dll").VersionInfo.FileVersion; $version = ($v -split '\.')[0..2] -join '.'
+$t = "$PSScriptRoot\trabajo"; $csc = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+New-Item -ItemType Directory -Force "$t\json", "$t\tex", "$t\view" | Out-Null
+$refs = Get-ChildItem $Juego -Filter *.dll | Where-Object { $_.Name -match '^(System\.|MonoGame\.Framework)' -and $_.Name -notmatch 'Native' } | ForEach-Object { "/r:`"$($_.FullName)`"" }
+& $csc /nologo /nostdlib /noconfig /nowarn:1701,1702 /target:exe "/out:$t\Extraer.dll" @refs "$PSScriptRoot\Extraer.cs"
+if ($LASTEXITCODE) { throw 'Fallo al compilar el extractor' }
+Copy-Item "$Juego\MonoGame.Framework.dll", "$Juego\StardewValley.GameData.dll" $t -Force
+'{"runtimeOptions":{"tfm":"net6.0","framework":{"name":"Microsoft.NETCore.App","version":"6.0.0"}}}' | Out-File -Encoding ascii "$t\Extraer.runtimeconfig.json"
+Write-Host "Extrayendo datos de Stardew Valley $version..."
+dotnet "$t\Extraer.dll" "$Juego\Content" $t "$PSScriptRoot\lista.txt"
+if ($LASTEXITCODE) { throw 'Fallo al extraer' }
+Copy-Item "$PSScriptRoot\*.js", "$PSScriptRoot\tpl.html" $t -Force
+Push-Location $t
+try { foreach ($paso in 'medidas.js', 'build.js') { cmd /c "node $paso < nul > $paso.log"; if ($LASTEXITCODE) { throw "Fallo en $paso" } }; node empaquetar.js $version $Salida; if ($LASTEXITCODE) { throw 'Fallo al empaquetar' } }
+finally { Pop-Location }

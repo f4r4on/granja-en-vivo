@@ -1,0 +1,267 @@
+// Banco de pruebas: abre una COPIA de una partida con las clases reales del juego, sin ventana ni SMAPI.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Serialization;
+using System.Threading;
+using GranjaEnVivo;
+using Microsoft.Xna.Framework;
+using StardewValley;
+using StardewValley.TerrainFeatures;
+using StardewValley.Tools;
+
+static class Arranque
+{
+    static int Main(string[] a)
+    {
+        AppDomain.CurrentDomain.AssemblyResolve += delegate(object s, ResolveEventArgs e)
+        {
+            string n = new AssemblyName(e.Name).Name + ".dll";
+            foreach (string d in new[] { a[0], a[1] }) { string p = Path.Combine(d, n); if (File.Exists(p)) return Assembly.LoadFrom(p); }
+            return null;
+        };
+        Directory.SetCurrentDirectory(a[0]);
+        return Banco.Correr(a);
+    }
+}
+
+static class Banco
+{
+    static int fallos;
+    static void Ver(string que, bool bien, string extra = "") { if (!bien) fallos++; Console.WriteLine((bien ? "OK    " : "FALLO ") + que + " " + extra); }
+
+    class Servicios : IServiceProvider { public object GetService(Type t) { return null; } }
+
+    /// <summary>Sin tarjeta gráfica: las texturas se sustituyen por objetos vacíos.</summary>
+    class Contenido : LocalizedContentManager
+    {
+        public Contenido(string r) : base(new Servicios(), r) { }
+        static bool Tex(Type t) { return t == typeof(Microsoft.Xna.Framework.Graphics.Texture2D); }
+        static T Vacia<T>() { object o = FormatterServices.GetUninitializedObject(typeof(T)); GC.SuppressFinalize(o); return (T)o; }
+        public override T Load<T>(string n) { return Tex(typeof(T)) ? Vacia<T>() : base.Load<T>(n); }
+        public override T Load<T>(string n, LanguageCode l) { return Tex(typeof(T)) ? Vacia<T>() : base.Load<T>(n, l); }
+        public override LocalizedContentManager CreateTemporary() { return new Contenido(this.RootDirectory); }
+    }
+
+    class SinPantalla : xTile.Display.IDisplayDevice
+    {
+        public void LoadTileSheet(xTile.Tiles.TileSheet t) { } public void DisposeTileSheet(xTile.Tiles.TileSheet t) { }
+        public void BeginScene(Microsoft.Xna.Framework.Graphics.SpriteBatch b) { } public void SetClippingRegion(xTile.Dimensions.Rectangle r) { }
+        public void DrawTile(xTile.Tiles.Tile t, xTile.Dimensions.Location l, float d) { } public void EndScene() { }
+    }
+
+    static void Poner(Type t, string campo, object v, object en = null)
+    {
+        FieldInfo f = t.GetField(campo, BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        if (f == null) throw new Exception("sin campo " + campo); f.SetValue(en, v);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static int Correr(string[] a)
+    {
+        var g = (Game1)FormatterServices.GetUninitializedObject(typeof(Game1));
+        GC.SuppressFinalize(g);
+        Game1.game1 = g;
+        var locs = new List<GameLocation>(); Poner(typeof(Game1), "_locations", locs, g);
+        Game1.content = new Contenido(Path.Combine(a[0], "Content"));
+        LocalizedContentManager.CurrentLanguageCode = LocalizedContentManager.LanguageCode.es;
+        Game1.netWorldState = new Netcode.NetRoot<StardewValley.Network.NetWorldState>(new StardewValley.Network.NetWorldState());
+        foreach (string m in new[] { "objectData", "bigCraftableData", "cropData", "characterData", "toolData", "buildingData", "farmAnimalData", "weaponData", "shirtData", "pantsData", "mannequinData", "fruitTreeData", "floorPathData", "jukeboxTrackData", "petData", "locationData" })
+        {
+            try
+            {
+                FieldInfo f = typeof(Game1).GetField(m, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+                string cargador = new Dictionary<string, string> { { "objectData", "Objects" }, { "bigCraftableData", "BigCraftables" }, { "cropData", "Crops" }, { "characterData", "Characters" }, { "toolData", "Tools" }, { "buildingData", "Buildings" }, { "farmAnimalData", "FarmAnimals" }, { "weaponData", "Weapons" }, { "shirtData", "Shirts" }, { "pantsData", "Pants" }, { "mannequinData", "Mannequins" }, { "fruitTreeData", "FruitTrees" }, { "floorPathData", "FloorsAndPaths" }, { "jukeboxTrackData", "JukeboxTracks" }, { "petData", "Pets" }, { "locationData", "Locations" } }[m];
+                f.SetValue(null, typeof(DataLoader).GetMethod(cargador).Invoke(null, new object[] { Game1.content }));
+            }
+            catch (Exception e) { Console.WriteLine("  datos " + m + ": " + (e.InnerException ?? e).Message); }
+        }
+        typeof(ItemRegistry).GetMethod("RegisterItemTypes", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic).Invoke(null, null);
+        CraftingRecipe.InitShared();
+        Poner(typeof(Game1), "_player", new Farmer());
+        g.xTileContent = new Contenido(Path.Combine(a[0], "Content")); Game1.mapDisplayDevice = new SinPantalla();
+        Game1.random = new Random(1); Poner(typeof(Game1), "locationContextData", DataLoader.LocationContexts(Game1.content));
+        SaveGame sg;
+        using (var s = File.OpenRead(a[2])) sg = (SaveGame)SaveGame.serializer.Deserialize(s);
+        Console.WriteLine("Partida: " + sg.player.Name + " / " + sg.player.farmName.Value + ", dia " + sg.dayOfMonth + " " + sg.currentSeason + " año " + sg.year + ", " + sg.locations.Count + " lugares");
+        locs.AddRange(sg.locations);
+        Poner(typeof(Game1), "_player", sg.player);
+        try { Game1.serverHost = new StardewValley.Network.NetFarmerRoot(sg.player); } catch (Exception e) { Console.WriteLine("  serverHost: " + e.Message); }
+        Game1.dayOfMonth = sg.dayOfMonth; Game1.year = sg.year; Game1.season = (Season)Enum.Parse(typeof(Season), sg.currentSeason, true); Game1.timeOfDay = 600; Game1.uniqueIDForThisGame = sg.uniqueIDForThisGame;
+        Game1.buffsDisplay = (StardewValley.Menus.BuffsDisplay)FormatterServices.GetUninitializedObject(typeof(StardewValley.Menus.BuffsDisplay));
+        foreach (GameLocation l in locs) foreach (NPC n in l.characters) n.currentLocation = l;
+        Farmer yo = Game1.player; yo.buffs.SetOwner(yo); yo.currentLocation = Game1.getLocationFromName("Farm");
+        var lector = new Lector(delegate(string q, Exception e) { fallos++; Console.WriteLine("FALLO " + q + " " + e); });
+        string json = lector.Leer();
+        File.WriteAllText(a[3], json);
+        Console.WriteLine("estado: " + json.Length + " bytes");
+        if (a.Length > 4)
+        {
+            // Solo anotar el guardado: probar.ps1 -Anotar <carpeta del mod>
+            // El banco no arranca el tiempo ni la suerte del día: se toman del archivo. El tiempo de mañana no se anota.
+            string tiempo = sg.isLightning ? "Storm" : sg.isRaining ? "Rain" : sg.isSnowing ? "Snow" : sg.isDebrisWeather ? "Wind" : "Sun";
+            json = System.Text.RegularExpressions.Regex.Replace(json, "\"tiempo\":\"[^\"]*\"", "\"tiempo\":\"" + tiempo + "\"");
+            json = System.Text.RegularExpressions.Regex.Replace(json, "\"suerte\":[-0-9.]+", "\"suerte\":" + sg.dailyLuck.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            new Guardado(a[4], Program.GetSavesFolder()).Anotar(Game1.uniqueIDForThisGame.ToString(), json);
+            Console.WriteLine("Guardado anotado en " + a[4]); return 0;
+        }
+        Pruebas(lector, a);
+        Console.WriteLine(fallos == 0 ? "TODO BIEN" : fallos + " FALLOS");
+        return fallos;
+    }
+
+    static HoeDirt Plantar(GameLocation l, int x, int y, string semilla, int agua, int noches)
+    {
+        var t = new HoeDirt(agua, l); var p = new Vector2(x, y);
+        l.terrainFeatures.Remove(p); l.objects.Remove(p); l.terrainFeatures.Add(p, t);
+        t.crop = new Crop(semilla, x, y, l);
+        for (int i = 0; i < noches; i++) t.crop.newDay(1);
+        return t;
+    }
+
+    static void Pruebas(Lector lector, string[] a)
+    {
+        Farmer yo = Game1.player; GameLocation inv = Game1.getLocationFromName("Greenhouse"); Farm granja = Game1.getFarm();
+        // 1. Crecimiento: el juego hace crecer cada cultivo y debe madurar justo el día anunciado
+        int n = 0, mal = 0; string cuales = "";
+        foreach (var par in Game1.cropData)
+        {
+            var t = Plantar(inv, 5, 5, par.Key, 1, 0);
+            if (t.crop == null || t.crop.phaseDays.Count == 0) continue;
+            if (t.crop.isWildSeedCrop() || t.crop.replaceWithObjectOnFullGrown.Value != null) continue;
+            for (int parcial = 0; parcial < 40; parcial++)
+            {
+                int dicho = t.readyForHarvest() ? 0 : Lector.DiasQueFaltan(t.crop), real = 0;
+                if (dicho == 0) break;
+                var copia = Plantar(inv, 6, 5, par.Key, 1, parcial);
+                while (!copia.readyForHarvest() && real < 60) { copia.crop.newDay(1); real++; }
+                n++; if (real != dicho) { mal++; cuales += par.Key + "@" + parcial + ":" + dicho + "/" + real + " "; }
+                t.crop.newDay(1);
+            }
+            if (t.crop.RegrowsAfterHarvest())
+            {
+                t.crop.fullyGrown.Value = true; t.crop.dayOfCurrentPhase.Value = t.crop.GetData().RegrowDays;
+                int dicho = Lector.DiasQueFaltan(t.crop), real = 0; while (!t.readyForHarvest() && real < 60) { t.crop.newDay(1); real++; }
+                n++; if (real != dicho) { mal++; cuales += par.Key + " rebrote "; }
+            }
+        }
+        inv.terrainFeatures.Clear();
+        Ver("dias que faltan (" + n + " casos)", mal == 0 && n > 200, cuales);
+
+        Game1.currentLocation = granja;
+        // 2. Recuento
+        granja.terrainFeatures.Clear();
+        for (int i = 0; i < 12; i++) Plantar(granja, 60 + i, 20, "472", 0, 1);          // chirivías secas
+        for (int i = 0; i < 5; i++) Plantar(granja, 60 + i, 21, "474", 1, 2);           // coliflor regada
+        for (int i = 0; i < 8; i++) Plantar(granja, 60 + i, 22, "472", 0, 4);           // chirivías listas
+        for (int i = 0; i < 3; i++) Plantar(granja, 60 + i, 23, "472", 0, 1).crop.dead.Value = true;
+        for (int i = 0; i < 6; i++) Plantar(inv, 5 + i, 6, "479", 0, 3);                // melones en invernadero
+        var maceta = new StardewValley.Objects.IndoorPot(new Vector2(3, 3)); inv.objects.Remove(new Vector2(3, 3)); inv.objects.Add(new Vector2(3, 3), maceta);
+        maceta.hoeDirt.Value.crop = new Crop("472", 3, 3, inv); maceta.hoeDirt.Value.state.Value = 0;
+        Resumen r = lector.Contar();
+        Ver("recuento", r.Total == 32 && r.Listas == 8 && r.PorRegar == 12 + 6 + 1 && r.Muertas == 3, r.Total + " total, " + r.Listas + " listas, " + r.PorRegar + " por regar, " + r.Muertas + " muertas");
+
+        // 3. Caja de ventas: calidad y profesiones
+        var caja = granja.getShippingBin(yo); caja.Clear();
+        caja.Add(ItemRegistry.Create("(O)24", 10)); caja.Add(ItemRegistry.Create("(O)24", 5, 2)); caja.Add(ItemRegistry.Create("(O)190", 2));
+        Ver("caja sin profesion", lector.Leer().Contains("\"caja\":{\"total\":960,"), "10x35 + 5x52 + 2x175 = 960");
+        yo.professions.Add(Farmer.tiller);
+        Ver("caja con Labrador (+10 %)", lector.Leer().Contains("\"caja\":{\"total\":1049,") || lector.Leer().Contains("\"caja\":{\"total\":1054,"), Trozo(lector.Leer(), "\"caja\"", 40));
+        yo.professions.Remove(Farmer.tiller);
+
+        // 4. Energía: 270 a 2 por uso son 135 usos, y el 135 deja la energía a 0
+        Ver("energia regadera basica", Riego.Usos(270, Riego.Coste(0, 0, false)) == 134);
+        Ver("energia nivel 10", Riego.Usos(270, Riego.Coste(0, 10, false)) == 269);
+        Ver("energia iridio cargada", Riego.Usos(270, Riego.Coste(4, 10, false)) == 29 && Riego.Coste(4, 10, false) == 9);
+        Ver("energia eficiente", Riego.Usos(5, Riego.Coste(0, 0, true)) == -1 && Riego.Usos(0, 2) == 0);
+        var regadera = (WateringCan)yo.Items.First(i => i is WateringCan);
+        MethodInfo casillas = typeof(Tool).GetMethod("tilesAffected", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        bool iguales = true;
+        for (int p = 0; p < 6; p++) iguales &= ((List<Vector2>)casillas.Invoke(regadera, new object[] { new Vector2(20, 20), p, yo })).Count == Riego.Casillas[p];
+        Ver("casillas por carga, segun el juego", iguales);
+
+        // 5. Escena de ejemplo para el panel
+        regadera.UpgradeLevel = 2; regadera.WaterLeft = 23; yo.Stamina = 61; yo.Money = 3480; Game1.timeOfDay = 940; Game1.weatherForTomorrow = "Rain"; Game1.dayOfMonth = 24;
+        Plantar(granja, 70, 25, "474", 0, 1);
+        File.WriteAllText(a[3].Replace(".json", "-ejemplo.json"), lector.Leer());
+        var reloj = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 50; i++) lector.Leer();
+        Ver("lectura rapida", reloj.ElapsedMilliseconds / 50.0 < 16, (reloj.ElapsedMilliseconds / 50.0) + " ms");
+
+        // 6. Servidor
+        string panel = Path.Combine(a[1], "panel.html"); var s = new Servidor(8799, panel, Path.Combine(a[1], "no-existe.js"), Console.WriteLine); s.Iniciar(); s.Estado = "{\"listo\":true}";
+        Ver("nadie mira al empezar", !s.AlguienMira);
+        using (var c = new System.Net.Http.HttpClient())
+        {
+            Ver("GET /estado", c.GetStringAsync("http://localhost:8799/estado").Result == "{\"listo\":true}" && s.AlguienMira);
+            Ver("POST rechazado", (int)c.PostAsync("http://localhost:8799/estado", new System.Net.Http.StringContent("x")).Result.StatusCode == 405);
+            Ver("sin guardado", c.GetStringAsync("http://localhost:8799/guardado.js").Result == "");
+            Ver("ruta rara", (int)c.GetAsync("http://localhost:8799/..%2fmanifest.json").Result.StatusCode >= 400);
+            Ver("panel", !File.Exists(panel) || c.GetStringAsync("http://localhost:8799/").Result.Contains("vivo"));
+            var m = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Get, "http://localhost:8799/estado"); m.Headers.Host = "otra.web";
+            Ver("otro host rechazado", (int)c.SendAsync(m).Result.StatusCode >= 400);
+        }
+        s.Parar();
+
+        // 7. El mod completo con un SMAPI simulado
+        var h = new Ayudante { DirectoryPath = Path.Combine(Path.GetDirectoryName(a[3]), "mod") }; Directory.CreateDirectory(h.DirectoryPath);
+        string yaEstaba = Path.Combine(h.DirectoryPath, "guardado.js"); if (File.Exists(yaEstaba)) File.Delete(yaEstaba);
+        string abierta = null; ModEntry.Abrir = delegate(string u) { abierta = u; }; StardewModdingAPI.Mod.M = h; Game1.hudMessages = new List<HUDMessage>();
+        string esc = Path.Combine(h.DirectoryPath, "Escritorio de prueba"); Directory.CreateDirectory(esc); ModEntry.Escritorio = esc;
+        string lnk = Path.Combine(esc, AccesoDirecto.Nombre); File.Delete(lnk); File.Delete(Path.Combine(h.DirectoryPath, "acceso-directo-creado.txt"));
+        File.Copy(Path.Combine(a[1], "GranjaEnVivo.Juego.dll"), Path.Combine(h.DirectoryPath, "GranjaEnVivo.Juego.dll"), true);
+        File.Copy(Path.Combine(a[1], "Mi granja.exe"), Path.Combine(h.DirectoryPath, "Mi granja.exe"), true);
+        var mod = new ModEntry(); mod.Entry(h);
+        Ver("acceso directo creado", File.Exists(lnk)); File.Delete(lnk);
+        Ver("no reaparece si se borra", AccesoDirecto.CrearSiEsLaPrimeraVez(h.DirectoryPath, esc) == null && !File.Exists(lnk));
+        Thread.Sleep(4600);
+        Ver("abre el panel al arrancar", abierta == "http://localhost:8731/", abierta);
+        File.WriteAllText(Path.Combine(h.DirectoryPath, "config.json"), "{ \"Puerto\": 8731 }"); // otro puerto: el 8732 puede tener una pestaña real mirando
+        Ver("lanzador con el juego abierto", Lanzador(h.DirectoryPath) == "http://localhost:8731/");
+        File.WriteAllText(Path.Combine(h.DirectoryPath, "config.json"), "{ \"Puerto\": 8799 }");
+        Ver("lanzador con el juego cerrado", Lanzador(h.DirectoryPath).EndsWith("panel.html")); File.Delete(Path.Combine(h.DirectoryPath, "config.json"));
+        h.Inicio();
+        Ver("avisos al empezar el dia", Game1.hudMessages.Count == 2, string.Join(" / ", Game1.hudMessages.Select(m => m.message)));
+        using (var c = new System.Net.Http.HttpClient())
+        {
+            string e = c.GetStringAsync("http://localhost:8731/estado").Result;
+            Ver("estado publicado por el mod", e.StartsWith("{\"listo\":true") && e.Contains("\"porRegar\":20"));
+            yo.Money = 99; h.Segundo(); Ver("se actualiza cada segundo", c.GetStringAsync("http://localhost:8731/estado").Result.Contains("\"dinero\":99,"));
+            string gu = c.GetStringAsync("http://localhost:8731/guardado.js").Result;
+            Ver("guardado al empezar el dia", gu.StartsWith("window.GUARDADAS=[{\"guardado\":\"") && gu.Contains("\"porRegar\":20") && !gu.Contains("\"dinero\":99,"));
+            h.Titulo(); Ver("al volver al titulo", c.GetStringAsync("http://localhost:8731/estado").Result == "{\"listo\":false}");
+        }
+        Game1.timeOfDay = 1750; h.Hora(); Ver("sin aviso antes de hora", Game1.hudMessages.Count == 2);
+        Game1.timeOfDay = 1800; h.Hora(); Ver("recordatorio de las 18:00", Game1.hudMessages.Count == 3, Game1.hudMessages.Last().message);
+        Ver("sin errores en el registro", h.Errores == 0);
+    }
+
+    class Ayudante : StardewModdingAPI.IModHelper, StardewModdingAPI.IMonitor, StardewModdingAPI.Events.IModEvents, StardewModdingAPI.Events.IGameLoopEvents, StardewModdingAPI.IInputHelper, StardewModdingAPI.Events.IDisplayEvents, StardewModdingAPI.Events.IInputEvents
+    {
+        public string DirectoryPath { get; set; } public int Errores;
+        public StardewModdingAPI.Events.IModEvents Events { get { return this; } }
+        public StardewModdingAPI.Events.IGameLoopEvents GameLoop { get { return this; } }
+        public StardewModdingAPI.IInputHelper Input { get { return this; } } public void Suppress(StardewModdingAPI.SButton b) { }
+        StardewModdingAPI.Events.IInputEvents StardewModdingAPI.Events.IModEvents.Input { get { return this; } } public StardewModdingAPI.Events.IDisplayEvents Display { get { return this; } }
+        public event EventHandler<StardewModdingAPI.Events.RenderedActiveMenuEventArgs> RenderedActiveMenu; public event EventHandler<StardewModdingAPI.Events.ButtonPressedEventArgs> ButtonPressed;
+        public T ReadConfig<T>() where T : class, new() { T c = new T(); ((Config)(object)c).Puerto = 8731; return c; }
+        public void Log(string m, StardewModdingAPI.LogLevel n) { if (n >= StardewModdingAPI.LogLevel.Warn) Errores++; Console.WriteLine("  [mod] " + m); }
+        public event EventHandler<StardewModdingAPI.Events.OneSecondUpdateTickedEventArgs> OneSecondUpdateTicked;
+        public event EventHandler<StardewModdingAPI.Events.DayStartedEventArgs> DayStarted;
+        public event EventHandler<StardewModdingAPI.Events.TimeChangedEventArgs> TimeChanged;
+        public event EventHandler<StardewModdingAPI.Events.ReturnedToTitleEventArgs> ReturnedToTitle;
+        public void Inicio() { DayStarted(this, null); } public void Segundo() { OneSecondUpdateTicked(this, null); }
+        public void Hora() { TimeChanged(this, new StardewModdingAPI.Events.TimeChangedEventArgs()); } public void Titulo() { ReturnedToTitle(this, null); }
+    }
+
+    static string Lanzador(string carpeta)
+    {
+        string f = Path.Combine(carpeta, "destino.txt"); File.Delete(f);
+        System.Diagnostics.Process.Start(Path.Combine(carpeta, "Mi granja.exe"), "--decir \"" + f + "\"").WaitForExit(15000);
+        return File.Exists(f) ? File.ReadAllText(f) : "";
+    }
+
+    static string Trozo(string s, string de, int n) { int i = s.IndexOf(de); return i < 0 ? "" : s.Substring(i, n); }
+}

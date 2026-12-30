@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><!--VERSION-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía de la granja · Stardew Valley</title>
+<style>
+:root{--ink:#4a1d0c;--ink2:#85481f;--paper:#ffe3ab;--paper2:#fbd08c;--line:#d99a55;--wood:#b1602a;--dark:#5b2b2a;--green:#1f7a2e;--red:#b32a1c;--blue:#235a9c;--purple:#7a2fa0;--bg:#0c4a14}[data-season="2"]{--bg:#5a3a10}[data-season="3"]{--bg:#1f63b4}
+/*UI*/
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scrollbar-gutter:stable;scrollbar-color:var(--wood) #12381b}
+body{margin:0;color:var(--ink);background:var(--bg);font:600 15px/1.45 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+canvas.px{image-rendering:pixelated;display:block}
+.u{display:inline-block;image-rendering:pixelated;background-repeat:no-repeat;background-size:100% 100%;vertical-align:-2px;flex:none}
+.coin{width:14px;height:15px;background-image:var(--coin)}.heart{width:21px;height:18px;background-image:var(--heart);vertical-align:-3px}
+.sea{width:24px;height:16px;vertical-align:-3px}
+.star{width:16px;height:16px}
+.ic{display:inline-block;flex:none;background-image:var(--items);background-repeat:no-repeat;image-rendering:pixelated}
+.icb{display:inline-grid;place-items:center;flex:none}
+.face{background-image:var(--faces);image-rendering:pixelated;background-size:800% auto;flex:none}
+/* cabecera */
+header{position:relative;overflow:hidden;background:linear-gradient(#4aa8f0,#a9e2ff 75%);padding:22px 16px 130px}
+header::after{content:"";position:absolute;inset:auto 0 0;height:149px;background:linear-gradient(transparent 55%,var(--bg)),var(--h,var(--hill)) 50% 100% repeat-x;image-rendering:pixelated}
+[data-season="1"] header{background:linear-gradient(#1c86e8,#8fe0ff 75%)}
+[data-season="2"] header{background:linear-gradient(#e08a4e,#ffe0a6 75%)}[data-season="2"]{--h:var(--hillf)}
+[data-season="3"] header{background:linear-gradient(#7f9fd8,#e4f2ff 75%)}[data-season="3"]{--h:var(--hillw)}
+.cloud{position:absolute;top:10px;left:0;width:312px;height:120px;background:var(--cloud);background-size:100% 100%;image-rendering:pixelated;transform:translateX(58vw)}
+.cloud+.cloud{top:50px;transform:translateX(6vw)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.top{position:relative;z-index:1;max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.box{border:18px solid;border-image:var(--box) 6 fill/18px;image-rendering:pixelated}
+.box>*{margin-inline:0}
+.brand{padding:4px 10px;max-width:100%}.sh canvas,.room canvas{max-width:100%;height:auto!important}.brand canvas{max-width:100%;height:auto!important}.brand h1{margin:0}
+.cal{padding:0 4px;display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.cal .ss{display:flex;gap:4px}.ss button{border:2px solid transparent;background:none;border-radius:4px;padding:5px;cursor:pointer;line-height:0}.ss button .u{width:36px;height:24px}
+.ss button[aria-pressed=true]{border-color:var(--wood);background:#fff3cf}
+.day{display:flex;align-items:center;gap:6px}.day b{min-width:62px;text-align:center}
+/* botones */
+.btn{border:9px solid;border-image:var(--btn) 3 fill/9px;image-rendering:pixelated;background:none;padding:0 6px;cursor:pointer;color:var(--ink);font-weight:700;min-height:36px}
+.btn:hover{filter:brightness(1.1)}.btn[aria-pressed=true]{filter:hue-rotate(58deg) saturate(.75) brightness(1.15)}
+.btn.s{padding:0 2px;min-height:30px;line-height:1}
+/* pestañas */
+main{position:relative;max-width:1240px;margin:-112px auto 40px;padding:0 12px}
+nav{display:grid;grid-template-columns:3fr 4fr 3fr;gap:8px 18px;padding:0 4px 4px}
+nav .gt{display:block;color:var(--ink2);font-size:13px;margin:0 0 4px 2px}
+nav .gs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#nav button{flex-direction:column;gap:3px;font-size:14px;text-align:center;padding-inline:2px}
+nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:5px 6px;border:3px solid var(--line);border-radius:3px;background:#fff0cb;cursor:pointer;font-weight:700;line-height:1.15;text-align:left}
+nav button:hover{background:#ffdf9c}nav button[aria-selected=true]{background:var(--wood);border-color:#7d3d15;color:#fff6dc}
+.sh{margin:2px 0 12px}.sh h2{margin:0}.sh p{margin:4px 0 0;color:var(--ink2);max-width:85ch}
+.box.panel,.box.nav{border-image:var(--box) 6/18px;background:linear-gradient(#ffd789,#ffd789) padding-box}.panel{padding:6px 8px 14px;min-height:60vh}
+section[hidden]{display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 12px}
+.bar label.ck{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+input[type=search],select{border:3px solid var(--wood);background:#fff6dc;border-radius:3px;padding:7px 10px;min-height:40px;max-width:100%}
+input[type=search]{flex:1 1 240px}
+input[type=checkbox]{width:20px;height:20px;accent-color:#3f9a2f;margin:0;flex:none}
+input[type=range]{accent-color:var(--wood)}
+.note{color:var(--ink2);margin:6px 0;font-size:14px;max-width:85ch}
+details.prof{border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:8px 12px;margin-bottom:10px}
+details.prof summary{cursor:pointer}details.prof div{display:flex;flex-wrap:wrap;gap:8px 18px;padding-top:8px}
+/* tabla */
+.tw{overflow-x:auto;border:3px solid var(--line);background:#fff0cb}
+table{border-collapse:collapse;width:100%}
+th{background:var(--wood);color:#fff3d6;text-align:left;padding:0;white-space:nowrap;font-size:14px}
+th button,th span.h{display:flex;gap:5px;align-items:center;background:none;border:0;color:inherit;padding:10px 8px;cursor:pointer;width:100%;font-weight:700}
+th span.h{cursor:default}
+th[aria-sort] button{background:#8c4519}
+td{padding:6px 8px;border-top:2px solid #f3cd8d;white-space:nowrap}td .sub{white-space:normal;min-width:110px}
+tbody tr.go{cursor:pointer}tbody tr.go:hover{background:#ffdf9c}
+.num{font-variant-numeric:tabular-nums}
+.nm{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;cursor:pointer;font-weight:700}
+.sub{display:block;color:var(--ink2);font-size:13px;font-weight:600}
+.good{color:var(--green)}.bad{color:var(--red)}
+/* rejillas */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:12px}
+.vh{display:flex;gap:14px;align-items:center}
+.frame{border:12px solid;border-image:var(--slot) 8 fill/12px;image-rendering:pixelated;line-height:0;flex:none}
+.frame .face{width:96px;height:96px}
+h2,h3{margin:0}h2{margin:18px 0 8px}h3{font-size:20px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:#ffe3ab;border-radius:3px;padding:3px 8px 3px 4px;cursor:pointer;font-size:14px;text-align:left}
+.chip:hover{background:#ffd27f}
+.link{background:none;border:0;padding:6px 0 0;color:var(--blue);text-decoration:underline;cursor:pointer;font-weight:700}
+.prog{flex:1 1 160px;height:16px;border:3px solid var(--wood);background:#fff6dc;border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:#5aa33a}
+.room{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:20px 0 8px}.room h2{margin:0}
+.bi{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:2px solid #f3cd8d}.bi .nm{flex:1;min-width:0;font-weight:600}.bi.ok .nm{opacity:.6}
+.rwd{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:10px}
+.mq{display:flex;gap:10px;align-items:flex-start}.mq>div{flex:1;min-width:0}.mq h3{font-size:17px}.mq p{margin:6px 0}.mq>input{margin-top:2px}
+.tag{font-size:13px;border-radius:3px;padding:1px 7px;background:#ffd27f}.tag.un{background:#7a2fa0;color:#fff}
+.muq{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.mu{display:flex;gap:8px;align-items:center;border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:6px 8px}.mu .nm{flex:1;min-width:0}.mu.got{background:#dcecb0}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.slot{border:3px solid var(--line);background:#ffe3ab;border-radius:3px;min-height:92px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;gap:2px;position:relative}.slot button{position:absolute;top:0;right:0;border:0;background:none;cursor:pointer;min-width:28px;min-height:28px;color:var(--red);font-weight:700}
+.verd{font-size:20px;font-weight:700}
+.today{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;border:3px solid var(--line);background:#fff0cb;padding:10px 14px;margin-bottom:12px}
+.fh{display:flex;gap:12px;align-items:center}.fh>.nm{flex:1;min-width:0}
+.tier{font-size:13px;color:#fff;border-radius:3px;padding:1px 7px}
+.t0{background:#5d6b3c}.t1{background:#2f7d32}.t2{background:#235a9c}.t3{background:#7a2fa0}.t4{background:#a63a10}.t5{background:#5b4636}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:10px 0 0;font-size:14px}dt{color:var(--ink2)}dd{margin:0}
+.card.got{background:#dcecb0}
+.pl{display:flex;justify-content:space-between;gap:8px;align-items:center}
+/* herramientas */
+.tool{margin-bottom:12px}.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.step{border:3px solid var(--line);background:#ffe3ab;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;font-size:14px;border-radius:3px}
+.step.done{background:#cfe59b;border-color:#6f9a3c}.step label{margin-top:auto;padding-top:4px;display:flex;gap:6px;align-items:center;cursor:pointer}
+.mats{display:flex;flex-wrap:wrap;gap:4px 12px}.mats span{display:inline-flex;gap:4px;align-items:center}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+/* objetos */
+.obs{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr))}
+.ob{display:flex;gap:10px;align-items:center;border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:7px 10px;text-align:left;cursor:pointer;min-width:0}
+.ob:hover{background:#ffdf9c}.ob>span:last-child{min-width:0}
+.empty{padding:40px 10px;text-align:center}
+/* ficha */
+dialog{border:18px solid;border-image:var(--box) 6 fill/18px;image-rendering:pixelated;background:none;padding:0;color:inherit;width:min(720px,calc(100vw - 16px));max-height:88vh;overflow:hidden}
+dialog::backdrop{background:#1b0d06b8}
+#dlg>div{max-height:calc(88vh - 36px);overflow:auto;padding:6px 10px 12px}
+.dh{display:flex;gap:16px;align-items:center}.dh .x{margin-left:auto;align-self:flex-start}
+#dlg h4{margin:16px 0 6px;font-size:16px;border-bottom:3px solid var(--line);padding-bottom:3px}
+.how{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:6px 14px;margin:0}.how dt{font-weight:700}.how dd div+div{margin-top:4px}.how .chip{vertical-align:middle}.how summary{cursor:pointer;color:var(--blue)}
+.fb{background:none;padding:0;cursor:pointer}.fb:hover{filter:brightness(1.08)}.heart.off,.hs button:not(.on) .heart{filter:grayscale(1) brightness(1.35) opacity(.55)}
+.vf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.cald{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 16px}.cald>b{text-align:center;font-size:13px;color:var(--ink2)}
+.cd{border:3px solid var(--line);background:#fff0cb;border-radius:3px;min-height:104px;padding:4px;display:flex;flex-direction:column;gap:2px;font-size:13px;min-width:0}.cd.hoy{border-color:var(--green);background:#dcecb0}.cd>span{font-weight:700}
+.cd button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:13px;max-width:100%}.cd .face{width:52px;height:52px}.cd em{font-style:normal;color:var(--purple);line-height:1.2;overflow-wrap:anywhere}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.clock{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:8px 12px;margin-bottom:10px}.clock input[type=range]{flex:1 1 220px;min-width:160px;accent-color:var(--wood)}.clock output{font-size:22px;font-weight:700;min-width:64px;text-align:center}
+.mw{overflow-x:auto;border:3px solid var(--wood);border-radius:3px;margin-bottom:12px}.mp{position:relative;aspect-ratio:300/180;min-width:680px;background-size:100% 100%;image-rendering:pixelated;overflow:hidden}
+.pin{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;padding:0;border:2px solid #fff6dc;border-radius:50%;overflow:hidden;background:#ffe3ab;cursor:pointer;box-shadow:0 0 0 2px var(--dark)}.pin .face,.pw .face{width:100%;height:100%;display:block}.pin.mv{border-style:dashed;border-color:#ffd23f}.pin.f{z-index:5;width:52px;height:52px;margin:-26px 0 0 -26px;border-color:#ff5a3c}.pin.no{opacity:.28}.pin:hover,.pin:focus-visible{z-index:6;box-shadow:0 0 0 4px var(--dark)}
+.bz{position:absolute;border:2px solid #fff6dc;background:#fff6dc40;border-radius:3px;cursor:pointer;padding:0;box-shadow:0 0 0 1px var(--dark)}.bz:hover,.bz:focus-visible{background:#ffd27fb0;z-index:4}.bz span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--dark);color:#fff6dc;font-size:12px;font-weight:700;border-radius:9px;min-width:18px;padding:0 4px;line-height:18px}
+.wl{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.wr{border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:8px 10px}.wr h3{font-size:16px;display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}.wr .link{padding:0;font-size:14px}
+.pw{display:grid;grid-template-columns:34px 1fr;gap:8px;align-items:center;border:0;background:none;padding:4px 0;width:100%;text-align:left;cursor:pointer}.pw .fc{width:34px;height:34px;display:block}.pw:hover b{text-decoration:underline}
+.wide{width:min(1100px,calc(100vw - 16px))!important}.pm{position:relative;margin:8px auto;line-height:0;background:#000}.pm img{width:100%;height:auto;display:block}.pm .pin{line-height:0}
+.hs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.hs button{position:relative;border:3px solid var(--line);background:#fff0cb;border-radius:3px;min-width:52px;min-height:62px;padding:4px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700;font-size:13px}.hs button:hover{background:#ffd27f}.hs button.on{background:#ffd9c9;border-color:#c9512f}.hs button.cap{border-style:dashed}.hs .mk{display:flex;gap:2px;min-height:12px}
+.mk i{width:10px;height:10px;border-radius:2px;display:inline-block;border:1px solid var(--dark)}.ke{background:#8e3fc4}.kd{background:#c98a2e}.kr{background:#3c9a3c}.ko{background:#e2559b}.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2)}.lg i{margin-right:4px}
+.ul{margin:0;padding:0;list-style:none}.ul>li{border-top:2px solid #f3cd8d;padding:8px 0;display:grid;grid-template-columns:62px 1fr;gap:10px}.ul>li>b .heart{margin-right:3px}.ul>li.ok{background:#dcecb0}.ul .it{display:flex;gap:8px;align-items:flex-start;margin-bottom:6px}.ul .it>i{flex:none;margin-top:5px}.ul .it>div{flex:1;min-width:0}
+.tl{margin:8px 0;padding:0;list-style:none}.tl li{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;border-top:2px solid #f3cd8d;padding:7px 6px}.tl li.now{background:#dcecb0}.tl time{font-weight:700}
+@media(max-width:700px){.cd{min-height:62px;padding:2px}.cd .face{width:34px;height:34px}.cd button span,.cd em{font-size:10px}.tl li{grid-template-columns:50px 1fr}.tl li .link{grid-column:2;justify-self:start}.ul>li{grid-template-columns:46px 1fr}.hs button{min-width:46px}}
+#vtb{margin-top:12px}.ul .ck{gap:8px}
+[hidden]{display:none!important}
+@media(max-width:700px){.cd em{font-size:9px;hyphens:auto}}
+.q{display:flex;flex-wrap:wrap;gap:8px 20px}.q span{display:inline-flex;gap:5px;align-items:center}
+ul.l{margin:0;padding:0;list-style:none}ul.l li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 0}
+footer{color:#d8f0c8;max-width:1240px;margin:0 auto;padding:0 24px 40px;font-size:13px}
+[data-season="2"] footer{color:#ffe9c4}[data-season="3"] footer{color:#eaf5ff}
+@media(max-width:700px){.brand canvas{width:min(250px,70vw)!important}header{padding-inline:8px}main{padding:0 4px}.box.nav{border-width:12px;border-image-width:12px}nav{grid-template-columns:1fr}nav button{flex-direction:column;gap:2px;font-size:13px;text-align:center}.steps{grid-template-columns:repeat(2,1fr)}.panel{padding-inline:0}.frame .face{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<header><i class="cloud"></i><i class="cloud"></i>
+<div class="top"><div class="box brand"><h1 data-px="Guía de la granja" data-s="3"></h1></div>
+<div class="box cal"><div class="ss" role="group" aria-label="Estación actual" id="ss"></div><div class="day"><button class="btn s" id="dm" aria-label="Día anterior">◀</button><b id="dd"></b><button class="btn s" id="dp" aria-label="Día siguiente">▶</button></div></div></div>
+</header>
+<main>
+<div class="box nav"><nav role="tablist" id="nav" aria-label="Secciones"></nav></div>
+<div class="box panel">
+<section id="s-precios" role="tabpanel" aria-labelledby="n-precios" hidden><div class="sh"><h2 data-px="Precios de venta"></h2><p>Cuánto vale cada producto, cómo sacarle más partido y hasta qué día puedes plantarlo.</p></div><div id="t-precios"></div></section>
+<section id="s-herramientas" role="tabpanel" aria-labelledby="n-herramientas" hidden><div class="sh"><h2 data-px="Mejoras"></h2><p>Qué cuesta y qué pide cada mejora de herramientas, casa y granja.</p></div><div id="t-herramientas"></div></section>
+<section id="s-objetos" role="tabpanel" aria-labelledby="n-objetos" hidden><div class="sh"><h2 data-px="Todos los objetos"></h2><p>Busca cualquier cosa y abre su ficha: cómo conseguirla, precio, usos y a quién le gusta.</p></div><div id="t-objetos"></div></section>
+<section id="s-aldeanos" role="tabpanel" aria-labelledby="n-aldeanos" hidden><div class="sh"><h2 data-px="Aldeanos"></h2><p>Abre la ficha de cada vecino para llevar la cuenta de sus corazones, ver sus escenas y su rutina.</p></div><div id="t-aldeanos"></div></section>
+<section id="s-mapa" role="tabpanel" aria-labelledby="n-mapa" hidden><div class="sh"><h2 data-px="Mapa"></h2><p>Dónde está cada vecino a cada hora, dónde vive y qué hay en cada edificio.</p></div><div id="t-mapa"></div></section>
+<section id="s-misiones" role="tabpanel" aria-labelledby="n-misiones" hidden><div class="sh"><h2 data-px="Misiones"></h2><p>Dónde empieza cada misión, qué pide y qué da. Marca las que termines.</p></div><div id="t-misiones"></div></section>
+<section id="s-festivales" role="tabpanel" aria-labelledby="n-festivales" hidden><div class="sh"><h2 data-px="Festivales"></h2><p>Calendario del año y cómo ganar la feria y la sopa del luau.</p></div><div id="t-festivales"></div></section>
+<section id="s-peces" role="tabpanel" aria-labelledby="n-peces" hidden><div class="sh"><h2 data-px="Peces"></h2><p>Dónde, cuándo y con qué tiempo pescar cada uno.</p></div><div id="t-peces"></div></section>
+<section id="s-museo" role="tabpanel" aria-labelledby="n-museo" hidden><div class="sh"><h2 data-px="Museo"></h2><p>Artefactos, minerales y premios de Gunther.</p></div><div id="t-museo"></div></section>
+<section id="s-civico" role="tabpanel" aria-labelledby="n-civico" hidden><div class="sh"><h2 data-px="Centro Cívico"></h2><p>Qué pide cada lote y qué recompensa da.</p></div><div id="t-civico"></div></section>
+</div>
+</main>
+<footer>Datos y sprites extraídos de tu instalación de Stardew Valley {VERSION}. Guía personal no oficial; el juego y sus gráficos pertenecen a ConcernedApe. Tu progreso se guarda solo en este navegador.</footer>
+<dialog id="dlg" aria-label="Ficha"><div></div></dialog>
+<script>
+const D=/*DATA*/;
+const FONT="/*FONT*/";
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const IT=D.items,SN=['Primavera','Verano','Otoño','Invierno'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const KEY='guia-stardew';let st={s:0,d:1,prof:{},got:{},tool:{},bun:{},mus:{},mis:{},fair:[],h:{},rel:{},esc:{},t:600,wx:'sun',bus:0,cc:0,br:0,leo:0};
+try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
+IT.forEach((o,i)=>{o.i=i;o.z=nrm(o.n+' '+(o.en||''))});
+const byQ={};IT.forEach(o=>byQ[o.q]=o);
+const match=(z,q)=>nrm(q).split(/\s+/).every(w=>z.includes(w));
+/* sprites */
+function ic(i,box=32){const a=IT[i].a;if(!a)return`<span class="icb" style="width:${box}px;height:${box}px"></span>`;let k=box/Math.max(a[2],a[3]);if(k>1)k=Math.min(Math.max(1,Math.round(k*2)/2),box/16);if(Math.max(a[2],a[3])*k>box)k=box/Math.max(a[2],a[3]);
+return`<span class="icb" style="width:${box}px;height:${box}px"><i class="ic" style="width:${a[2]*k}px;height:${a[3]*k}px;background-size:${D.aw*k}px ${D.ah*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px"></i></span>`}
+const face=i=>`<i class="face" style="display:block;background-position:${(i%8)/7*100}% ${(i>>3)/(Math.ceil(D.vil.length/8)-1)*100}%"></i>`;
+const fmt=n=>Math.floor(n).toLocaleString('es-ES',{useGrouping:'always'});
+const g=n=>`<span class="num">${fmt(n)}</span> <i class="u coin" role="img" aria-label="de oro"></i>`;
+const sea=s=>`<i class="u sea" style="background-image:var(--s${s})" role="img" aria-label="${SN[s]}" title="${SN[s]}"></i>`;
+const seas=a=>!a||a.length===4?'Todo el año':a.map(sea).join(' ');
+const star=q=>q?`<i class="u star" style="background-image:var(--${['','silver','gold','','irid'][q]})" role="img" aria-label="${['','plata','oro','','iridio'][q]}"></i>`:'';
+const chip=(i,x='')=>`<button class="chip" data-o="${i}">${ic(i,24)}<span>${esc(IT[i].n)}${x}</span></button>`;
+/* texto con la fuente del juego */
+let fi;const gw={};
+function px(el,t,s){const cv=document.createElement('canvas'),m=document.createElement('canvas');m.width=8;m.height=16;const mx=m.getContext('2d',{willReadFrequently:true});const gs=[];let w=0;
+for(const c of t){if(c===' '){w+=4;gs.push(null);continue}const k=c.charCodeAt(0)-32;if(!(c in gw)){mx.clearRect(0,0,8,16);mx.drawImage(fi,k%16*8,(k>>4)*16,8,16,0,0,8,16);const d=mx.getImageData(0,0,8,16).data;let a=8,b=0;for(let i=0;i<128;i++)if(d[i*4+3]){a=Math.min(a,i%8);b=Math.max(b,i%8)}gw[c]=[k,a,b-a+1]}gs.push([...gw[c],w]);w+=gw[c][2]}
+cv.width=w;cv.height=16;cv.className='px';cv.style.width=w*s+'px';cv.style.height=16*s+'px';cv.setAttribute('role','img');cv.setAttribute('aria-label',t);const x=cv.getContext('2d');for(const q of gs)if(q)x.drawImage(fi,q[0]%16*8+q[1],(q[0]>>4)*16,q[2],16,q[3],0,q[2],16);el.replaceChildren(cv)}
+const pxAll=r=>$$('[data-px]',r).forEach(e=>{px(e,e.dataset.px,+e.dataset.s||2);e.removeAttribute('data-px')});
+/* precios */
+const PR=[['tiller','Labrador','cultivos +10 %'],['rancher','Ranchero','productos animales +20 %'],['artisan','Artesano','artesanía +40 %'],['fisher','Pescador','pescado +25 %'],['angler','Pescador experto','pescado +50 %'],['tapper','Extractor','sirope y resina +25 %'],['smith','Herrero','lingotes +50 %'],['gem','Gemólogo','gemas y minerales +30 %']];
+const bars=new Set(['334','335','336','337','338','910'].map(x=>'(O)'+x));bars.delete('(O)338');
+function mul(o){const p=st.prof,k=o.k;let m=1;if(p.rancher&&([-5,-6,-18].includes(k)||o.an))m*=1.2;if(p.tiller&&[-75,-79,-80].includes(k))m*=1.1;if(p.artisan&&k===-26)m*=1.4;if(k===-4)m*=p.angler?1.5:p.fisher?1.25:1;if(p.tapper&&k===-27)m*=1.25;if(p.smith&&bars.has(o.q))m*=1.5;if(p.gem&&(k===-2||k===-12))m*=1.3;return m}
+const price=(o,q=0)=>Math.floor(Math.floor(o.p*(1+q*.25))*mul(o)+1e-6);
+const mout=m=>Math.floor(m[2]*mul(IT[m[1]])+1e-6)/m[3];
+const best=o=>{let b;for(const m of o.m||[]){const v=mout(m);if(!b||v>b.v)b={m,v}}return b};
+const dur=t=>t<0?`${-t} día${t<-1?'s':''}`:t<60?`${t} min`:t<1440?`${Math.round(t/60*10)/10} h`:`${Math.round(t/1440*10)/10} días`.replace('.',',');
+function crop(o){const c=o.cr;if(!c||!o.p)return;const P=price(o)*c.y,sc=c.sc||0;if(c.r){const D0=c.ss.length*28,n=1+Math.floor((D0-1-c.d)/c.r);return(n*P-sc)/(c.d+(n-1)*c.r)}return(P-sc)/c.d}
+function lastDay(o){const c=o.cr;if(!c)return;const e=c.ss[c.ss.length-1];let d=28-c.d,s=e;while(d<1){d+=28;s--}return{s,d}}
+function canPlant(o){const c=o.cr;if(!c||!c.ss.includes(st.s))return false;return(c.ss[c.ss.length-1]-st.s)*28+28-st.d>=c.d}
+const sOf=o=>o.cr?o.cr.ss:o.tr?o.tr.ss:o.ss;
+const PC={Todo:null,Verduras:['Verduras'],Frutas:['Frutas'],Setas:['Setas'],Recolección:['Recolección'],Flores:['Flores'],Animales:['Huevos','Leche','Productos animales','Productos especiales'],Artesanía:['Artesanía','Sirope y resina'],Gemas:['Gemas','Minerales'],Metales:['Metales','Recursos'],Cocina:['Cocina']};
+const PALL=new Set(Object.values(PC).flat().filter(Boolean));
+let pf={c:'Verduras',q:'',now:false,sort:'p',dir:-1};
+$('#t-precios').innerHTML=`<div class="bar" id="pc">${Object.keys(PC).map(c=>`<button class="btn" data-c="${c}">${c}</button>`).join('')}</div>
+<div class="bar"><input type="search" id="pq" placeholder="Buscar producto…" aria-label="Buscar producto"><label class="ck"><input type="checkbox" id="pn"><span id="pnl"></span></label></div>
+<details class="prof"><summary>Mis profesiones <span id="prs"></span></summary><div>${PR.map(([k,n,d])=>`<label class="ck bar" style="margin:0"><input type="checkbox" data-pr="${k}"><span>${n}<span class="sub">${d}</span></span></label>`).join('')}</div></details>
+<div class="tw"><table><thead id="pth"></thead><tbody id="ptb"></tbody></table></div>
+<p class="note">«Oro al día» es el beneficio medio plantando el día 1, restando la semilla y repitiendo la cosecha en sus temporadas, sin fertilizante y con calidad normal. «Mejor procesado» indica el valor por unidad en la máquina más rentable. Un asterisco indica que la semilla no tiene precio fijo en tienda y no se resta.</p>`;
+function prices(){$('#pnl').textContent=`Solo ${SN[st.s].toLowerCase()}, si aún da tiempo`;$('#prs').textContent=PR.filter(p=>st.prof[p[0]]).map(p=>p[1]).join(', ')?`(${PR.filter(p=>st.prof[p[0]]).map(p=>p[1]).join(', ')})`:'(ninguna marcada)';
+$$('#pc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pf.c));$$('[data-pr]').forEach(b=>b.checked=!!st.prof[b.dataset.pr]);
+const cs=PC[pf.c];let L=IT.filter(o=>o.p>0&&(cs?cs.includes(o.c):PALL.has(o.c)||o.cr)&&o.q.startsWith('(O)')&&(!pf.q||match(o.z,pf.q)));
+if(pf.now)L=L.filter(o=>o.cr?canPlant(o):(sOf(o)||[]).includes(st.s));
+const hasC=L.some(o=>o.cr),hasS=L.some(sOf),hasM=L.some(o=>o.m);
+const cols=[['n','Producto',o=>o.z],hasS&&['s','Temporada',o=>(sOf(o)||[9]).join()],hasC&&['d','Crece en',o=>o.cr?.d??999],hasC&&['sc','Semilla',o=>o.cr?.sc??-1],['p','Normal',price],['p1',star(1)+'Plata',o=>o.ql?price(o,1):price(o)],['p2',star(2)+'Oro',o=>o.ql?price(o,2):price(o)],['p4',star(4)+'Iridio',o=>o.ql?price(o,4):price(o)],hasM&&['m','Mejor procesado',o=>best(o)?.v??-1],hasC&&['g','Oro al día',o=>crop(o)??-999]].filter(Boolean);
+const so=cols.find(c=>c[0]===pf.sort)||cols.find(c=>c[0]==='p');L.sort((a,b)=>{const x=so[2](a),y=so[2](b);return(x<y?-1:x>y?1:0)*pf.dir||a.p-b.p});
+$('#pth').innerHTML='<tr>'+cols.map(c=>`<th${c===so?` aria-sort="${pf.dir<0?'descending':'ascending'}"`:''}><button data-k="${c[0]}">${c[1]}${c===so?(pf.dir<0?' ▼':' ▲'):''}</button></th>`).join('')+'</tr>';
+const cell={n:o=>`<button class="nm">${ic(o.i,32)}<span>${esc(o.n)}</span></button>`,s:o=>seas(sOf(o)),d:o=>o.cr?`${o.cr.d} días${o.cr.r?`<span class="sub">luego cada ${o.cr.r}</span>`:''}`:o.tr?'Árbol: 28 días':'—',sc:o=>o.cr?(o.cr.sc?g(o.cr.sc):'—*'):o.tr?.sc?g(o.tr.sc):'—',p:o=>g(price(o)),p1:o=>o.ql?g(price(o,1)):'—',p2:o=>o.ql?g(price(o,2)):'—',p4:o=>o.ql?g(price(o,4)):'—',m:o=>{const b=best(o);return b?`<span class="nm">${ic(b.m[1],24)}<span>${g(b.v)}<span class="sub">${esc(IT[b.m[1]].n)}${b.m[3]>1?` (usa ${b.m[3]})`:''} · ${dur(b.m[4])}</span></span></span>`:'—'},g:o=>{const v=crop(o);if(v==null)return'—';const l=lastDay(o);return`<b class="${v>0?'good':'bad'}">${v.toFixed(1).replace('.',',')}</b>${o.cr.sc?'':'*'}<span class="sub">planta hasta el ${l.d} de ${SN[l.s].toLowerCase()}</span>`}};
+$('#ptb').innerHTML=L.map(o=>`<tr class="go" data-o="${o.i}">${cols.map(c=>`<td>${cell[c[0]](o)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="empty">Nada coincide con estos filtros.</td></tr>`}
+$('#pc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pf.c=b.dataset.c;prices()}};$('#pq').oninput=e=>{pf.q=e.target.value;prices()};$('#pn').onchange=e=>{pf.now=e.target.checked;prices()};
+$('#pth').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;pf.dir=pf.sort===k?-pf.dir:'nsd'.includes(k)?1:-1;pf.sort=k;prices();$(`#pth [data-k="${k}"]`).focus()};
+$('details.prof').onchange=e=>{const k=e.target.dataset.pr;if(k){st.prof[k]=e.target.checked;save();all()}};
+/* aldeanos */
+D.vil.forEach((v,i)=>{v.i=i;v.own=v.g[0].filter(x=>!v.u.includes(x));v.top=[...v.own].sort((a,b)=>IT[a].p-IT[b].p);v.z=nrm(v.n+' '+v.own.map(x=>IT[x].n).join(' '))});
+const until=v=>(v.bs*28+v.bd-(st.s*28+st.d)+112)%112;
+let vf={q:'',r:false,o:'b'};
+$('#t-aldeanos').innerHTML=`<div class="today" id="vb"></div><div class="bar"><input type="search" id="vq" placeholder="Buscar aldeano o regalo…" aria-label="Buscar aldeano o regalo"><button class="btn" id="vcal" aria-pressed="false">Calendario</button><select id="vo" aria-label="Ordenar"><option value="b">Próximo cumpleaños</option><option value="n">Por nombre</option></select><label class="ck"><input type="checkbox" id="vr">Solo solteros</label></div>
+<div id="vc" hidden></div><div class="grid" id="vg"></div>
+<p class="note">Puedes dar 2 regalos por semana a cada aldeano y uno extra el día de su cumpleaños, que cuenta 8 veces más. La calidad del objeto también suma.</p>`;
+/* cinco regalos por tarjeta: los más baratos; al buscar, primero los que coinciden */
+const five=v=>{const a=v.top;if(!vf.q)return a.slice(0,5);const m=a.filter(i=>match(nrm(IT[i].n),vf.q));return[...m,...a.filter(i=>!m.includes(i))].slice(0,5)};
+function vils(){const nx=[...D.vil].sort((a,b)=>until(a)-until(b));const t=nx.filter(v=>!until(v));$('#vb').innerHTML=(t.length?`<b class="good">Hoy es el cumpleaños de ${t.map(v=>v.n).join(' y ')}.</b>`:'')+`<span>Próximos cumpleaños:</span>`+nx.filter(v=>until(v)).slice(0,3).map(v=>`<button class="link" style="padding:0" data-v="${v.i}">${v.n}, en ${until(v)} día${until(v)>1?'s':''}</button>`).join('');
+const L=(vf.o==='b'?nx:[...D.vil].sort((a,b)=>a.n.localeCompare(b.n,'es'))).filter(v=>(!vf.r||v.r)&&(!vf.q||match(v.z,vf.q)));
+$('#vg').innerHTML=L.map(v=>`<article class="card"><div class="vh"><button class="frame fb" data-v="${v.i}" data-tb="h" aria-label="Abrir la ficha de ${v.n}">${face(v.i)}</button><div><h3>${v.n} ${v.r?'<i class="u heart" role="img" aria-label="Se puede casar" title="Se puede casar"></i>':''}</h3><div>${sea(v.bs)} ${v.bd} de ${SN[v.bs].toLowerCase()}</div><span class="sub">${esc(v.h||'')}</span></div></div><div class="chips">${five(v).map(i=>chip(i)).join('')}${v.own.length>5?`<button class="link" data-v="${v.i}" data-tb="g" aria-label="Ver los otros ${v.own.length-5} regalos favoritos de ${v.n}">y ${v.own.length-5} más</button>`:''}</div><div class="vf"><button class="btn" data-v="${v.i}" data-tb="h">Abrir ficha</button><span>${hN(v)?'<i class="u heart"></i>':'<i class="u heart off"></i>'} <b class="num">${hN(v)}</b> de ${hMax(v)}</span></div></article>`).join('')||'<p class="empty">Ningún aldeano coincide.</p>';if(vcal)calen()}
+$('#vq').oninput=e=>{vf.q=e.target.value;vils()};$('#vo').onchange=e=>{vf.o=e.target.value;vils()};$('#vr').onchange=e=>{vf.r=e.target.checked;vils()};
+/* peces */
+const TN=['Común','Poco común','Raro','Muy raro','Legendario','Nasa'];const tier=f=>f.trap?5:f.lg?4:f.df>=75?3:f.df>=55?2:f.df>=35?1:0;
+const BH={mixed:'mixto',smooth:'suave',floater:'flota hacia arriba',sinker:'se hunde',dart:'errático'};
+const HINT={159:'Muelle este de la playa',160:'Puente al norte del JojaMart',163:'Junto al tronco, en el centro del lago',775:'Punta sur de la isla del bosque',682:'Cualquier punto de las alcantarillas'};
+const hr=h=>{const a=Math.floor(h/100)%24;return`${a}:${String(h%100).padStart(2,'0')}`};const hrs=f=>f.h[0][0]===600&&f.h[0][1]===2600?'Todo el día':f.h.map(h=>hr(h[0])+'–'+hr(h[1])).join(' y ');
+const LOCS=[...new Set(D.fish.flatMap(f=>f.l.map(l=>l[0])))].sort((a,b)=>a.localeCompare(b,'es'));
+D.fish.forEach(f=>f.z=nrm(IT[f.i].n+' '+(IT[f.i].en||'')));
+let ff={q:'',s:'',w:'',l:'',t:'',o:'d',got:false,now:false,h:900};
+$('#t-peces').innerHTML=`<div class="bar"><input type="search" id="fq" placeholder="Buscar pez…" aria-label="Buscar pez"><select id="fs" aria-label="Estación"><option value="">Cualquier estación</option>${SN.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><select id="fw" aria-label="Clima"><option value="">Cualquier clima</option><option value="sunny">Soleado</option><option value="rainy">Lluvia</option></select><select id="fl" aria-label="Lugar"><option value="">Cualquier lugar</option>${LOCS.map(l=>`<option>${l}</option>`).join('')}</select><select id="ft" aria-label="Rareza"><option value="">Cualquier rareza</option>${TN.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select><select id="fo" aria-label="Ordenar"><option value="d">Por dificultad</option><option value="p">Por precio</option><option value="n">Por nombre</option></select></div>
+<div class="bar"><label class="ck"><input type="checkbox" id="fn">Filtrar por hora</label><input type="range" id="fh" min="6" max="25" value="9" aria-label="Hora" disabled><b id="fhl" class="num">9:00</b><label class="ck"><input type="checkbox" id="fg">Ocultar los ya pescados</label><span id="fc" class="sub"></span></div><div class="grid" id="fgr"></div>
+<p class="note">La rareza se calcula a partir de la dificultad oficial del pez en el minijuego (0 a 110), porque el juego no define rarezas. En la Isla Jengibre se pesca igual todo el año. La temporada mostrada junto a cada lugar es la de ese lugar.</p>`;
+function fishes(){const L=D.fish.filter(f=>(!ff.q||match(f.z,ff.q))&&f.l.some(l=>(!ff.l||l[0]===ff.l)&&(ff.s===''||l[1].includes(+ff.s)))&&(!ff.w||f.w==='both'||f.w===ff.w)&&(ff.t===''||tier(f)===+ff.t)&&(!ff.got||!st.got[f.i])&&(!ff.now||f.h.some(h=>ff.h>=h[0]&&ff.h<h[1])));
+const R=f=>f.trap?500+IT[f.i].p:f.lg?200+f.df:f.df;L.sort((a,b)=>ff.o==='n'?IT[a.i].n.localeCompare(IT[b.i].n,'es'):ff.o==='p'?IT[b.i].p-IT[a.i].p:R(a)-R(b));
+$('#fc').textContent=`${L.length} resultados · ${D.fish.filter(f=>st.got[f.i]).length} de ${D.fish.length} pescados`;
+$('#fgr').innerHTML=L.map(f=>{const o=IT[f.i],t=tier(f),id=o.q.slice(3);return`<article class="card${st.got[f.i]?' got':''}"><div class="fh"><button class="nm" data-o="${f.i}">${ic(f.i,48)}<span><h3>${esc(o.n)}</h3><span class="tier t${t}">${TN[t]}</span></span></button><label class="ck" title="Marcar como pescado"><input type="checkbox" data-got="${f.i}" aria-label="${esc(o.n)} pescado"${st.got[f.i]?' checked':''}></label></div><dl><dt>Dónde</dt><dd>${f.l.map(l=>`<div class="pl"><span>${l[0]}</span><span>${f.trap?'':l[1].length===4?'<span class="sub">todo el año</span>':l[1].map(sea).join(' ')}</span></div>`).join('')}${HINT[id]?`<span class="sub">${HINT[id]}</span>`:''}</dd>${f.trap?'':`<dt>Hora</dt><dd>${hrs(f)}</dd><dt>Clima</dt><dd>${{both:'Cualquiera',sunny:'<i class="u sea" style="background-image:var(--wsun)"></i> Soleado',rainy:'<i class="u sea" style="background-image:var(--wrain)"></i> Lluvia'}[f.w]}</dd><dt>Dificultad</dt><dd>${f.df} · ${BH[f.bh]}${f.ml?` · nivel de pesca ${f.ml}`:''}</dd>`}<dt>Venta</dt><dd>${g(price(o))} ${f.trap?'':`<span class="sub" style="display:inline">hasta ${g(price(o,4))}</span>`}</dd></dl>${f.fam?'<p class="note">Solo durante el encargo «Familia extensa» del Sr. Qi.</p>':''}</article>`}).join('')||'<p class="empty">No hay peces con estos filtros.</p>'}
+for(const[i,k]of[['fq','q'],['fs','s'],['fw','w'],['fl','l'],['ft','t'],['fo','o']])$('#'+i).oninput=e=>{ff[k]=e.target.value;fishes()};
+$('#fg').onchange=e=>{ff.got=e.target.checked;fishes()};$('#fn').onchange=e=>{ff.now=e.target.checked;$('#fh').disabled=!ff.now;fishes()};$('#fh').oninput=e=>{ff.h=e.target.value*100;$('#fhl').textContent=hr(ff.h);if(ff.now)fishes()};
+$('#fgr').onchange=e=>{const i=e.target.dataset.got;if(i!=null){if(e.target.checked)st.got[i]=1;else delete st.got[i];save();fishes();$(`[data-got="${i}"]`)?.focus()}};
+/* herramientas */
+const mats=a=>a.length?`<div class="mats">${a.map(([i,n])=>`<span>${ic(i,24)}${esc(IT[i].n)} ×${fmt(n)}</span>`).join('')}</div>`:'<span class="sub">Sin materiales</span>';
+const LV=['Básica','Cobre','Acero','Oro','Iridio'];
+function tools(){let gold=0;const need={};D.tl.forEach(t=>t.s.forEach((s,l)=>{if(!s||!s.b)return;if((st.tool[t.k]??(t.s[0]?0:t.k==='Pan'?1:0))>=l)return;gold+=s.p;need[s.b[0]]=(need[s.b[0]]||0)+s.b[1]}));
+const E=D.extra,tb=(h,r)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th><span class="h">${x}</span></th>`).join('')}</tr></thead><tbody>${r.join('')}</tbody></table></div>`;
+$('#t-herramientas').innerHTML=`<div class="today"><span>Te falta para tenerlo todo en iridio:</span><b>${g(gold)}</b>${gold?mats(Object.entries(need).map(([a,b])=>[+a,b])):'<b class="good">¡Todo mejorado!</b>'}</div>
+<p class="note">Las mejoras las hace Clint en la herrería y tardan 2 días, en los que no tienes la herramienta. Mejora la regadera cuando mañana vaya a llover. Cada lingote pide 5 minerales y 1 carbón: cobre en las minas 1–39, hierro en 40–79, oro desde 80 e iridio en la Caverna Calavera.</p>
+${D.tl.map(t=>{const cur=st.tool[t.k]??0;return`<article class="card tool"><h3>${t.n}</h3><span class="sub">${t.d}</span><div class="steps">${t.s.map((s,l)=>s?`<div class="step${cur>=l&&(l||t.s[0])?' done':''}">${ic(s.i,48)}<b>${LV[l]}</b>${s.b?`<span>${g(s.p)}</span><span class="nm" style="cursor:default;gap:4px">${ic(s.b[0],24)} ${esc(IT[s.b[0]].n)} ×${s.b[1]}</span>`:`<span class="sub">${l?'Sin coste':'Inicial'}</span>`}${l?`<label><input type="checkbox" data-tk="${t.k}" data-l="${l}"${cur>=l?' checked':''}>La tengo</label>`:''}</div>`:'').join('')}</div></article>`}).join('')}
+<h2 data-px="Cañas de pescar"></h2>${tb(['Caña','Precio','Requisito'],E.rods.map(r=>`<tr class="go" data-o="${r.i}"><td><button class="nm">${ic(r.i,32)}${esc(IT[r.i].n)}</button></td><td>${g(r.p)}</td><td>${r.c}</td></tr>`))}
+<h2 data-px="Mochila y casa"></h2>${tb(['Mejora','Precio','Materiales'],[...E.pack,...E.house].map(r=>`<tr><td>${r.n}</td><td>${g(r.p)}</td><td>${mats(r.m)}</td></tr>`))}
+<h2 data-px="Edificios de la granja"></h2>${tb(['Edificio','Precio','Materiales','Tiempo','Lo construye'],E.bl.map(r=>`<tr><td>${esc(r.n)}${r.up?`<span class="sub">mejora de ${esc(r.up)}</span>`:''}</td><td>${g(r.p)}</td><td>${mats(r.m)}</td><td>${r.t?r.t+' días':'Al instante'}</td><td>${r.by}</td></tr>`))}`;pxAll($('#t-herramientas'))}
+$('#t-herramientas').onchange=e=>{const{tk,l}=e.target.dataset;if(tk){st.tool[tk]=e.target.checked?+l:l-1;save();tools();$(`[data-tk="${tk}"][data-l="${l}"]`).focus()}};
+/* objetos */
+const CATS=[...new Set(IT.map(o=>o.c))].sort((a,b)=>a.localeCompare(b,'es'));let of={q:'',c:'',o:'r',sell:false},oL=[],oN=0;
+$('#t-objetos').innerHTML=`<div class="bar"><input type="search" id="oq" placeholder="Buscar entre ${fmt(IT.length)} objetos… (tecla /)" aria-label="Buscar objeto"><select id="oc" aria-label="Categoría"><option value="">Todas las categorías</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select><select id="oo" aria-label="Ordenar"><option value="r">Orden del juego</option><option value="n">Por nombre</option><option value="d">Más caros primero</option><option value="a">Más baratos primero</option></select><label class="ck"><input type="checkbox" id="os">Solo vendibles</label></div><p class="note" id="ocn" aria-live="polite"></p><div class="obs" id="og"></div><div id="oe" style="height:1px"></div>`;
+const pl=o=>o.p>0?g(price(o)):'<span class="sub" style="display:inline">No se vende</span>';
+function more(){const L=oL.slice(oN,oN+=120);if(L.length)$('#og').insertAdjacentHTML('beforeend',L.map(o=>`<button class="ob" data-o="${o.i}">${ic(o.i,40)}<span>${esc(o.n)}<span class="sub">${o.c} · ${pl(o)}</span></span></button>`).join(''))}
+function objs(){const q=nrm(of.q.trim());oL=IT.filter(o=>(!q||match(o.z,q))&&(!of.c||o.c===of.c)&&(!of.sell||o.p>0));if(of.o==='n')oL.sort((a,b)=>a.n.localeCompare(b.n,'es'));else if(of.o!=='r')oL.sort((a,b)=>(price(b)-price(a))*(of.o==='d'?1:-1));else if(q)oL.sort((a,b)=>(nrm(b.n).startsWith(q)-nrm(a.n).startsWith(q))||a.i-b.i);
+$('#ocn').textContent=oL.length?`${fmt(oL.length)} objetos. Pulsa uno para ver dónde comprarlo, sus recetas y a quién regalárselo.`:'Ningún objeto coincide. Prueba con otra palabra o quita filtros.';$('#og').innerHTML='';oN=0;more()}
+for(const[i,k]of[['oq','q'],['oc','c'],['oo','o']])$('#'+i).oninput=e=>{of[k]=e.target.value;objs()};$('#os').onchange=e=>{of.sell=e.target.checked;objs()};
+new IntersectionObserver(e=>{if(e[0].isIntersecting)more()},{rootMargin:'900px'}).observe($('#oe'));
+/* piezas comunes */
+const prog=(a,b)=>`<b class="num">${a} de ${b}</b><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${a/b*100}%"></i></div>`;
+const rwd=(i,n,x='')=>`<div class="rwd"><b>Recompensa:</b>${i!=null?chip(i,n>1?` ×${n}`:''):''}${x}</div>`;
+const sAll=o=>{const a=sOf(o),b=o.fo;return a||b?[...new Set([...(o.cr||o.tr||!b?a||[]:[]),...(b||[])])].sort():null};
+const inS=o=>{const f=D.fish.find(f=>f.i===o.i);if(f)return f.trap||f.l.some(l=>l[1].includes(st.s));const s=sAll(o);return s?s.includes(st.s):null};
+const sIcons=i=>{const o=IT[i];const f=D.fish.find(f=>f.i===i);const s=f&&!f.trap?[...new Set(f.l.flatMap(l=>l[1]))].sort():sAll(o);return s&&s.length<4?s.map(sea).join(''):''};
+/* centro cívico */
+let cf={miss:false,now:false,q:''};
+$('#t-civico').innerHTML=`<div class="today" id="cp"></div><div class="bar"><input type="search" id="cq" placeholder="Buscar objeto o lote…" aria-label="Buscar objeto o lote"><label class="ck"><input type="checkbox" id="cm">Solo lo que falta</label><label class="ck"><input type="checkbox" id="cn"><span id="cnl"></span></label></div><div id="cg"></div>
+<p class="note">Estos son los lotes estándar. Si al crear la partida elegiste «remezclados», algunos cambian por los de «Lotes alternativos», y los de temporada o calidad pueden pedir otros cultivos. Si pagas la membresía de Joja, el Centro Cívico se convierte en almacén y cada proyecto se paga con oro.</p>`;
+const bk=(b,x)=>b.k+'-'+x,bn=b=>b.i.filter((_,x)=>st.bun[bk(b,x)]).length,bd=b=>bn(b)>=b.c;
+const iname=(i,n,q)=>i===-1?`<span class="nm" style="cursor:default">${g(n)}</span>`:typeof i==='string'?`<span class="nm" style="cursor:default">${i} ×${n}</span>`:`<button class="nm" data-o="${i}">${ic(i,24)}<span>${esc(IT[i].n)}${n>1?` ×${n}`:''} ${star(q===3?4:q)}</span></button>`;
+function civic(){const all=D.bun.flatMap(r=>r.b),ok=all.filter(bd).length;$('#cp').innerHTML=`<span>Lotes completados:</span>${prog(ok,all.length)}`;$('#cnl').textContent=`Solo lo que se consigue en ${SN[st.s].toLowerCase()}`;
+$('#cg').innerHTML=D.bun.map(r=>{const L=r.b.map(b=>{const d=bd(b);if(cf.miss&&d)return'';const it=b.i.map((x,z)=>[x,z]).filter(([x,z])=>(!cf.miss||!st.bun[bk(b,z)])&&(!cf.now||x[0]>=0&&inS(IT[x[0]])===true)&&(!cf.q||match(nrm(b.n+' '+(x[0]>=0?IT[x[0]].n:'oro')),cf.q)));if(!it.length)return'';
+return`<article class="card${d?' got':''}"><h3>${esc(b.n)}</h3><span class="sub">${d?'Completado':b.c<b.i.length?`Elige ${b.c} de ${b.i.length} · llevas ${bn(b)}`:`Pide todo · llevas ${bn(b)} de ${b.c}`}</span><div style="margin-top:8px">${it.map(([[i,n,q],z])=>`<div class="bi${st.bun[bk(b,z)]?' ok':''}"><input type="checkbox" data-bk="${bk(b,z)}" aria-label="Entregado: ${i>=0?esc(IT[i].n):n+' de oro'}"${st.bun[bk(b,z)]?' checked':''}>${iname(i,n,q)}<span>${i>=0?sIcons(i):''}</span></div>`).join('')}</div>${b.r?rwd(b.r[0],b.r[1]):''}</article>`}).join('');if(!L)return'';
+return`<div class="room"><h2 data-px="${r.n}"></h2><span>${r.un?r.un===6?'Tras completar todo lo demás, entra con tormenta':`Se abre con ${r.un} lote${r.un>1?'s':''} completado${r.un>1?'s':''}`:'Abierto desde el principio'}</span></div><div class="today"><span><b>Al completar la sala:</b> ${r.rw}</span>${r.jo?`<span class="sub">Por la vía Joja: ${g(r.jo)}</span>`:''}</div><div class="grid">${L}</div>${r.al&&r.al.length&&!cf.q&&!cf.now?`<details class="prof" style="margin-top:10px"><summary>Lotes alternativos de esta sala (${r.al.length})</summary><div class="grid">${r.al.map(b=>`<article class="card"><h3>${esc(b.n)}</h3><span class="sub">${b.c<b.i.length?`Elige ${b.c} de ${b.i.length}`:'Pide todo'}</span>${b.i.map(([i,n,q])=>`<div class="bi">${iname(i,n,q)}</div>`).join('')}${rwd(b.r[0],b.r[1])}</article>`).join('')}</div></details>`:''}`}).join('')||'<p class="empty">Nada coincide con estos filtros.</p>';if(fi?.complete)pxAll($('#cg'))}
+$('#cq').oninput=e=>{cf.q=e.target.value;civic()};$('#cm').onchange=e=>{cf.miss=e.target.checked;civic()};$('#cn').onchange=e=>{cf.now=e.target.checked;civic()};
+$('#cg').onchange=e=>{const k=e.target.dataset.bk;if(k){if(e.target.checked)st.bun[k]=1;else delete st.bun[k];save();civic();$(`[data-bk="${k}"]`)?.focus()}};
+/* museo */
+const MU=[...D.mu.a,...D.mu.m];let mf={miss:false,q:'',t:''};
+const hint=o=>{const h=(o.how||[]).filter(x=>x[0]!=='Carrito ambulante')[0];return h?`${h[0]}: ${h[1]}`:''};
+const src=o=>{const c=(o.how||[]).find(x=>x[0]==='Cavar gusanitos');if(c)return`Cavar gusanitos: ${c[1]}`;const h=(o.how||[]).find(x=>x[0]==='Abrir geodas');return h?h[2].map(i=>IT[i].n).join(', '):hint(o)};
+$('#t-museo').innerHTML=`<div class="today" id="mp"></div><div class="bar"><input type="search" id="mq" placeholder="Buscar pieza…" aria-label="Buscar pieza"><select id="mt" aria-label="Tipo"><option value="">Todas las piezas</option><option value="a">Artefactos</option><option value="m">Minerales y gemas</option></select><label class="ck"><input type="checkbox" id="mm">Solo lo que falta</label></div><div id="mg"></div>
+<h2 data-px="Premios de Gunther" data-s="2"></h2><p class="note">Habla con Gunther después de donar para recoger cada premio.</p><div class="muq" id="mr"></div>
+<h2 data-px="Fósiles de la isla"></h2><p class="note">No van al museo: entrégalos al Profesor Caracol en la Oficina de Campo, al norte de la Isla Jengibre. Primero abre su cueva con una bomba. Da nueces de oro y, con todo, la receta de la incubadora de avestruz.</p><div class="muq">${[['820',1],['821',1],['822',1],['823',2],['824',1],['825',1],['826',2],['827',1],['828',1]].map(([k,n])=>{const o=byQ['(O)'+k];return`<div class="mu"><button class="nm" data-o="${o.i}">${ic(o.i,32)}<span>${esc(o.n)}${n>1?' ×'+n:''}<span class="sub">${esc(hint(o))}</span></span></button></div>`}).join('')}</div>
+<p class="note">Los libros perdidos también se entregan aquí: hay 21 y salen al cavar gusanitos o en cofres de pesca.</p>`;
+function museum(){const has=l=>l.filter(i=>st.mus[i]).length,na=has(D.mu.a),nm=has(D.mu.m),n=na+nm;$('#mp').innerHTML=`<span>Donado:</span>${prog(n,MU.length)}<span class="sub">Artefactos ${na} de ${D.mu.a.length} · Minerales ${nm} de ${D.mu.m.length}</span>`;
+const B=(t,l)=>{const L=l.filter(i=>(!mf.miss||!st.mus[i])&&(!mf.q||match(IT[i].z,mf.q)));return L.length?`<h2 data-px="${t}"></h2><div class="muq">${L.map(i=>`<div class="mu${st.mus[i]?' got':''}"><button class="nm" data-o="${i}">${ic(i,32)}<span>${esc(IT[i].n)}<span class="sub">${esc(src(IT[i]))}</span></span></button><input type="checkbox" data-mu="${i}" aria-label="${esc(IT[i].n)} donado"${st.mus[i]?' checked':''}></div>`).join('')}</div>`:''};
+$('#mg').innerHTML=(mf.t!=='m'?B('Artefactos',D.mu.a):'')+(mf.t!=='a'?B('Minerales y gemas',D.mu.m):'')||'<p class="empty">Ninguna pieza coincide.</p>';
+$('#mr').innerHTML=D.mu.r.map(r=>{const d=r.t.every(([k,c])=>k==='*'?n>=(c<0?MU.length:c):k==='a'?na>=c:k==='m'?nm>=c:st.mus[k]);return`<div class="mu${d?' got':''}">${r.i!=null?`<button class="nm" data-o="${r.i}">${ic(r.i,32)}<span>`:'<span class="nm" style="cursor:default"><span>'}${r.i!=null?esc(IT[r.i].n)+(r.n>1?` ×${r.n}`:'')+(r.rc?' (receta)':''):r.x}<span class="sub">${r.t.map(([k,c])=>k==='*'?c<0?'Colección completa':`${c} piezas donadas`:k==='a'?`${c} artefactos`:k==='m'?`${c} minerales`:esc(IT[k].n)).join(' + ')}</span></span>${r.i!=null?'</button>':'</span>'}${d?'<b class="good">✓</b>':''}</div>`}).join('');if(fi?.complete)pxAll($('#s-museo'))}
+$('#mq').oninput=e=>{mf.q=e.target.value;museum()};$('#mt').onchange=e=>{mf.t=e.target.value;museum()};$('#mm').onchange=e=>{mf.miss=e.target.checked;museum()};
+$('#mg').onchange=e=>{const k=e.target.dataset.mu;if(k){if(e.target.checked)st.mus[k]=1;else delete st.mus[k];save();museum();$(`[data-mu="${k}"]`)?.focus()}};
+/* misiones */
+const NS=[[13,'Arbusto sobre el parque infantil, el día 28 a las 12:00','Un junimo de peluche'],[14,'Detrás del Centro Cívico','Un junimo de piedra'],[15,'Mercado Nocturno: toca las conchas 1-5-4-2-3 en el espectáculo de la sirena','Una perla'],[16,'Cava en el punto del dibujo, en las vías del tren','Un cofre del tesoro'],[17,'Cava en el punto del dibujo, en el pueblo','Un muñeco extraño (artefacto)'],[18,'Cava en el punto del dibujo, en el desierto','Un muñeco extraño (artefacto)'],[19,'Sigue las flechas desde la casa del alcalde','Lewis de oro macizo'],[20,'Dale una pata de conejo al camionero, junto a MercaJoja','Un amuleto que sube la suerte para siempre'],[21,'Arbusto junto al puente de la playa, a las 0:40','Una escena secreta de Lewis y Marnie'],[25,'Pesca junto al balneario','El collar perdido: misión con dos finales']];
+const MC=[['','Todas'],['h','Historia'],['c','Cartas'],['s','Secretas'],['a','Amistad'],['p','Pedidos especiales'],['q','Sr. Qi'],['g','Monstruos'],['n','Notas secretas']];
+const ML=[...D.mis.map(m=>({...m,key:'m'+m.id,un:1})),...D.so.map(s=>({key:'s'+s.k,g:s.qi?'q':'p',n:s.n,d:s.d,o:s.o.join(' '),m:s.m,mx:s.mx,ge:s.ge,r:s.r,rc:s.rc,x:s.x,w:s.qi?'Cuarto de nueces del Sr. Qi, en la Isla Jengibre (100 nueces de oro)':'Tablón de pedidos junto a la casa del alcalde, cambia cada lunes',t:s.t,un:!s.rep,u:s.u,who:s.w,se:s.s})),...D.mg.map((x,i)=>({key:'g'+i,g:'g',n:`${x.n}: ${fmt(x.c)}`,d:x.m.join(', ')+'.',o:`Derrota ${fmt(x.c)} y habla con Gil en el Gremio de Aventureros.`,r:x.r,x:x.r==null?'El número de teléfono del gremio':undefined,un:1})),...NS.map(([k,a,b])=>({key:'n'+k,g:'n',n:'Nota secreta n.º '+k,o:a+'.',x:b,un:1}))];
+ML.forEach(m=>m.z=nrm([m.n,m.d,m.o,m.who,m.t,...(m.it||[]).map(x=>IT[x[0]].n)].join(' ')));
+const GN=Object.fromEntries(MC);let qf={c:'',q:'',un:false,miss:false};
+$('#t-misiones').innerHTML=`<div class="today" id="qp"></div><div class="bar" id="qc">${MC.map(([k,n])=>`<button class="btn" data-c="${k}">${n}</button>`).join('')}</div><div class="bar"><input type="search" id="qq" placeholder="Buscar misión, vecino u objeto…" aria-label="Buscar misión"><label class="ck"><input type="checkbox" id="qu">Solo las únicas</label><label class="ck"><input type="checkbox" id="qm">Ocultar terminadas</label></div><div class="grid" id="qg"></div>
+<p class="note">«Única» significa que solo se puede hacer una vez por partida. Las cartas con fecha llegan ese día al buzón y no caducan: también valen en años posteriores. Los pedidos especiales empiezan el 2 de otoño del primer año. Las peticiones de «Necesito ayuda» del tablón de Pierre son diarias y al azar, por eso no están aquí.</p>`;
+const dts=f=>f[2]*112+f[0]*28+f[1];
+function quests(){const nx=D.mis.filter(m=>m.f&&!st.mis['m'+m.id]).map(m=>[((m.f[0]*28+m.f[1])-(st.s*28+st.d)+112)%112,m]).sort((a,b)=>a[0]-b[0]).slice(0,3);
+$('#qp').innerHTML=`<span>Terminadas:</span>${prog(ML.filter(m=>st.mis[m.key]).length,ML.length)}<span>Próximas cartas: ${nx.map(([d,m])=>`<b>${esc(m.n)}</b> (${d?`en ${d} día${d>1?'s':''}`:'hoy'}, año ${m.f[2]})`).join(', ')||'ninguna'}</span>`;
+$$('#qc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qf.c));
+const L=ML.filter(m=>(!qf.c||m.g===qf.c)&&(!qf.un||m.un)&&(!qf.miss||!st.mis[m.key])&&(!qf.q||match(m.z,qf.q)));
+$('#qg').innerHTML=L.map(m=>`<article class="card mq${st.mis[m.key]?' got':''}"><input type="checkbox" data-mk="${m.key}" aria-label="${esc(m.n)} terminada"${st.mis[m.key]?' checked':''}><div><h3>${esc(m.n)}</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"><span class="tag">${GN[m.g]}</span><span class="tag${m.un?' un':''}">${m.un?'Única':'Repetible'}</span>${m.f?`<span class="tag">${sea(m.f[0])} ${m.f[1]} de ${SN[m.f[0]].toLowerCase()}, año ${m.f[2]}</span>`:''}${m.u?`<span class="tag">${m.u}</span>`:''}</div>${m.d?`<p>${esc(m.d)}</p>`:''}<dl><dt>Objetivo</dt><dd>${esc(m.o)}</dd>${m.w?`<dt>Dónde</dt><dd>${m.g==='c'?'Carta en tu buzón. ':''}${esc(m.w)}${m.se?`. ${m.se}`:''}</dd>`:''}${m.t?`<dt>Consejo</dt><dd>${esc(m.t)}</dd>`:''}</dl>${m.it?`<div class="chips">${m.it.map(([i,n])=>chip(i,n>1?` ×${n}`:'')).join('')}</div>`:''}${m.m||m.ge||m.r!=null||m.x||m.mx?rwd(m.r,1,[m.rc?'(receta)':'',m.m?g(m.m):'',m.mx||'',m.ge?`${m.ge} gemas Qi`:'',m.x||'',m.g==='c'&&m.m?'y 1 corazón':''].filter(Boolean).join(' ')):''}</div></article>`).join('')||'<p class="empty">Ninguna misión coincide.</p>'}
+$('#qc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){qf.c=b.dataset.c;quests()}};$('#qq').oninput=e=>{qf.q=e.target.value;quests()};$('#qu').onchange=e=>{qf.un=e.target.checked;quests()};$('#qm').onchange=e=>{qf.miss=e.target.checked;quests()};
+$('#qg').onchange=e=>{const k=e.target.dataset.mk;if(k){if(e.target.checked)st.mis[k]=1;else delete st.mis[k];save();quests();$(`[data-mk="${k}"]`)?.focus()}};
+/* festivales */
+const FE=[[0,13,13,'Festival del Huevo','Plaza del pueblo','9:00–14:00','Encuentra 9 huevos en la búsqueda para ganar el sombrero de paja. Pierre vende semillas de fresa: compra todas las que puedas y plántalas ese mismo día.'],[0,15,17,'Festival del Desierto','Desierto de Calicó','10:00–2:00','Necesitas el autobús. Los huevos calicó se ganan en la Caverna Calavera, en los retos de Marlon y en las carreras.'],[0,24,24,'Baile de las Flores','Bosque, al oeste','9:00–14:00','Para que alguien baile contigo necesitas 4 corazones.'],[1,11,11,'Luau','Playa','9:00–14:00','Lleva un buen ingrediente para la sopa: calculadora más abajo.'],[1,20,21,'Derbi de truchas','Bosque Tizón','6:10–2:00','Pesca truchas arcoíris: algunas llevan etiqueta dorada, que se canjea por premios.'],[1,28,28,'Danza de las Medusas','Playa','22:00–0:00','Solo se mira: no hace falta llevar nada.'],[2,16,16,'Feria de Stardew Valley','Plaza del pueblo','9:00–15:00','Prepara 9 productos para el expositor: calculadora más abajo. La fruta estelar cuesta 2000 fichas.'],[2,27,27,'Víspera de los Espíritus','Plaza del pueblo','22:00–23:50','La calabaza de oro está en el cofre del final del laberinto.'],[3,8,8,'Festival del Hielo','Bosque Tizón','9:00–14:00','Pesca 5 peces en 2 minutos para ganar el concurso.'],[3,12,13,'Festival del Calamar','Playa','6:10–2:00','Pesca calamares: hay premios por cantidad cada día.'],[3,15,17,'Mercado Nocturno','Playa','17:00–2:00','Submarino para peces únicos, café gratis, pintor y espectáculo de la sirena.'],[3,25,25,'Festín de la Estrella Invernal','Plaza del pueblo','9:00–14:00','Regala algo bueno a tu amigo secreto: la carta te dice quién es el 18.']];
+/* Fórmulas leídas del código del juego (Event.judgeGrange y Event.governorTaste) */
+const GC={'-75':'Verduras','-79':'Frutas','-5':'Animales','-6':'Animales','-14':'Animales','-18':'Animales','-2':'Minerales','-12':'Minerales','-4':'Pescado','-81':'Recolección y flores','-80':'Recolección y flores','-27':'Recolección y flores','-7':'Cocina','-26':'Artesanía'},GCN=[...new Set(Object.values(GC))];
+const pts=(o,q)=>{const v=price(o,q);return q+1+(v>=20)+(v>=90)+(v>=200)+(v>=300&&q<2)+(v>=400&&q<1)};
+const fairScore=l=>{const c=new Set(l.map(([i])=>GC[IT[i].k]).filter(Boolean));return{t:14+l.reduce((s,[i,q])=>s+pts(IT[i],q),0)+Math.min(30,c.size*5)+9-2*(9-l.length),c}};
+const luau=(o,q)=>{const p=o.p,e=o.e??-300;let v=5;if(q>=2&&p>=160||q===1&&p>=300&&e>10)v=4;else if(e>=20||p>=100||p>=70&&q>=1)v=3;else if(p>20&&e>=10||p>=40&&e>=5)v=2;else if(e>=0)v=1;if(e>-300&&e<0)v=0;return v};
+const LT=['Desastre: el gobernador enferma y pierdes amistad con todo el pueblo','Mala: pierdes amistad con todo el pueblo','Normal: sin cambios','Buena: sube la amistad con todo el pueblo','La mejor posible: +120 de amistad (medio corazón) con todo el pueblo','Normal: el ingrediente no influye'];
+const NB={};IT.forEach(o=>{if(o.q.startsWith('(O)')&&o.g&&o.k){const k=nrm(o.n);if(!NB[k]||NB[k].p<o.p)NB[k]=o}});
+const QS='<option value="0">Normal</option><option value="1">Plata</option><option value="2">Oro</option><option value="4">Iridio</option>';const canQ=o=>o.ql||o.k===-7;
+const PSET={easy:[['276',2],['254',2],['424',2],['72',0],['143',2],['595',2],['348',0],['221',0],['420',2]],max:[['268',4],['276',4],['430',4],['72',0],['698',4],['595',4],['424',4],['221',0],['300',4]]};
+const LUA=['424','426','190','252','254','268','258','143','698','266','430','832','454'].map(k=>byQ['(O)'+k]).filter(o=>o&&luau(o,2)===4);
+$('#t-festivales').innerHTML=`<div class="grid" id="fe"></div>
+<h2 data-px="Expositor de la feria"></h2><div class="card"><p style="margin-top:0"><b>Para quedar primero necesitas 90 puntos.</b> Es el concurso del 16 de otoño: llevas 9 productos y Lewis los puntúa. El primer premio son 1000 fichas; el segundo, 500; el tercero, 200.</p>
+<ol><li>Llena los 9 huecos: cada hueco vacío resta 2 puntos.</li><li>Mezcla al menos <b>6 categorías distintas</b>: dan 5 puntos cada una, con un máximo de 30.</li><li>Lleva calidad oro o iridio que valga 200 de oro o más: 6 puntos cada producto en oro y 8 en iridio.</li><li>Los diamantes y otros objetos sin calidad dan 6 puntos si valen 400 o más.</li><li>El vino, los zumos y las conservas valen según el ingrediente: usa el más caro que tengas, por ejemplo melón para el vino.</li><li>No lleves los calzoncillos del alcalde: te descalifican.</li></ol>
+<div class="bar"><span>Listas ganadoras:</span><button class="btn" data-ps="easy">Primer año</button><button class="btn" data-ps="max">La más alta</button><button class="btn" data-ps="">Vaciar</button></div>
+<div class="bar"><input type="search" id="xi" list="xl" placeholder="Añade lo que tengas…" aria-label="Producto para el expositor"><select id="xq" aria-label="Calidad">${QS}</select><button class="btn" id="xa">Añadir</button></div><p class="bad" id="xe" aria-live="polite" style="margin:0"></p><div class="slots" id="xs"></div><div id="xr" aria-live="polite"></div></div><datalist id="xl">${Object.values(NB).map(o=>`<option value="${esc(o.n)}">`).join('')}</datalist>
+<h2 data-px="La sopa del luau"></h2><div class="card"><p style="margin-top:0">Es el caldero de la playa, el <b>11 de verano</b>. Aquí no hay puestos: el gobernador prueba la sopa y su reacción cambia tu amistad con todo el pueblo. Echa un solo ingrediente.</p><p><b>La mejor reacción se consigue</b> con calidad oro o iridio y un valor base de 160 o más, o con calidad plata y un valor base de 300 o más.</p><p>Opciones seguras en calidad oro:</p>${chipsF(LUA)}<p class="note">El queso es el más fácil: sale de calidad oro si usas leche XXL. Guarda en un cofre uno de estos productos desde primavera. En multijugador cuenta el peor ingrediente de todos.</p>
+<div class="bar"><input type="search" id="li" list="xl" placeholder="Prueba un ingrediente…" aria-label="Ingrediente para la sopa"><select id="lq" aria-label="Calidad">${QS}</select></div><p class="verd" id="lr" aria-live="polite"></p></div>`;
+function chipsF(a){return`<div class="chips">${a.map(o=>chip(o.i)).join('')}</div>`}
+function fests(){const now=st.s*28+st.d,L=FE.map(f=>[f,(f[0]*28+f[2]-now+112)%112>=(f[2]-f[1])+1?(f[0]*28+f[1]-now+112)%112:0]).sort((a,b)=>a[1]-b[1]);
+$('#fe').innerHTML=L.map(([f,d])=>`<article class="card${d?'':' got'}"><h3>${f[3]}</h3><div>${sea(f[0])} ${f[1]}${f[2]>f[1]?'–'+f[2]:''} de ${SN[f[0]].toLowerCase()} · <b>${d?`en ${d} día${d>1?'s':''}`:'hoy'}</b></div><span class="sub">${f[4]} · ${f[5]}</span><p style="margin-bottom:0">${f[6]}</p></article>`).join('');fair();soup()}
+function fair(){const l=st.fair,s=fairScore(l);$('#xs').innerHTML=Array.from({length:9},(_,k)=>{const x=l[k];return x?`<div class="slot"><button data-rm="${k}" aria-label="Quitar ${esc(IT[x[0]].n)}">✕</button>${ic(x[0],40)}<span>${esc(IT[x[0]].n)} ${star(x[1])}</span><b>+${pts(IT[x[0]],x[1])}</b></div>`:'<div class="slot"><span class="sub">Hueco vacío</span></div>'}).join('');
+const p=s.t>=90?['Primer puesto','good']:s.t>=75?['Segundo puesto','bad']:s.t>=60?['Tercer puesto','bad']:['Cuarto puesto','bad'];$('#xr').innerHTML=l.length?`<p class="verd ${p[1]}">${p[0]}: ${s.t} puntos${s.t<90?`, faltan ${90-s.t}`:''}</p><span class="sub">Categorías: ${[...s.c].join(', ')||'ninguna'} (${s.c.size}${s.c.size<6?' de las 6 que necesitas':''}).${s.c.size<6?` Te faltan por usar: ${GCN.filter(c=>!s.c.has(c)).join(', ')}.`:''}</span>`:'<p class="note">Añade productos o prueba una lista ganadora.</p>'}
+function soup(){const o=NB[nrm($('#li').value.trim())];const r=$('#lr');if(!o){r.textContent='';return}const v=luau(o,canQ(o)?+$('#lq').value:0);r.textContent=LT[v]+'.';r.className='verd '+(v===3||v===4?'good':v<2?'bad':'')}
+$('#xa').onclick=()=>{const o=NB[nrm($('#xi').value.trim())],e=$('#xe');if(!o){e.textContent='Elige un producto de la lista.';return}if(st.fair.length>=9){e.textContent='Los 9 huecos están llenos: quita uno antes.';return}e.textContent='';st.fair.push([o.i,canQ(o)?+$('#xq').value:0]);$('#xi').value='';save();fair()};$('#xi').onkeydown=e=>{if(e.key==='Enter')$('#xa').click()};
+$('#xs').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){st.fair.splice(+b.dataset.rm,1);save();fair()}};
+$('#t-festivales').addEventListener('click',e=>{const b=e.target.closest('[data-ps]');if(b){st.fair=(PSET[b.dataset.ps]||[]).map(([k,q])=>[byQ['(O)'+k].i,q]);save();fair()}});$('#li').oninput=soup;$('#lq').onchange=soup;
+
+/* fichas */
+const dlg=$('#dlg');const show=h=>{const b=dlg.firstElementChild;b.innerHTML=h;b.scrollTop=0;dlg.classList.remove('wide');if(!dlg.open)dlg.showModal()};
+const X='<button class="btn s x" data-x aria-label="Cerrar">✕</button>';
+const sec=(t,h)=>h?`<h4>${t}</h4>${h}`:'';const chips=a=>a.length?`<div class="chips" style="margin:0">${a.join('')}</div>`:'';
+function item(i){const o=IT[i];const f=D.fish.find(f=>f.i===i);let h=`<div class="dh">${ic(i,64)}<div><h3>${esc(o.n)}</h3><span class="sub">${o.c}${o.en?' · '+esc(o.en):''}</span></div>${X}</div>`;if(o.d)h+=`<p>${esc(o.d)}</p>`;if(o.st)h+=`<p>${o.st}</p>`;
+if(o.e){const e=Math.ceil(o.e*2.5);h+=`<p class="${e>0?'good':'bad'}">Energía ${e>0?'+':''}${e}${e>0?` · Salud +${Math.floor(e*.45)}`:''}</p>`}
+h+=sec('Precio de venta',o.p>0?`<div class="q">${(o.ql?[0,1,2,4]:[0]).map(q=>`<span>${star(q)}${g(price(o,q))}</span>`).join('')}</div>`:'<span class="sub">No se puede vender.</span>');
+if(['(O)348','(O)350','(O)344','(O)342','(O)DriedFruit','(O)DriedMushrooms','(O)SmokedFish','(O)340','(O)447','(O)812'].includes(o.q))h+='<p class="note">El precio real depende del ingrediente con el que se haga.</p>';
+{const W={};const w=(l,x)=>(W[l]??=[]).push(x);const S=x=>`<span class="sub" style="display:inline">${x}</span>`;
+if(o.cr){const c=o.cr,l=lastDay(o);w('Cultivo',`Planta ${chip(c.s)} en ${c.ss.length===4?'cualquier estación':seas(c.ss)} · ${c.d} días${c.r?`, rebrota cada ${c.r}`:''} · planta hasta el ${l.d} de ${SN[l.s].toLowerCase()}`)}
+if(o.tr)w('Árbol frutal',`Planta ${chip(o.tr.s)} · madura en 28 días y da fruta en ${seas(o.tr.ss)}`);
+if(f){w('Pesca',f.l.map(l=>`${l[0]} ${f.trap?'':seas(l[1])}`).join('<br>')+(f.trap?'<br>'+S('Deja una nasa con cebo'):'<br>'+S(`${hrs(f)}${f.w==='both'?'':f.w==='rainy'?' · con lluvia':' · con sol'}${f.ml?' · nivel '+f.ml:''}`)))}
+if(o.r)w(o.r.t==='coc'?'Cocina':'Fabricación',`Receta más abajo${o.r.h?' · '+S(o.r.h):''}`);
+for(const b of o.b||[])w('Tienda',`<b>${b.s}</b>${b.r?' (receta)':''} ${b.t?`${ic(b.t[0],24)} ${fmt(b.t[1])} ${esc(IT[b.t[0]]?.n||'')}`:b.p>0?(b.cu?`${fmt(b.p)} ${b.cu}`:g(b.p)):'precio variable'}${b.c?' '+S(b.c):''}`);
+for(const x of o.how||[])w(x[0],`${esc(x[1])} ${(x[2]||[]).map(i=>chip(i)).join(' ')}`);
+h+=sec('Cómo conseguirlo',`<dl class="how">${Object.entries(W).map(([l,a])=>`<dt>${l}</dt><dd>${a.slice(0,6).map(x=>`<div>${x}</div>`).join('')}${a.length>6?`<details><summary>Ver ${a.length-6} más</summary>${a.slice(6).map(x=>`<div>${x}</div>`).join('')}</details>`:''}</dd>`).join('')}</dl>`)}
+if(o.pl)h+=sec('Produce',`<div class="q"><span>${seas(o.pl[1])}</span><span>${o.pl[2]} días</span></div>${chips([chip(o.pl[0])])}`);
+if(o.m)h+=sec('Procesarlo',`<ul class="l">${o.m.map(m=>`<li>${chip(m[1])} ${g(mout(m)*m[3])} <span class="sub" style="display:inline">${esc(IT[m[0]].n)}${m[3]>1?`, usa ${m[3]}`:''}, ${dur(m[4])}</span></li>`).join('')}</ul>`);
+if(o.r)h+=sec(o.r.t==='coc'?'Receta de cocina':'Receta de fabricación',chips(o.r.g.map(([x,n])=>typeof x==='number'?chip(x,` ×${n}`):`<span class="chip" style="cursor:default">${x} ×${n}</span>`))+(o.r.n>1?`<span class="sub">Produce ${o.r.n}</span>`:'')+(o.r.h?`<span class="sub">${o.r.h}</span>`:''));
+if(o.u)h+=sec('Se usa en',chips(o.u.map(x=>chip(x))));
+if(o.lo)h+=sec('Lotes del Centro Cívico',`<ul class="l">${o.lo.map(l=>`<li>${esc(l[0])} ×${l[1]} ${star(l[2]===3?4:l[2])}</li>`).join('')}</ul>`);
+{const mi=D.mis.filter(m=>m.it&&m.it.some(x=>x[0]===i));if(mi.length)h+=sec('Lo piden en misiones',`<ul class="l">${mi.map(m=>`<li>${esc(m.n)}${m.f?` <span class="sub" style="display:inline">${m.f[1]} de ${SN[m.f[0]].toLowerCase()}, año ${m.f[2]}</span>`:''}</li>`).join('')}</ul>`);if(MU.includes(i))h+=sec('Museo',st.mus[i]?'<span class="good">Ya la has donado.</span>':'Pieza que puedes donar a Gunther.')}
+if(o.g){const w=k=>chips(D.vil.filter(v=>v.g[k].includes(i)).map(v=>`<button class="chip" data-v="${v.i}"><span style="width:28px">${face(v.i).replace('display:block','display:block;width:28px;height:28px')}</span>${v.n}</button>`));h+=sec('Les encanta',w(0))+sec('Les gusta',w(1))}
+show(h)}
+/* corazones */
+const GE=D.geo,byV={};D.vil.forEach(v=>byV[v.id]=v);
+const hN=v=>st.h[v.id]||0,rel=v=>st.rel[v.id]||'a',hMax=v=>rel(v)==='c'?14:v.r?rel(v)==='s'?10:8:10,hTop=v=>v.r||v.id==='Krobus'?14:10;
+const spouse=()=>Object.keys(st.rel).find(k=>st.rel[k]==='c');
+function setRel(v,r){if(r==='c')for(const k in st.rel)if(st.rel[k]==='c')st.rel[k]=byV[k].r?'s':'a';st.rel[v.id]=r;if(hN(v)>hMax(v))st.h[v.id]=hMax(v)}
+function setH(v,n){st.h[v.id]=hN(v)===n?n-1:n;if(hN(v)>hMax(v))setRel(v,hN(v)>10?'c':'s')}
+/* rutinas: mismo orden de búsqueda que NPC.TryLoadSchedule */
+const DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DN=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'],SK=['spring','summer','fall','winter'];
+const PF=[['DesertFestival',0,15,17],['TroutDerby',1,20,21],['SquidFest',3,12,13],['NightMarket',3,15,17]];
+const tm=x=>{x=+x;return Math.floor(x/100)*60+x%100},hm=m=>`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
+const schId=v=>v.id==='Leo'&&st.leo?'LeoMainland':v.id;
+const homeOf=v=>v.id===spouse()?['Granja',0,0]:GE.home[schId(v)];
+function resolve(n,k,s,d=0){const S=GE.sch[n];if(d>8||!S||!(k in S))return null;const p=S[k].split('/');let i=0;const go=x=>{if(/^no_schedule$/i.test(x))return null;x=x==='season'?SK[s]:x;return resolve(n,x in S?x:'spring',s,d+1)};
+if(p[0].startsWith('GOTO'))return go(p[0].split(' ')[1]);if(p[0].startsWith('NOT')){const a=p[0].split(' ').slice(2);let all=true;for(let j=0;j<a.length;j+=2)if((st.h[a[j]]||0)<+a[j+1])all=false;if(all)return resolve(n,'spring',s,d+1);i=1}
+else if(p[0].startsWith('MAIL')){const f=p[0].split(' ')[1];i=(f==='ccVault'?st.bus:f==='beachBridgeFixed'?st.br:0)?2:1}
+if(p[i].startsWith('GOTO'))return go(p[i].split(' ')[1]);
+const v=n==='LeoMainland'?byV.Leo:byV[n],H=k.startsWith('marriage')?['Granja',0,0]:GE.home[n]||GE.home[v.id];const out=[];
+for(const c of p.slice(i)){const a=c.split(' '),ar=a[0][0]==='a',t=tm(ar?a[0].slice(1):a[0]);if(a[1]==='bed'){out.push({t,ar,l:H[0],x:H[1],y:H[2],a:n.toLowerCase()+'_sleep'});continue}let [,l,x,y]=a;
+if(l==='JojaMart'&&st.cc||l==='CommunityCenter'&&!st.cc){const r=S[l+'_Replacement'];if(!r)return resolve(n,'default'in S?'default':'spring',s,d+1);[l,x,y]=r.split(' ')}out.push({t,ar,l,x:+x,y:+y,a:a[4]||''})}
+if(!out.length||out[0].t>0)out.unshift({t:0,l:H[0],x:H[1],y:H[2],a:out.length?'home':''});return{k,o:out}}
+function sched(v,s=st.s,d=st.d){const n=schId(v),S=GE.sch[n];if(!S){const h=homeOf(v);return{k:'',o:[{t:0,l:h[0],x:h[1],y:h[2],a:''}]}}
+const w=DW[(d-1)%7],h=hN(v),Q=[],mar=spouse()===v.id;const pf=PF.find(f=>f[1]===s&&d>=f[2]&&d<=f[3]&&(f[0]!=='DesertFestival'||st.bus));
+if(st.wx==='green'&&s===1)Q.push('GreenRain');if(pf){const x=pf[0]+'_'+(d-pf[2]+1);Q.push(...(mar?['marriage_'+x,'marriage_'+pf[0]]:[x,pf[0]]))}
+if(mar){Q.push(`marriage_${SK[s]}_${d}`);if({Penny:['Tue','Wed','Fri'],Maru:['Tue','Thu'],Harvey:['Tue','Thu']}[v.id]?.includes(w))Q.push('marriageJob');Q.push('marriage_'+w);for(const k of Q){const r=resolve(n,k,s);if(r)return r}return{k:'casa',o:[{t:0,l:'Granja',x:0,y:0,a:''}]}}
+Q.push(`${SK[s]}_${d}`);for(let i=h;i>0;i--)Q.push(`${d}_${i}`);Q.push(''+d);if(v.id==='Pam'&&st.bus)Q.push('bus');if(st.wx!=='sun')Q.push('rain');for(let i=h;i>0;i--)Q.push(`${SK[s]}_${w}_${i}`);Q.push(`${SK[s]}_${w}`);for(let i=h;i>0;i--)Q.push(`${w}_${i}`);Q.push(w,SK[s],'spring_'+w,'spring');
+for(const k of Q){const r=resolve(n,k,s);if(r)return r}return{k:'',o:[{t:0,l:homeOf(v)[0],x:homeOf(v)[1],y:homeOf(v)[2],a:''}]}}
+/* posición en el mapa del mundo, en píxeles de 300×180 */
+function wpos(l,x,y){if(l==='Granja')return[0,106,69];const L=GE.loc[l];if(!L)return[0,150,90];const [a,b,w,h]=L.a;if(!L.t)return[L.m,a+w/2,b+h/2];return[L.m,a+Math.min(1,Math.max(0,(x-L.t[0])/L.t[2]))*w,b+Math.min(1,Math.max(0,(y-L.t[1])/L.t[3]))*h]}
+const walk=(p,q)=>{if(p.l===q.l)return Math.min(60,Math.hypot(p.x-q.x,p.y-q.y)*1.3/13*10);const a=wpos(p.l,p.x,p.y),b=wpos(q.l,q.x,q.y);return a[0]!==b[0]?60:Math.min(150,10+Math.hypot(a[1]-b[1],a[2]-b[2])*1.34*1.3/13*10)};
+const festNow=()=>FE.find(f=>f[0]===st.s&&f[1]===st.d&&f[1]===f[2]);const festH=f=>{const a=f[5].split('–').map(x=>{const [h,m]=x.split(':');return h*60+ +m});if(a[1]<=a[0])a[1]+=1440;return a};
+const NOFE=['Krobus','Dwarf','Wizard','Sandy','Leo'];
+function at(v,m=st.t){const f=festNow();if(f&&!NOFE.includes(v.id)){const [a,b]=festH(f);if(m>=a&&m<b){const l=/Plaza/.test(f[4])?['Town',29,67]:/Playa/.test(f[4])?['Beach',38,18]:['Forest',62,18];return{l:l[0],x:l[1],y:l[2],a:'fest'}}}
+const o=sched(v).o;let i=0;o.forEach((e,j)=>{if(e.t<=m)i=j});const nx=o[i+1];if(nx?.ar){const w=walk(o[i],nx);if(m>=nx.t-w)return{...nx,mv:o[i],p:1-(nx.t-m)/w}}
+const e=o[i];if(i&&!e.ar){const w=walk(o[i-1],e);if(m<e.t+w&&w>=10)return{...e,mv:o[i-1],p:(m-e.t)/w}}return e}
+const AC={sleep:'durmiendo',videogames:'jugando a videojuegos',flute:'tocando la flauta',sit_down:'sentándose un rato',sit_left:'sentándose un rato',sit_up:'sentado, estudiando',football:'jugando con el balón',lift_weights:'levantando pesas',read:'leyendo',read_right:'leyendo',exercise:'haciendo ejercicio',hammer:'trabajando en el yunque',notes:'tomando notas',hazmat:'tomando muestras',dance:'bailando',drink:'tomando algo',garden:'cuidando las plantas',clean:'limpiando',photo:'haciendo fotos',desert_festival:'en el festival',examine_left:'pasando consulta',radio:'con la radio',jumprope:'saltando a la comba',dishes:'cocinando o fregando',sculpt:'esculpiendo',draw:'dibujando',tinker:'trabajando en sus inventos',wave_left:'acompañando a los niños a casa',gameboy:'con la consola',guitar:'tocando la guitarra',skateboarding:'en monopatín',pool:'jugando al billar',work:'trabajando',wave:'saludando',computer:'con el ordenador',smoking:'fumando',cardsLeft:'jugando a las cartas',keyboard_up:'tocando el teclado',play:'jugando',beach:'jugando en la arena',fish:'pescando'};
+const act=a=>!a?'':a==='home'?'en casa, hasta que sale':a==='fest'?'en el festival':/^square/.test(a)?'dando vueltas por la zona':AC[a.replace(/^[a-z]+_/,'')]||'';
+const lname=l=>l==='Granja'?'Tu granja':GE.loc[l]?.n||l;const spot=e=>e.a==='fest'?'':GE.sp[`${e.l} ${e.x} ${e.y}`]||'';
+const desc=e=>[spot(e),act(e.a)].filter(Boolean).join(' · ');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function klabel(k){if(!k)return'Siempre en el mismo sitio';if(k==='casa')return'Casados: se queda en la granja';if(k==='marriageJob')return'Casados: días de trabajo';if(/^marriage_/.test(k))return'Casados: '+klabel(k.slice(9)).toLowerCase();
+const X={rain:'Lluvia',rain2:'Lluvia, segunda opción',GreenRain:'Lluvia verde',bus:'Con el autobús reparado',default:'Día normal',Sun_normal:'Domingo',Fri_normal:'Viernes',summer_noBridge:'Verano, sin puente en la playa'};if(X[k])return X[k];let m;
+if(m=/^(DesertFestival|TroutDerby|SquidFest|NightMarket)(?:_(\d))?$/.exec(k))return{DesertFestival:'Festival del Desierto',TroutDerby:'Derbi de truchas',SquidFest:'Festival del Calamar',NightMarket:'Mercado Nocturno'}[m[1]]+(m[2]?`, día ${m[2]}`:'');
+const a=k.split('_');let s='',h='';if(SK.includes(a[0])){s=SN[SK.indexOf(a.shift())]}if(!a.length)return s;const x=a.shift();if(a.length)h=` con ${a[0]} corazones o más`;return cap((/^\d+$/.test(x)?s?`${x} de ${s.toLowerCase()}`:`día ${x} de cada mes`:DN[DW.indexOf(x)]+(s?` de ${s.toLowerCase()}`:'')) + h)}
+/* ficha del vecino */
+const KM={e:['ke','Escena'],d:['kd','Acceso nuevo'],r:['kr','Receta por carta'],o:['ko','Relación']};
+let vt={tab:'h',k:''};const mini=v=>`<span class="fc">${face(v.i)}</span>`;
+function vil(i,tb){const v=D.vil[i];if(tb)vt.tab=tb;if(vt.i!==i){vt.i=i;vt.k=''}const T=[['h','Corazones'],['r','Rutina'],['g','Gustos']];
+const body={h:heartsH,r:routH,g:tasteH}[vt.tab](v);
+show(`<div class="dh"><div class="frame">${face(i)}</div><div><h3>${v.n}</h3><div>${sea(v.bs)} ${v.bd} de ${SN[v.bs].toLowerCase()}</div><span class="sub">${esc(v.h||'')}${v.r?' · se puede casar':''}</span></div>${X}</div><div class="seg" id="vtb">${T.map(([k,n])=>`<button class="btn" data-tb="${k}" aria-pressed="${k===vt.tab}">${n}</button>`).join('')}</div>${body}`)}
+function heartsH(v){const H=GE.hr[v.id]||{},n=hN(v),top=hTop(v),mx=hMax(v);const row=[];for(let i=1;i<=top;i++){const ks=[...new Set((H[i]||[]).map(x=>x.t))];row.push(`<button data-h="${i}" class="${i<=n?'on':''}${i>mx?' cap':''}" aria-pressed="${i<=n}" aria-label="${i} corazones${ks.length?': '+ks.map(k=>KM[k][1].toLowerCase()).join(', '):''}"><i class="u heart"></i>${i}<span class="mk">${ks.map(k=>`<i class="${KM[k][0]}"></i>`).join('')}</span></button>`)}
+const R=v.r?[['a','Amigos'],['s','Salís juntos'],['c','Casados']]:v.id==='Krobus'?[['a','Amigos'],['c','Vivís juntos']]:null;
+const it=(x,h)=>{let b='';if(x.t==='e'){const e=GE.ev[x.e];b=`<label class="ck" style="display:inline-flex"><input type="checkbox" data-ev="${x.e}"${st.esc[x.e]?' checked':''}><b>${esc(e.n)}</b></label><span class="sub">${esc(e.w)}${e.c.length?' · '+esc(e.c.join(', ')):' · en cualquier momento'}${x.ot?' · también hacen falta '+esc(x.ot.join(' y ')):''}${x.pt?` · basta con ${x.pt} puntos, menos de un corazón`:''}${e.mu?' · continúa otro día':''}</span>${e.x?`<span class="sub">${esc(e.x)}</span>`:''}${e.i?`<div class="chips" style="margin:4px 0 0">${e.i.map(i=>chip(i)).join('')}</div>`:''}`}
+else b=`${x.t==='r'?'Te envía la receta por carta':esc(x.x)}${x.i&&x.i.length?`<div class="chips" style="margin:4px 0 0">${x.i.map(i=>chip(i)).join('')}</div>`:''}`;return`<div class="it"><i class="mk" style="min-height:0"><i class="${KM[x.t][0]}"></i></i><div>${b}</div></div>`};
+return`${R?`<div class="seg" id="vre">${R.map(([k,l])=>`<button class="btn" data-re="${k}" aria-pressed="${rel(v)===k}">${l}</button>`).join('')}</div>`:''}
+<div class="today"><b>${n} de ${mx} corazones</b>${prog(n,mx).replace(/^<b.*?<\/b>/,'')}</div><div class="hs" id="vhs">${row.join('')}</div>
+<div class="lg">${Object.values(KM).map(([c,l])=>`<span class="mk"><i class="${c}"></i>${l}</span>`).join('')}</div>
+<p class="note">${v.r?'Máximo: 8 corazones hasta regalarle un ramo, 10 si salís juntos y 14 si os casáis.':v.id==='Krobus'?'Máximo: 10 corazones, o 14 si vive contigo.':'Máximo: 10 corazones.'} Pulsa un corazón para marcar hasta ahí; vuelve a pulsarlo para quitarlo.</p>
+<ul class="ul">${Object.keys(H).map(Number).sort((a,b)=>a-b).map(h=>`<li class="${h<=n?'ok':''}"><b><i class="u heart${h<=n?'':' off'}"></i>${h}</b><div>${H[h].map(x=>it(x,h)).join('')}</div></li>`).join('')||'<li><span></span><div>No tiene escenas ni recompensas por corazones.</div></li>'}</ul>`}
+function routH(v){const S=GE.sch[schId(v)];const today=sched(v);const r=vt.k?resolve(schId(v),vt.k,st.s)||today:today;const isT=!vt.k;const cur=isT?at(v):null;const ks=S?Object.keys(S).filter(k=>!/_Replacement$/.test(k)&&!/^GOTO/.test(S[k])&&(spouse()===v.id||!/^marriage/.test(k))):[];
+if(!S)return`<p>${v.n} no tiene rutina: está siempre en <b>${esc(lname(r.o[0].l))}</b>.</p><button class="btn" data-pl="${r.o[0].l}|${v.id}|${r.o[0].x}|${r.o[0].y}">Ver en el plano</button>`;
+let i=0;r.o.forEach((e,j)=>{if(e.t<=st.t)i=j});
+return`<div class="bar"><select id="vk" aria-label="Rutina"><option value="">Hoy: ${DN[(st.d-1)%7]}, ${st.d} de ${SN[st.s].toLowerCase()}${st.wx==='sun'?'':', lluvia'}</option>${ks.map(k=>`<option value="${k}"${k===vt.k?' selected':''}>${esc(klabel(k))}</option>`).join('')}</select><button class="btn" id="vmap">Ver en el mapa</button></div>
+${isT?`<p class="note">Rutina que toca: <b>${esc(klabel(r.k))}</b>.${festNow()&&!NOFE.includes(v.id)?` Hoy es ${festNow()[3]}: de ${festNow()[5]} estará allí.`:''}</p><div class="today"><span>A las ${hm(st.t)}:</span><b>${cur.mv?`de camino a ${esc(lname(cur.l))}`:esc(lname(cur.l))}</b><span>${esc(desc(cur))}</span></div>`:''}
+<ol class="tl">${r.o.map((e,j)=>`<li class="${isT&&j===i?'now':''}"><time>${e.t?hm(e.t):'6:00'}</time><div><b>${esc(lname(e.l))}</b><span class="sub">${esc(desc(e))}${e.ar?' (llega a esa hora)':''}</span></div>${GE.loc[e.l]?`<button class="link" data-pl="${e.l}|${v.id}|${e.x}|${e.y}">Ver plano</button>`:''}</li>`).join('')}</ol>
+<p class="note">La hora indica cuándo sale hacia ese sitio: puede tardar un rato en llegar.${ks.includes('rain2')?' Los días de lluvia el juego elige al azar entre dos rutinas.':''}${v.id==='Kent'?' Kent llega al pueblo el año 2.':''}</p>`}
+function tasteH(v){const G=(t,a)=>a.length?`<h4>${t} <span class="sub" style="display:inline">(${a.length})</span></h4><div class="chips" style="margin:0">${a.slice(0,24).map(x=>chip(x)).join('')}</div>${a.length>24?`<details data-lz="${a.slice(24).join()}"><summary class="link">Ver ${a.length-24} más</summary><div class="chips"></div></details>`:''}`:'';return`${G('Le encanta',[...v.own,...v.u])}${G('Le gusta',v.g[1])}${G('No le gusta',v.g[2])}${G('Lo odia',v.g[3])}`}
+const redo=()=>{const b=dlg.firstElementChild,y=b.scrollTop;vil(vt.i);b.scrollTop=y;save();vils();if(drawn.mapa)mapv()};
+dlg.addEventListener('click',e=>{const v=D.vil[vt.i],q=s=>e.target.closest(s);let b;if(b=q('#vtb [data-tb]')){vt.tab=b.dataset.tb;vil(vt.i);$(`#vtb [data-tb="${vt.tab}"]`).focus()}else if(b=q('[data-h]')){const n=+b.dataset.h;setH(v,n);redo();$(`#vhs [data-h="${n}"]`)?.focus({preventScroll:true})}else if(b=q('[data-re]')){setRel(v,b.dataset.re);redo()}else if(q('#vmap')){mo.f=v.id;mo.m='now';mo.r=at(v).mv?mo.r:wpos(...Object.values((({l,x,y})=>({l,x,y}))(at(v))))[0];dlg.close();history.replaceState(null,'','#mapa');delete drawn.mapa;tab('mapa')}else if(b=q('[data-bk1]'))vil(byV[b.dataset.bk1].i)});
+dlg.addEventListener('toggle',e=>{const d=e.target,l=d.dataset?.lz;if(l&&d.open){delete d.dataset.lz;d.lastElementChild.innerHTML=l.split(',').map(i=>chip(+i)).join('')}},true);
+dlg.addEventListener('change',e=>{if(e.target.id==='vk'){vt.k=e.target.value;vil(vt.i);$('#vk')?.focus()}const k=e.target.dataset.ev;if(k){if(e.target.checked)st.esc[k]=1;else delete st.esc[k];save()}});
+/* plano de un lugar */
+const spiral=[[0,0]];for(let r=1;r<9;r++)for(let k=0;k<6*r;k++){const a=k/(6*r)*2*Math.PI;spiral.push([Math.cos(a)*r,Math.sin(a)*r*.95])}
+const spread=(P,W,d)=>{const pl=[];return P.map(([x,y])=>{for(const [a,b] of spiral){const X=x+a*d,Y=y+b*d;if(X<d/2||X>W[0]-d/2||Y<d/2||Y>W[1]-d/2)continue;if(!pl.some(q=>Math.hypot(q[0]-X,q[1]-Y)<d*.93)){pl.push([X,Y]);return[X,Y]}}pl.push([x,y]);return[x,y]})};
+function plan(l,id,pos){const L=GE.loc[l];if(!L)return;const f=id&&byV[id];const P=[];if(pos)P.push([f,{x:pos[0],y:pos[1]}]);else for(const v of D.vil){const a=at(v);if(a.l===l&&!a.mv)P.push([v,a])}
+const W=[Math.min(1000,innerWidth-60),0];W[1]=W[0]*L.h/L.w;const S=spread(P.map(([,a])=>[(a.x+.5)/L.w*W[0],(a.y+.5)/L.h*W[1]]),W,36);
+show(`<div class="dh"><div><h3>${esc(L.n)}</h3><span class="sub">${pos?`Aquí se coloca ${f.n}${GE.sp[`${l} ${pos[0]} ${pos[1]}`]?': '+esc(GE.sp[`${l} ${pos[0]} ${pos[1]}`]):''}`:`${DN[(st.d-1)%7]}, ${st.d} de ${SN[st.s].toLowerCase()}, ${hm(st.t)}`}</span></div>${X}</div>${f&&pos?`<button class="link" data-bk1="${f.id}">Volver a la ficha de ${f.n}</button>`:''}<div class="pm"><img alt="Plano: ${esc(L.n)}" src="${L.im}">${P.map(([v],k)=>`<button class="pin" data-v="${v.i}" aria-label="${v.n}" title="${v.n}" style="left:${S[k][0]/W[0]*100}%;top:${S[k][1]/W[1]*100}%">${face(v.i)}</button>`).join('')}</div>${pos?'':P.map(([v,a])=>`<button class="pw" data-v="${v.i}" data-tb="r">${mini(v)}<span><b>${v.n}</b><span class="sub">${esc(desc(a))}</span></span></button>`).join('')||'<p class="note">Ahora mismo no hay ningún vecino aquí.</p>'}`);dlg.classList.add('wide')}
+/* mapa */
+let mo={m:'now',r:0,f:''};
+$('#t-mapa').innerHTML=`<div class="seg" id="mm1">${[['now','Dónde están'],['home','Dónde viven'],['build','Edificios']].map(([k,n])=>`<button class="btn" data-m="${k}">${n}</button>`).join('')}</div>
+<div class="clock" id="mck"><button class="btn s" data-dt="-60" aria-label="Una hora menos">◀</button><output id="mto" for="mtr"></output><button class="btn s" data-dt="60" aria-label="Una hora más">▶</button><input type="range" id="mtr" min="360" max="1560" step="10" aria-label="Hora"><select id="mse" aria-label="Estación">${SN.map((s,i)=>`<option value="${i}">${s}</option>`).join('')}</select><select id="mda" aria-label="Día">${Array.from({length:28},(_,i)=>`<option value="${i+1}">${cap(DN[i%7])} ${i+1}</option>`).join('')}</select><select id="mwx" aria-label="Tiempo"><option value="sun">Sin lluvia</option><option value="rain">Lluvia</option><option value="green">Lluvia verde</option></select></div>
+<div class="bar"><select id="mfo" aria-label="Destacar un vecino"><option value="">Destacar a un vecino…</option>${[...D.vil].sort((a,b)=>a.n.localeCompare(b.n,'es')).map(v=>`<option value="${v.id}">${v.n}</option>`).join('')}</select><button class="btn" data-r="0">Valle</button><button class="btn" data-r="1">Isla Jengibre</button></div>
+<details class="prof"><summary>Mi partida</summary><div>${[['cc','Centro Cívico restaurado','MercaJoja cierra'],['bus','Autobús reparado','Pam conduce'],['br','Puente de la playa reparado','cambia la rutina de Leah'],['leo','Leo vive en el valle','tras su escena de 6 corazones']].map(([k,n,d])=>`<label class="ck bar" style="margin:0"><input type="checkbox" data-op="${k}"><span>${n}<span class="sub">${d}</span></span></label>`).join('')}</div></details>
+<p class="note" id="mno"></p><div class="mw"><div class="mp" id="mps"></div></div><div class="wl" id="mli"></div><p class="note">Las rutinas salen de los horarios del juego. Los retratos con borde discontinuo van de camino: su posición es aproximada. Lo que marcas en las fichas, como corazones o matrimonio, también cambia dónde están.</p>`;
+function mapv(){$$('#mm1 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mo.m));$$('#t-mapa [data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===mo.r));$('#mck').hidden=mo.m!=='now';$('#mck').style.display=mo.m!=='now'?'none':'';$('#mtr').value=st.t;$('#mto').textContent=hm(st.t);$('#mse').value=st.s;$('#mda').value=st.d;$('#mwx').value=st.wx;$('#mfo').value=mo.f;$('#mfo').hidden=mo.m==='build';$$('[data-op]').forEach(c=>c.checked=!!st[c.dataset.op]);
+const box=$('#mps'),W=[box.clientWidth||1000,0];W[1]=W[0]*.6;box.style.backgroundImage=`url(${GE.maps[mo.r?4:st.s]})`;const f=festNow();
+$('#mno').innerHTML=mo.m==='now'?(f?`<b>Hoy es ${f[3]}</b>: de ${f[5]} casi todos están allí.`:'Pulsa un retrato para ver su rutina, o un lugar de la lista para ver su plano.'):mo.m==='home'?'Pulsa un retrato para abrir su ficha.':'Pulsa un edificio para ver su plano por dentro.';
+if(mo.m==='build'){const B=GE.bl.map((b,i)=>[b,i]);box.innerHTML=mo.r?'':B.map(([b,i])=>`<button class="bz" ${b.l?`data-pl="${b.l}"`:`data-bj="${i}"`} title="${esc(b.n)}" aria-label="${esc(b.n)}" style="left:${b.a[0]/3}%;top:${b.a[1]/1.8}%;width:${b.a[2]/3}%;height:${b.a[3]/1.8}%"><span>${i+1}</span></button>`).join('');
+$('#mli').innerHTML=(mo.r?Object.entries(GE.loc).filter(([,l])=>l.m).map(([k,l])=>[{n:l.n.replace('Isla Jengibre, ',''),h:'',l:k,v:k==='IslandHut'?['Leo']:[]},'']):B).map(([b,i])=>`<div class="wr" id="bl${i}"><h3><span>${i===''?'':i+1+'. '}${esc(cap(b.n))}</span>${b.l?`<button class="link" data-pl="${b.l}">Ver plano</button>`:''}</h3>${b.h?`<span class="sub">${b.h}</span>`:''}${b.v.length?`<div class="chips">${b.v.map(x=>`<button class="chip" data-v="${byV[x].i}"><span style="width:24px;height:24px;display:block" class="fc">${face(byV[x].i).replace('display:block','display:block;width:24px;height:24px')}</span>${byV[x].n}</button>`).join('')}</div>`:''}</div>`).join('');return}
+const A=D.vil.map(v=>{let a;if(mo.m==='home'){const h=homeOf(v);a={l:h[0],x:h[1],y:h[2],a:''}}else a=at(v);let p=wpos(a.l,a.x,a.y);if(a.mv){const q=wpos(a.mv.l,a.mv.x,a.mv.y);if(q[0]===p[0])p=[p[0],q[1]+(p[1]-q[1])*a.p,q[2]+(p[2]-q[2])*a.p]}return{v,a,p}});
+const Z=A.filter(z=>z.p[0]===mo.r).sort((a,b)=>(b.v.id===mo.f)-(a.v.id===mo.f));const S=spread(Z.map(z=>[z.p[1]/300*W[0],z.p[2]/180*W[1]]),W,38);
+box.innerHTML=Z.map((z,k)=>`<button class="pin${z.a.mv?' mv':''}${mo.f?z.v.id===mo.f?' f':' no':''}" data-v="${z.v.i}" data-tb="${mo.m==='now'?'r':'h'}" title="${z.v.n}: ${esc((z.a.mv?'de camino a ':'')+lname(z.a.l))}" aria-label="${z.v.n}: ${esc(lname(z.a.l))}" style="left:${S[k][0]/W[0]*100}%;top:${S[k][1]/W[1]*100}%">${face(z.v.i)}</button>`).join('')||'';
+const Gp={};for(const z of A)(Gp[z.a.mv?'~':z.a.l]??=[]).push(z);const ord=Object.keys(Gp).sort((a,b)=>(a==='~')-(b==='~')||Gp[b].length-Gp[a].length);if(mo.f)ord.sort((a,b)=>Gp[b].some(z=>z.v.id===mo.f)-Gp[a].some(z=>z.v.id===mo.f));
+$('#mli').innerHTML=ord.map(k=>`<div class="wr"><h3><span>${k==='~'?'De camino':esc(lname(k))}</span>${GE.loc[k]&&mo.m==='now'?`<button class="link" data-pl="${k}">Ver plano</button>`:''}</h3>${Gp[k].map(z=>`<button class="pw" data-v="${z.v.i}" data-tb="${mo.m==='now'?'r':'h'}">${mini(z.v)}<span><b>${z.v.n}</b><span class="sub">${mo.m==='home'?esc(spot(z.a)):esc(z.a.mv?`a ${lname(z.a.l)}`:desc(z.a))}</span></span></button>`).join('')}</div>`).join('')}
+$('#t-mapa').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=q('#mm1 [data-m]')){mo.m=b.dataset.m;mapv()}else if(b=q('[data-r]')){mo.r=+b.dataset.r;mapv()}else if(b=q('[data-dt]')){st.t=Math.min(1560,Math.max(360,st.t+ +b.dataset.dt));save();mapv()}else if(b=q('[data-bj]'))$('#bl'+b.dataset.bj)?.scrollIntoView({block:'center'})});
+$('#mtr').oninput=e=>{st.t=+e.target.value;mapv()};$('#mtr').onchange=save;$('#mse').onchange=e=>setD(+e.target.value,st.d);$('#mda').onchange=e=>setD(st.s,+e.target.value);$('#mwx').onchange=e=>{st.wx=e.target.value;save();mapv()};$('#mfo').onchange=e=>{mo.f=e.target.value;if(mo.f){const v=byV[mo.f],a=mo.m==='home'?homeOf(v):(x=>[x.l,x.x,x.y])(at(v));mo.r=wpos(...a)[0]}mapv()};
+$('#t-mapa').addEventListener('change',e=>{const k=e.target.dataset.op;if(k){st[k]=e.target.checked?1:0;save();mapv()}});addEventListener('resize',()=>{if(cur==='mapa')mapv()});
+/* calendario de cumpleaños */
+let vcal=false,cs=null;$('#vcal').onclick=()=>{vcal=!vcal;cs=null;$('#vcal').setAttribute('aria-pressed',vcal);$('#vc').hidden=!vcal;$('#vg').hidden=vcal;vils()};
+function calen(){const s=cs??st.s;$('#vc').innerHTML=`<div class="seg" id="vcs">${SN.map((n,i)=>`<button class="btn" data-cs="${i}" aria-pressed="${i===s}">${sea(i)} ${n}</button>`).join('')}</div><div class="cald">${['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(x=>`<b>${x}</b>`).join('')}${Array.from({length:28},(_,k)=>{const d=k+1,f=FE.filter(f=>f[0]===s&&d>=f[1]&&d<=f[2]);return`<div class="cd${s===st.s&&d===st.d?' hoy':''}"><span>${d}</span>${D.vil.filter(v=>v.bs===s&&v.bd===d).map(v=>`<button data-v="${v.i}" data-tb="g" title="Cumpleaños de ${v.n}" aria-label="Cumpleaños de ${v.n}">${face(v.i)}<span>${v.n}</span></button>`).join('')}${f.map(x=>`<em>${x[3]}</em>`).join('')}</div>`}).join('')}</div><p class="note">Pulsa un retrato para ver qué regalarle. El día de hoy aparece en verde.</p>`}
+$('#vc').onclick=e=>{const b=e.target.closest('[data-cs]');if(b){cs=+b.dataset.cs;calen()}};
+
+document.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))return dlg.close();const pl=e.target.closest('[data-pl]');if(pl){const [l,n,x,y]=pl.dataset.pl.split('|');return plan(l,n,x===undefined?null:[+x,+y])}const v=e.target.closest('[data-v]');if(v)return vil(+v.dataset.v,v.dataset.tb);const o=e.target.closest('[data-o]');if(o&&!e.target.closest('input,label'))item(+o.dataset.o)});
+/* pestañas y fecha */
+const GR=[['Granja',[['precios','Precios','(O)254'],['herramientas','Mejoras','(T)IridiumPickaxe'],['objetos','Objetos','(BC)130']]],['Pueblo',[['aldeanos','Aldeanos','(O)458'],['mapa','Mapa','(O)434'],['misiones','Misiones','(O)79'],['festivales','Festivales','(O)373']]],['Colecciones',[['peces','Peces','(O)128'],['museo','Museo','(O)124'],['civico','Centro Cívico','(O)221']]]];const TABS=GR.flatMap(g=>g[1]);
+$('#nav').innerHTML=GR.map(([n,l])=>`<div><span class="gt">${n}</span><div class="gs">${l.map(([k,n,q])=>`<button role="tab" id="n-${k}" data-t="${k}" aria-controls="s-${k}">${ic(byQ[q].i,32)}<span>${n}</span></button>`).join('')}</div></div>`).join('');
+let cur;const drawn={};const R={precios:prices,aldeanos:vils,mapa:mapv,peces:fishes,herramientas:tools,objetos:objs,misiones:quests,festivales:fests,museo:museum,civico:civic};
+function tab(k){if(!R[k])k='precios';cur=k;TABS.forEach(([t])=>{$('#s-'+t).hidden=t!==k;const b=$('#n-'+t);b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1});if(!drawn[k]){drawn[k]=1;R[k]()}if(fi?.complete)pxAll($('#s-'+k))}
+function all(){for(const k in drawn)delete drawn[k];tab(cur)}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){history.replaceState(null,'','#'+b.dataset.t);tab(b.dataset.t)}};
+$('#nav').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const i=TABS.findIndex(t=>t[0]===cur);const k=TABS[(i+d+TABS.length)%TABS.length][0];tab(k);$('#n-'+k).focus()}};
+addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)&&!dlg.open){e.preventDefault();tab('objetos');$('#oq').focus()}});
+$('#ss').innerHTML=SN.map((s,i)=>`<button data-se="${i}" title="${s}">${sea(i)}</button>`).join('');
+function date(){document.documentElement.dataset.season=st.s;$('#dd').textContent='Día '+st.d;$$('#ss button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.se===st.s))}
+const setD=(s,d)=>{if(d>28){d=1;s=(s+1)%4}if(d<1){d=28;s=(s+3)%4}st.s=s;st.d=d;save();date();all()};
+$('#ss').onclick=e=>{const b=e.target.closest('[data-se]');if(b)setD(+b.dataset.se,st.d)};$('#dm').onclick=()=>setD(st.s,st.d-1);$('#dp').onclick=()=>setD(st.s,st.d+1);
+date();tab(location.hash.slice(1)||'precios');
+fi=new Image;fi.onload=()=>pxAll(document);fi.src=FONT;
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "Name": "Granja en vivo",
+  "Author": "ramse",
+  "Version": "0.5.0",
+  "Description": "Muestra tu partida en tiempo real en un panel del navegador. Solo lee datos y solo funciona en tu PC.",
+  "UniqueID": "ramse.GranjaEnVivo",
+  "EntryDll": "GranjaEnVivo.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": []
+}

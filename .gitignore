@@ -1,0 +1,7 @@
+# Lleva gráficos y textos del juego (son de ConcernedApe): se genera en cada PC
+dist/
+# Copias de partidas y resultados de las pruebas
+pruebas/salida/
+bin/
+obj/
+*.lnk

@@ -1,0 +1,3 @@
+const fs=require('fs'),I=require('./img.js'),{parse}=require('./tbin.js');
+const dims={},doors=[];for(const f of fs.readdirSync('tex').filter(f=>f.startsWith('Maps__'))){const n=f.slice(6,-4);let m;try{m=parse(n)}catch(e){continue}dims[n]=[m.w,m.h];for(const l in m.layers){const L=m.layers[l];L.g.forEach((t,k)=>{const a=t&&t.pr&&(t.pr.Action||t.pr.TouchAction);if(a&&/^(Door|ConditionalDoor) /.test(a))doors.push(n+' '+k%L.w+','+(k/L.w|0)+' '+a)})}}
+fs.writeFileSync('dims.json',JSON.stringify(dims));console.log(Object.keys(dims).length,JSON.stringify(dims).slice(0,3000));console.log([...new Set(doors)].join('\n'));
