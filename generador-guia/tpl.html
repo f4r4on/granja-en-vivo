@@ -45,7 +45,7 @@ header::after{content:"";position:absolute;inset:auto 0 0;height:149px;backgroun
 main{position:relative;max-width:1240px;margin:-112px auto 40px;padding:0 12px}
 nav{display:grid;grid-template-columns:3fr 4fr 3fr;gap:8px 18px;padding:0 4px 4px}
 nav .gt{display:block;color:var(--ink2);font-size:13px;margin:0 0 4px 2px}
-nav .gs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#nav button{flex-direction:column;gap:3px;font-size:14px;text-align:center;padding-inline:2px}
+#nav>div{display:flex;flex-direction:column}nav .gs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#nav button{flex-direction:column;gap:3px;font-size:14px;text-align:center;padding-inline:2px}
 nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:5px 6px;border:3px solid var(--line);border-radius:3px;background:#fff0cb;cursor:pointer;font-weight:700;line-height:1.15;text-align:left}
 nav button:hover{background:#ffdf9c}nav button[aria-selected=true]{background:var(--wood);border-color:#7d3d15;color:#fff6dc}
 .sh{margin:2px 0 12px}.sh h2{margin:0}.sh p{margin:4px 0 0;color:var(--ink2);max-width:85ch}
@@ -89,6 +89,7 @@ h2,h3{margin:0}h2{margin:18px 0 8px}h3{font-size:20px;line-height:1.2}
 .bi{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:2px solid #f3cd8d}.bi .nm{flex:1;min-width:0;font-weight:600}.bi.ok .nm{opacity:.6}
 .rwd{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:10px}
 .mq{display:flex;gap:10px;align-items:flex-start}.mq>div{flex:1;min-width:0}.mq h3{font-size:17px}.mq p{margin:6px 0}.mq>input{margin-top:2px}
+.lpr{display:flex;align-items:center;gap:8px;margin:6px 0}.mq .prof{margin:8px 0}
 .tag{font-size:13px;border-radius:3px;padding:1px 7px;background:#ffd27f}.tag.un{background:#7a2fa0;color:#fff}
 .muq{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.mu{display:flex;gap:8px;align-items:center;border:3px solid var(--line);background:#fff0cb;border-radius:3px;padding:6px 8px}.mu .nm{flex:1;min-width:0}.mu.got{background:#dcecb0}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.slot{border:3px solid var(--line);background:#ffe3ab;border-radius:3px;min-height:92px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;gap:2px;position:relative}.slot button{position:absolute;top:0;right:0;border:0;background:none;cursor:pointer;min-width:28px;min-height:28px;color:var(--red);font-weight:700}
@@ -163,6 +164,7 @@ footer{color:#d8f0c8;max-width:1240px;margin:0 auto;padding:0 24px 40px;font-siz
 <section id="s-festivales" role="tabpanel" aria-labelledby="n-festivales" hidden><div class="sh"><h2 data-px="Festivales"></h2><p>Calendario del año y cómo ganar la feria y la sopa del luau.</p></div><div id="t-festivales"></div></section>
 <section id="s-peces" role="tabpanel" aria-labelledby="n-peces" hidden><div class="sh"><h2 data-px="Peces"></h2><p>Dónde, cuándo y con qué tiempo pescar cada uno.</p></div><div id="t-peces"></div></section>
 <section id="s-museo" role="tabpanel" aria-labelledby="n-museo" hidden><div class="sh"><h2 data-px="Museo"></h2><p>Artefactos, minerales y premios de Gunther.</p></div><div id="t-museo"></div></section>
+<section id="s-logros" role="tabpanel" aria-labelledby="n-logros" hidden><div class="sh"><h2 data-px="Logros"></h2><p>Qué pide cada logro, cómo conseguirlo y qué sombrero desbloquea.</p></div><div id="t-logros"></div></section>
 <section id="s-civico" role="tabpanel" aria-labelledby="n-civico" hidden><div class="sh"><h2 data-px="Centro Cívico"></h2><p>Qué pide cada lote y qué recompensa da.</p></div><div id="t-civico"></div></section>
 </div>
 </main>
@@ -175,7 +177,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const IT=D.items,SN=['Primavera','Verano','Otoño','Invierno'];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const KEY='guia-stardew';let st={s:0,d:1,prof:{},got:{},tool:{},bun:{},mus:{},mis:{},fair:[],h:{},rel:{},esc:{},t:600,wx:'sun',bus:0,cc:0,br:0,leo:0};
+const KEY='guia-stardew';let st={s:0,d:1,prof:{},got:{},tool:{},bun:{},mus:{},mis:{},log:{},logc:{},logf:{},fair:[],h:{},rel:{},esc:{},t:600,wx:'sun',bus:0,cc:0,br:0,leo:0};
 try{st={...st,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 IT.forEach((o,i)=>{o.i=i;o.z=nrm(o.n+' '+(o.en||''))});
@@ -283,7 +285,7 @@ $('#ocn').textContent=oL.length?`${fmt(oL.length)} objetos. Pulsa uno para ver d
 for(const[i,k]of[['oq','q'],['oc','c'],['oo','o']])$('#'+i).oninput=e=>{of[k]=e.target.value;objs()};$('#os').onchange=e=>{of.sell=e.target.checked;objs()};
 new IntersectionObserver(e=>{if(e[0].isIntersecting)more()},{rootMargin:'900px'}).observe($('#oe'));
 /* piezas comunes */
-const prog=(a,b)=>`<b class="num">${a} de ${b}</b><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${a/b*100}%"></i></div>`;
+const prog=(a,b)=>`<b class="num">${fmt(a)} de ${fmt(b)}</b><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${a}"><i style="width:${a/b*100}%"></i></div>`;
 const rwd=(i,n,x='')=>`<div class="rwd"><b>Recompensa:</b>${i!=null?chip(i,n>1?` ×${n}`:''):''}${x}</div>`;
 const sAll=o=>{const a=sOf(o),b=o.fo;return a||b?[...new Set([...(o.cr||o.tr||!b?a||[]:[]),...(b||[])])].sort():null};
 const inS=o=>{const f=D.fish.find(f=>f.i===o.i);if(f)return f.trap||f.l.some(l=>l[1].includes(st.s));const s=sAll(o);return s?s.includes(st.s):null};
@@ -314,6 +316,23 @@ $('#mg').innerHTML=(mf.t!=='m'?B('Artefactos',D.mu.a):'')+(mf.t!=='a'?B('Mineral
 $('#mr').innerHTML=D.mu.r.map(r=>{const d=r.t.every(([k,c])=>k==='*'?n>=(c<0?MU.length:c):k==='a'?na>=c:k==='m'?nm>=c:st.mus[k]);return`<div class="mu${d?' got':''}">${r.i!=null?`<button class="nm" data-o="${r.i}">${ic(r.i,32)}<span>`:'<span class="nm" style="cursor:default"><span>'}${r.i!=null?esc(IT[r.i].n)+(r.n>1?` ×${r.n}`:'')+(r.rc?' (receta)':''):r.x}<span class="sub">${r.t.map(([k,c])=>k==='*'?c<0?'Colección completa':`${c} piezas donadas`:k==='a'?`${c} artefactos`:k==='m'?`${c} minerales`:esc(IT[k].n)).join(' + ')}</span></span>${r.i!=null?'</button>':'</span>'}${d?'<b class="good">✓</b>':''}</div>`}).join('');if(fi?.complete)pxAll($('#s-museo'))}
 $('#mq').oninput=e=>{mf.q=e.target.value;museum()};$('#mt').onchange=e=>{mf.t=e.target.value;museum()};$('#mm').onchange=e=>{mf.miss=e.target.checked;museum()};
 $('#mg').onchange=e=>{const k=e.target.dataset.mu;if(k){if(e.target.checked)st.mus[k]=1;else delete st.mus[k];save();museum();$(`[data-mu="${k}"]`)?.focus()}};
+/* logros. st.log: conseguidos. st.logc: [llevas, total] y st.logf: lo que falta; los rellena el mod */
+const LC=[['','Todos'],['d','Dinero'],['v','Vecinos'],['g','Granja'],['c','Cocina y fabricación'],['p','Pesca'],['m','Minas y combate'],['o','Pueblo y museo'],['f','Final del juego']],LD=['','Fácil','Media','Difícil'],LGN=Object.fromEntries(LC);
+D.log.forEach(x=>x.z=nrm([x.n,x.d,...x.p].join(' ')));let lf={c:'',q:'',miss:false};
+/* sin el mod, el avance sale de lo que hayas marcado en la guía */
+function lcu(k){if(st.logc[k])return st.logc[k];const am=m=>D.vil.filter(v=>(st.h[v.id]||0)>=m).length,pz=Object.keys(st.got).length,mu=Object.keys(st.mus).length;return({24:[pz,10],25:[pz,24],28:[mu,40],5:[mu,D.mu.a.length+D.mu.m.length],6:[am(5),1],11:[am(5),4],12:[am(5),10],13:[am(5),20],7:[am(10),1],9:[am(10),8]})[k]}
+$('#t-logros').innerHTML=`<div class="today" id="lp"></div><div class="bar" id="lc">${LC.map(([k,n])=>`<button class="btn" data-c="${k}">${n}</button>`).join('')}</div><div class="bar"><input type="search" id="lq" placeholder="Buscar logro…" aria-label="Buscar logro"><label class="ck"><input type="checkbox" id="lm">Ocultar conseguidos</label></div><div class="grid" id="lg"></div>
+<p class="note">Los sombreros se compran al Ratón sombrerero, en la casa abandonada al sur del Bosque Tizón, cuando ya tienes algún logro. Los marcados como «Solo en Steam o GOG» no salen en la lista de logros del propio juego.</p>`;
+function logs(){const hay=D.log.filter(x=>st.log[x.k]).length,cerca=D.log.filter(x=>!st.log[x.k]).map(x=>[lcu(x.k),x]).filter(([c])=>c&&c[0]&&c[0]<c[1]).sort((a,b)=>b[0][0]/b[0][1]-a[0][0]/a[0][1]).slice(0,3);
+$('#lp').innerHTML=`<span>Conseguidos:</span>${prog(hay,D.log.length)}${cerca.length?`<span>Los más cercanos: ${cerca.map(([c,x])=>`<b>${esc(x.n)}</b> (${fmt(c[0])} de ${fmt(c[1])})`).join(', ')}</span>`:''}`;
+$$('#lc button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===lf.c));
+const L=D.log.filter(x=>(!lf.c||x.g===lf.c)&&(!lf.miss||!st.log[x.k])&&(!lf.q||match(x.z,lf.q)));
+$('#lg').innerHTML=L.map(x=>{const ok=st.log[x.k],c=lcu(x.k),fa=st.logf[x.k],li=fa||x.l;return`<article class="card mq${ok?' got':''}"><input type="checkbox" data-lk="${x.k}" aria-label="${esc(x.n)} conseguido"${ok?' checked':''}><div><h3>${esc(x.n)}</h3><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"><span class="tag">${LGN[x.g]}</span>${x.df?`<span class="tag">${LD[x.df]}</span>`:''}${x.pt?'<span class="tag un">Solo en Steam o GOG</span>':''}</div><p><b>${esc(x.d)}</b></p>${c&&!ok?`<div class="lpr">${prog(Math.min(c[0],c[1]),c[1])}</div>`:''}${x.p.length?`<ul class="l">${x.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}${li&&li.length&&!ok?`<details class="prof"${lab.has(x.k)?' open':''} data-ld="${x.k}"><summary>${fa?'Te faltan':'Lista completa'} (${li.length})</summary>${lab.has(x.k)?lch(li):''}</details>`:''}${x.r.length?`<p class="sub">Más en: ${x.r.map(([k,n])=>`<a href="#${k}">${n}</a>`).join(', ')}</p>`:''}${x.h&&x.h.length?`<div class="rwd"><b>Desbloquea:</b>${x.h.map(i=>chip(i)).join('')}</div>`:''}</div></article>`}).join('')||'<p class="empty">Ningún logro coincide.</p>'}
+/* las listas largas se crean solo al abrirlas */
+const lab=new Set,lch=l=>`<div class="chips">${l.map(i=>typeof i==='number'?chip(i):`<span class="tag">${esc(i)}</span>`).join('')}</div>`;
+$('#lg').addEventListener('toggle',e=>{const k=e.target.dataset.ld;if(!k)return;if(!e.target.open)return void lab.delete(k);lab.add(k);if(!e.target.querySelector('.chips'))e.target.insertAdjacentHTML('beforeend',lch(st.logf[k]||D.log.find(x=>x.k===k).l))},true);
+$('#lc').onclick=e=>{const b=e.target.closest('[data-c]');if(b){lf.c=b.dataset.c;logs()}};$('#lq').oninput=e=>{lf.q=e.target.value;logs()};$('#lm').onchange=e=>{lf.miss=e.target.checked;logs()};
+$('#lg').onchange=e=>{const k=e.target.dataset.lk;if(k){if(e.target.checked)st.log[k]=1;else delete st.log[k];save();logs();$(`[data-lk="${k}"]`)?.focus()}};
 /* misiones */
 const NS=[[13,'Arbusto sobre el parque infantil, el día 28 a las 12:00','Un junimo de peluche'],[14,'Detrás del Centro Cívico','Un junimo de piedra'],[15,'Mercado Nocturno: toca las conchas 1-5-4-2-3 en el espectáculo de la sirena','Una perla'],[16,'Cava en el punto del dibujo, en las vías del tren','Un cofre del tesoro'],[17,'Cava en el punto del dibujo, en el pueblo','Un muñeco extraño (artefacto)'],[18,'Cava en el punto del dibujo, en el desierto','Un muñeco extraño (artefacto)'],[19,'Sigue las flechas desde la casa del alcalde','Lewis de oro macizo'],[20,'Dale una pata de conejo al camionero, junto a MercaJoja','Un amuleto que sube la suerte para siempre'],[21,'Arbusto junto al puente de la playa, a las 0:40','Una escena secreta de Lewis y Marnie'],[25,'Pesca junto al balneario','El collar perdido: misión con dos finales']];
 const MC=[['','Todas'],['h','Historia'],['c','Cartas'],['s','Secretas'],['a','Amistad'],['p','Pedidos especiales'],['q','Sr. Qi'],['g','Monstruos'],['n','Notas secretas']];
@@ -486,9 +505,9 @@ $('#vc').onclick=e=>{const b=e.target.closest('[data-cs]');if(b){cs=+b.dataset.c
 
 document.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))return dlg.close();const pl=e.target.closest('[data-pl]');if(pl){const [l,n,x,y]=pl.dataset.pl.split('|');return plan(l,n,x===undefined?null:[+x,+y])}const v=e.target.closest('[data-v]');if(v)return vil(+v.dataset.v,v.dataset.tb);const o=e.target.closest('[data-o]');if(o&&!e.target.closest('input,label'))item(+o.dataset.o)});
 /* pestañas y fecha */
-const GR=[['Granja',[['precios','Precios','(O)254'],['herramientas','Mejoras','(T)IridiumPickaxe'],['objetos','Objetos','(BC)130']]],['Pueblo',[['aldeanos','Aldeanos','(O)458'],['mapa','Mapa','(O)434'],['misiones','Misiones','(O)79'],['festivales','Festivales','(O)373']]],['Colecciones',[['peces','Peces','(O)128'],['museo','Museo','(O)124'],['civico','Centro Cívico','(O)221']]]];const TABS=GR.flatMap(g=>g[1]);
+const GR=[['Granja',[['precios','Precios','(O)254'],['herramientas','Mejoras','(T)IridiumPickaxe'],['objetos','Objetos','(BC)130']]],['Pueblo',[['aldeanos','Aldeanos','(O)458'],['mapa','Mapa','(O)434'],['misiones','Misiones','(O)79'],['festivales','Festivales','(O)373']]],['Colecciones',[['peces','Peces','(O)128'],['museo','Museo','(O)124'],['civico','Centro Cívico','(O)221'],['logros','Logros','(H)1']]]];const TABS=GR.flatMap(g=>g[1]);
 $('#nav').innerHTML=GR.map(([n,l])=>`<div><span class="gt">${n}</span><div class="gs">${l.map(([k,n,q])=>`<button role="tab" id="n-${k}" data-t="${k}" aria-controls="s-${k}">${ic(byQ[q].i,32)}<span>${n}</span></button>`).join('')}</div></div>`).join('');
-let cur;const drawn={};const R={precios:prices,aldeanos:vils,mapa:mapv,peces:fishes,herramientas:tools,objetos:objs,misiones:quests,festivales:fests,museo:museum,civico:civic};
+let cur;const drawn={};const R={precios:prices,aldeanos:vils,mapa:mapv,peces:fishes,herramientas:tools,objetos:objs,misiones:quests,festivales:fests,museo:museum,civico:civic,logros:logs};
 function tab(k){if(!R[k])k='precios';cur=k;TABS.forEach(([t])=>{$('#s-'+t).hidden=t!==k;const b=$('#n-'+t);b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1});if(!drawn[k]){drawn[k]=1;R[k]()}if(fi?.complete)pxAll($('#s-'+k))}
 function all(){for(const k in drawn)delete drawn[k];tab(cur)}
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b){history.replaceState(null,'','#'+b.dataset.t);tab(b.dataset.t)}};

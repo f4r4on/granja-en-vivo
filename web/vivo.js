@@ -100,6 +100,7 @@ function sincronizar(){if(!seguir)return;const p=V.progreso,n={s:V.s,d:V.d,t:Mat
   if(p.herramientas)Object.assign(n.tool,p.herramientas);
   if(p.amistad){n.h={};n.rel={};for(const v of D.vil){const f=V.vecinos[v.id],pt=p.amistad[v.id]??0;if(pt>=250)n.h[v.id]=Math.min(14,Math.floor(pt/250));const r=f&&f.rel;if(r==='Dating'||r==='Engaged')n.rel[v.id]='s';if(r==='Married'||r==='Roommate')n.rel[v.id]='c'}}
   for(const e of p.escenas||[])if(GE.ev[e])n.esc[e]=1;
+  if(p.logros){n.log={};for(const k of p.logros.hechos||[])n.log[k]=1;n.logc=p.logros.cuentas||{};n.logf={};for(const k in p.logros.faltan||{})n.logf[k]=p.logros.faltan[k].map(x=>QI[x.q]??x.n)}
   if(p.lotesNormales&&p.lotes){n.bun={};for(const r of D.bun)for(const b of r.b){const a=p.lotes[b.k];if(a)b.i.forEach((_,x)=>{if(a[x])n.bun[b.k+'-'+x]=1})}}
   const {t,...resto}=n,f=JSON.stringify(resto);Object.assign(st,n);
   if(f!==firma){firma=f;save();date();const y=scrollY;all();scrollTo(0,y)}

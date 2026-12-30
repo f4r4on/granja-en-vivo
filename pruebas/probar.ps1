@@ -1,6 +1,7 @@
 # Prueba el mod con una copia de una partida, sin ventana y con un SMAPI simulado (se compila aparte para no tocar dist).
 # -Anotar <carpeta del mod>: en lugar de probar, anota esa partida como su ultimo guardado.
-param([string]$Partida = "antojo", [string]$Juego = "F:\SteamLibrary\steamapps\common\Stardew Valley", [string]$Anotar)
+param([string]$Partida = "antojo", [string]$Juego, [string]$Anotar)
+. "$PSScriptRoot\..\buscar-juego.ps1"; if (-not $Juego) { $Juego = Buscar-Juego }
 $raiz = Split-Path $PSScriptRoot; $s = "$PSScriptRoot\salida"; $p = "$s\prueba"; $csc = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 New-Item -ItemType Directory -Force $p | Out-Null
 $refs = Get-ChildItem $Juego -Filter *.dll | Where-Object { $_.Name -match '^(System\.|Microsoft\.Win32|netstandard|MonoGame\.Framework|Stardew Valley|StardewValley\.GameData|xTile|Lidgren)' -and $_.Name -notmatch 'Native|VisualBasic' } | ForEach-Object { "/r:`"$($_.FullName)`"" }

@@ -1,6 +1,6 @@
 // Crea el panel a partir de una copia de la guía. La guía original solo se lee, nunca se modifica.
 const fs=require('fs'),path=require('path');const raiz=path.join(__dirname,'..');
-const guia=process.argv[2]||path.join(raiz,'..','guia-stardew','index.html');
+const guia=process.argv[2]||path.join(raiz,'generador-guia','trabajo','index.html');
 let t=fs.readFileSync(guia,'utf8');const leer=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 const cambiar=(a,b)=>{const n=t.split(a).length-1;if(n!==1)throw Error(`La guía ha cambiado: «${a.slice(0,60)}» aparece ${n} veces`);t=t.replace(a,()=>b)};
 cambiar("const KEY='guia-stardew'","const KEY='granja-en-vivo'");

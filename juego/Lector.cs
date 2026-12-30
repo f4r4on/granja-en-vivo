@@ -324,6 +324,7 @@ namespace GranjaEnVivo
             this.Bloque(o, fallos, "cc", delegate { return dueno().hasCompletedCommunityCenter(); });
             this.Bloque(o, fallos, "bus", delegate { return dueno().mailReceived.Contains("ccVault") || dueno().mailReceived.Contains("jojaVault"); });
             this.Bloque(o, fallos, "puente", delegate { return Puente(); });
+            this.Bloque(o, fallos, "logros", delegate { return Logros.Leer(j); });
             this.Bloque(o, fallos, "leo", delegate { return dueno().mailReceived.Contains("leoMoved"); });
             return o;
         }

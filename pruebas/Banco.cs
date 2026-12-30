@@ -205,6 +205,19 @@ static class Banco
         }
         s.Parar();
 
+        // Logros: los recuentos deben coincidir con los del propio juego
+        // unas cuantas cosas de cada tipo, incluidas algunas que el juego no cuenta (alga, receta no aprendida, anillo de boda)
+        foreach (string p in "(O)145 (O)142 (O)152 (O)372 (O)898 (O)159".Split(' ')) yo.fishCaught[p] = new int[] { 3, 10 };
+        foreach (string p in "24 254 16 388 771 145 270 433 74 218".Split(' ')) yo.basicShipped[p] = p == "24" ? 20 : 2;
+        yo.cookingRecipes["Pancakes"] = 0; yo.recipesCooked["211"] = 1; yo.recipesCooked["194"] = 2; yo.cookingRecipes["Fried Egg"] = 0; yo.recipesCooked["222"] = 1;
+        yo.craftingRecipes["Chest"] = 3; yo.craftingRecipes["Wedding Ring"] = 1; yo.craftingRecipes["Torch"] = 9;
+        var lo = (Obj)Logros.Leer(yo); var cu = (Obj)lo["cuentas"]; Func<string, double> pct = delegate(string id) { var v = (long[])cu[id]; return Math.Round((double)v[0] / v[1], 4); };
+        Ver("logros: platos", pct("17") == Math.Round((double)Utility.getCookedRecipesPercent(yo), 4), pct("17").ToString());
+        Ver("logros: fabricacion", pct("22") == Math.Round((double)Utility.getCraftedRecipesPercent(yo), 4), pct("22").ToString());
+        Ver("logros: pescado", pct("26") == Math.Round((double)Utility.getFishCaughtPercent(yo), 4), pct("26").ToString());
+        Ver("logros: envios", pct("34") == Math.Round((double)Utility.getFarmerItemsShippedPercent(yo), 4), pct("34").ToString());
+        Console.WriteLine("  logros " + Json.Texto(lo["hechos"]) + " " + Json.Texto(cu));
+
         // 7. El mod completo con un SMAPI simulado
         var h = new Ayudante { DirectoryPath = Path.Combine(Path.GetDirectoryName(a[3]), "mod") }; Directory.CreateDirectory(h.DirectoryPath);
         string yaEstaba = Path.Combine(h.DirectoryPath, "guardado.js"); if (File.Exists(yaEstaba)) File.Delete(yaEstaba);

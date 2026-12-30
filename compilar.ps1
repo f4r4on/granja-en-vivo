@@ -1,6 +1,7 @@
 # Compila el mod con el compilador que ya trae Windows (no hace falta el SDK de .NET).
-param([string]$Juego = "F:\SteamLibrary\steamapps\common\Stardew Valley")
+param([string]$Juego)
 $ErrorActionPreference = 'Stop'
+. "$PSScriptRoot\buscar-juego.ps1"; if (-not $Juego) { $Juego = Buscar-Juego }
 $raiz = $PSScriptRoot; $csc = "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $tmp = "$raiz\pruebas\salida"; $dist = "$raiz\dist\GranjaEnVivo"
 New-Item -ItemType Directory -Force $tmp, $dist | Out-Null
