@@ -1,0 +1,21 @@
+GRANJA EN VIVO - macOS
+
+ESPAÑOL
+1. Haz doble clic en "Instalar Granja en vivo.command".
+2. macOS dirá que no puede verificarlo, porque no está firmado con un
+   certificado de Apple. Cierra el aviso y ve a Ajustes del Sistema →
+   Privacidad y seguridad. Al final de la página, junto al nombre del
+   archivo, pulsa "Abrir igualmente".
+   En macOS 14 o anterior: clic derecho en el archivo → Abrir.
+3. Sigue las ventanas. Necesita internet.
+
+ENGLISH
+1. Double-click "Instalar Granja en vivo.command".
+2. macOS will say it cannot verify it, because it is not signed with an
+   Apple certificate. Close the message and go to System Settings →
+   Privacy & Security. At the bottom of the page, next to the file name,
+   click "Open Anyway".
+   On macOS 14 or earlier: right-click the file → Open.
+3. Follow the windows. It needs an internet connection.
+
+https://github.com/f4r4on/granja-en-vivo

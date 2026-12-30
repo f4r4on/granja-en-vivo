@@ -60,7 +60,7 @@ namespace GranjaEnVivo
                 string nueva = this.config.AdaptarAlJuego ? Actualizador.HaceFalta(helper.DirectoryPath, Actualizador.VersionJuego(Constants.GamePath)) : null;
                 // Adaptarse ya descarga la última versión del mod, así que no se hacen las dos cosas a la vez
                 if (nueva == null) { if (this.config.ActualizarSolo) this.BuscarVersion(helper.DirectoryPath, Constants.GamePath); return; }
-                this.Monitor.Log(Idioma.T("El juego ha cambiado a la versión " + nueva + ": se abre Actualizar.exe para adaptar la guía.", "The game changed to version " + nueva + ": opening Actualizar.exe to adapt the guide."), LogLevel.Info);
+                this.Monitor.Log(Idioma.T("El juego ha cambiado a la versión " + nueva + ": se adapta la guía en segundo plano.", "The game changed to version " + nueva + ": adapting the guide in the background."), LogLevel.Info);
                 Adaptar(helper.DirectoryPath, Constants.GamePath);
             });
             this.Intentar(Idioma.T("reunir los guardados", "gather the saves"), this.guardado.Reunir);
@@ -123,7 +123,7 @@ namespace GranjaEnVivo
             hilo.IsBackground = true; hilo.Start();
         }
 
-        /// <summary>En otro hilo, para que el juego no se pare mientras Windows abre el navegador.</summary>
+        /// <summary>En otro hilo, para que el juego no se pare mientras el sistema abre el navegador.</summary>
         private void AbrirNavegador()
         {
             ThreadPool.QueueUserWorkItem(delegate

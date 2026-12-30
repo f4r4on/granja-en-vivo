@@ -7,12 +7,13 @@ using System.Text.RegularExpressions;
 namespace GranjaEnVivo
 {
     /// <summary>
-    /// Si el juego ha cambiado de versión desde que se instaló el mod, abre Actualizar.exe, que rehace la guía con los datos del juego nuevo.
+    /// Si el juego ha cambiado de versión desde que se instaló el mod, abre Actualizar.exe (Actualizar.command en macOS), que rehace la guía con los datos del juego nuevo.
     /// El instalador deja en version.txt la versión del juego con la que preparó todo; sin ese archivo (mod compilado a mano) no se hace nada.
     /// </summary>
     public static class Actualizador
     {
         public const int MaxIntentos = 3;
+        private static string Programa(string carpetaMod) { return Path.Combine(carpetaMod, AccesoDirecto.Windows ? "Actualizar.exe" : "Actualizar.command"); }
 
         public static string VersionJuego(string carpetaJuego)
         {
@@ -26,7 +27,7 @@ namespace GranjaEnVivo
         public static string HaceFalta(string carpetaMod, string version)
         {
             string marca = Path.Combine(carpetaMod, "version.txt"), intentos = Path.Combine(carpetaMod, "intentos.txt");
-            if (!File.Exists(marca) || !File.Exists(Path.Combine(carpetaMod, "Actualizar.exe"))) return null;
+            if (!File.Exists(marca) || !File.Exists(Programa(carpetaMod))) return null;
             if (File.ReadAllText(marca).Trim() == version) { if (File.Exists(intentos)) File.Delete(intentos); return null; }
             return Insistir(intentos, version) ? version : null;
         }
@@ -63,14 +64,22 @@ namespace GranjaEnVivo
         /// <summary>Si se puede actualizar solo: lo puso el instalador y no ha fallado ya varias veces con esa versión.</summary>
         public static bool PuedeActualizar(string carpetaMod, string nueva)
         {
-            return File.Exists(Path.Combine(carpetaMod, "version.txt")) && File.Exists(Path.Combine(carpetaMod, "Actualizar.exe")) && Insistir(Path.Combine(carpetaMod, "intentos-mod.txt"), nueva);
+            return File.Exists(Path.Combine(carpetaMod, "version.txt")) && File.Exists(Programa(carpetaMod)) && Insistir(Path.Combine(carpetaMod, "intentos-mod.txt"), nueva);
         }
 
         public static void Lanzar(string carpetaMod, string carpetaJuego) { Lanzar(carpetaMod, carpetaJuego, false); }
 
         public static void Lanzar(string carpetaMod, string carpetaJuego, bool actualizar)
         {
-            var i = new ProcessStartInfo(Path.Combine(carpetaMod, "Actualizar.exe"), "--adaptar --idioma " + Idioma.Codigo + " " + (actualizar ? "--actualizar " : "") + "--juego \"" + carpetaJuego.TrimEnd('\\', '/') + "\"");
+            carpetaJuego = carpetaJuego.TrimEnd('\\', '/');
+            if (!AccesoDirecto.Windows)
+            {
+                var m = new ProcessStartInfo("/bin/bash") { UseShellExecute = false, WorkingDirectory = carpetaMod };
+                foreach (string a in new[] { Programa(carpetaMod), "--adaptar", "--idioma", Idioma.Codigo, "--juego", carpetaJuego }) m.ArgumentList.Add(a);
+                if (actualizar) m.ArgumentList.Add("--actualizar");
+                Process.Start(m); return;
+            }
+            var i = new ProcessStartInfo(Programa(carpetaMod), "--adaptar --idioma " + Idioma.Codigo + " " + (actualizar ? "--actualizar " : "") + "--juego \"" + carpetaJuego + "\"");
             i.UseShellExecute = true; i.WorkingDirectory = carpetaMod;
             Process.Start(i);
         }

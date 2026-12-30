@@ -32,4 +32,7 @@ function png(t,P=G16,w=t,e=t/16){const f=Buffer.alloc((w*4+1)*t);for(let y=0;y<t
   const h=Buffer.alloc(13);h.writeUInt32BE(w,0);h.writeUInt32BE(t,4);h[8]=8;h[9]=6;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),trozo('IHDR',h),trozo('IDAT',z.deflateSync(f)),trozo('IEND',Buffer.alloc(0))])}
 const T=[16,32,48,256],I=T.map(t=>png(t)),cab=Buffer.alloc(6+16*T.length);cab.writeUInt16LE(1,2);cab.writeUInt16LE(T.length,4);let o=cab.length;
 I.forEach((b,i)=>{const p=6+16*i;cab[p]=cab[p+1]=T[i]&255;cab.writeUInt16LE(1,p+4);cab.writeUInt16LE(32,p+6);cab.writeUInt32LE(b.length,p+8);cab.writeUInt32LE(o,p+12);o+=b.length});
-fs.writeFileSync(path.join(__dirname,'icono.ico'),Buffer.concat([cab,...I]));fs.writeFileSync(path.join(__dirname,'icono.png'),I[0]);fs.writeFileSync(path.join(__dirname,'pestana.png'),png(9,Q,10,1));if(process.argv[2])fs.writeFileSync(process.argv[2],I[3]);
+fs.writeFileSync(path.join(__dirname,'icono.ico'),Buffer.concat([cab,...I]));fs.writeFileSync(path.join(__dirname,'icono.png'),I[0]);
+// Para macOS: mismo dibujo en los tamaños que pide su formato
+const M=[['ic07',128],['ic08',256],['ic09',512],['ic11',32],['ic12',64]].map(([n,t])=>{const p=png(t),c=Buffer.alloc(8);c.write(n,'latin1');c.writeUInt32BE(p.length+8,4);return Buffer.concat([c,p])}),mc=Buffer.alloc(8);mc.write('icns','latin1');mc.writeUInt32BE(8+M.reduce((s,b)=>s+b.length,0),4);fs.writeFileSync(path.join(__dirname,'icono.icns'),Buffer.concat([mc,...M]));
+fs.writeFileSync(path.join(__dirname,'pestana.png'),png(9,Q,10,1));if(process.argv[2])fs.writeFileSync(process.argv[2],I[3]);

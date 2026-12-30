@@ -1,0 +1,28 @@
+# Prueba el instalador de macOS en un Mac con Apple Silicon y en uno con Intel, con un juego de mentira. A mano usa lo publicado en la última versión.
+name: Pruebas en macOS
+on:
+  push:
+    branches: [mac]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probar:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p "$PWD/fotos"; export FOTOS="$PWD/fotos"
+          if [ -f pruebas/mac/descarga/GranjaEnVivo.zip ]; then D=pruebas/mac/descarga; else D=bajado; mkdir $D; export PUBLICADO=1
+            for f in GranjaEnVivo.zip Instalar-Granja-en-vivo-Mac.zip; do curl -fsSL -o $D/$f "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"; done; fi
+          bash pruebas/mac/probar.sh "$PWD/$D/GranjaEnVivo.zip" "$PWD/$D/Instalar-Granja-en-vivo-Mac.zip"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-${{ matrix.os }}
+          path: fotos
