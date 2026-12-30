@@ -14,7 +14,7 @@ namespace GranjaEnVivo
     /// <summary>Botones dentro del juego que abren el panel: en una esquina del menú de inicio y junto a las pestañas del inventario.</summary>
     public class Botones
     {
-        private const string Ayuda = "Ver mi granja en el navegador";
+        private static string Ayuda { get { return Textos.T("Ver mi granja en el navegador", "View my farm in the browser"); } }
         private static readonly BindingFlags Campos = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private readonly IModHelper helper;
         private readonly Action abrir;

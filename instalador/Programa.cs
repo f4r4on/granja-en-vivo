@@ -6,7 +6,7 @@ using System.Windows.Forms;
 // Para que Windows use el comportamiento actual (rutas del zip, cifrado de las descargas) y no el de .NET 4.0
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2", FrameworkDisplayName = ".NET Framework 4.7.2")]
 [assembly: System.Reflection.AssemblyTitle("Instalador de Granja en vivo")]
-[assembly: System.Reflection.AssemblyDescription("Instala el mod Granja en vivo para Stardew Valley")]
+[assembly: System.Reflection.AssemblyDescription("Granja en vivo, mod for Stardew Valley")]
 [assembly: System.Reflection.AssemblyProduct("Granja en vivo")]
 [assembly: System.Reflection.AssemblyCompany("f4r4on")]
 [assembly: System.Reflection.AssemblyCopyright("https://github.com/f4r4on/granja-en-vivo")]
@@ -25,6 +25,7 @@ namespace InstaladorGranja
                     case "--adaptar": o.Adaptar = true; break;          // lo usa el mod cuando el juego cambia de versión
                     case "--actualizar": o.Actualizar = true; break;    // lo usa el mod, junto con --adaptar, cuando hay una versión nueva suya
                     case "--instalar": o.Directo = true; break;         // sin preguntas; lo usa al pedir permisos
+                    case "--idioma": Tx.Ingles = a[++i] != "es"; break; // si no se dice, el de Windows
                     case "--vortex": o.Vortex = true; break;
                     case "--juego": o.Juego = a[++i].TrimEnd('\\', '"'); break;
                     case "--tienda": o.Tienda = (Tienda)Enum.Parse(typeof(Tienda), a[++i], true); break;
@@ -34,7 +35,7 @@ namespace InstaladorGranja
             if ((o.Adaptar || o.Directo) && o.Juego == null) o.Juego = Tiendas.Buscar(o.Tienda);
             return o;
         }
-        public static string Escribir(Tienda t, Motor m) { return (m.Adaptando ? "--adaptar" : "--instalar") + (m.Actualizando ? " --actualizar" : "") + (m.ConVortex ? " --vortex" : "") + " --tienda " + t + " --juego \"" + m.Juego + "\"" + (File.Exists(m.Origen) ? " --origen \"" + m.Origen + "\"" : ""); }
+        public static string Escribir(Tienda t, Motor m) { return (m.Adaptando ? "--adaptar" : "--instalar") + (m.Actualizando ? " --actualizar" : "") + (m.ConVortex ? " --vortex" : "") + " --idioma " + Tx.Codigo + " --tienda " + t + " --juego \"" + m.Juego + "\"" + (File.Exists(m.Origen) ? " --origen \"" + m.Origen + "\"" : ""); }
     }
 
     static class Program
@@ -45,8 +46,8 @@ namespace InstaladorGranja
         static int Main(string[] a)
         {
             Opciones o;
-            try { o = Opciones.Leer(a); } catch (Exception) { MessageBox.Show("Opciones no válidas.", "Granja en vivo"); return 2; }
-            if ((o.Adaptar || o.Directo) && !Tiendas.EsJuego(o.Juego)) { if (o.Registro != null) File.WriteAllText(o.Registro, "No encuentro el juego"); else MessageBox.Show("No encuentro Stardew Valley. Abre el instalador con doble clic.", "Granja en vivo"); return 1; }
+            try { o = Opciones.Leer(a); } catch (Exception) { MessageBox.Show(Tx.T("Opciones no válidas.", "Invalid options."), "Granja en vivo"); return 2; }
+            if ((o.Adaptar || o.Directo) && !Tiendas.EsJuego(o.Juego)) { if (o.Registro != null) File.WriteAllText(o.Registro, Tx.T("No encuentro el juego", "Game not found")); else MessageBox.Show(Tx.T("No encuentro Stardew Valley. Abre el instalador con doble clic.", "Stardew Valley was not found. Open the installer with a double click."), "Granja en vivo"); return 1; }
             if (o.Registro != null)
             {
                 var m = new Motor { Juego = o.Juego, Adaptando = o.Adaptar, ConVortex = o.Vortex, Actualizando = o.Actualizar }; if (o.Origen != null) m.Origen = o.Origen; int r = 0;

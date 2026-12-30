@@ -6,7 +6,10 @@ const GUIA=document.querySelector('meta[name=juego]').content;
 let V=null,G=null,averia=false,conectado=false,elegida='',seguir=true,firma='',diaVisto='',tope={},fallosRed=0;
 /* Compatibilidad: si una versión del juego rompe la lectura de algo, ese dato llega vacío y su nombre en «fallos» */
 const F=(...k)=>k.some(x=>V.fallos.includes(x)),ND='<p class="bad"><b>No se ha podido leer en esta versión del juego.</b></p><p class="note">El resto del panel sigue funcionando.</p>';
-function normal(j){j.fallos??=[];for(const k of['cultivos','maquinas','animales','cofres','encargos'])j[k]??=[];for(const k of['total','listas','porRegar','muertas'])j[k]??=0;j.vecinos??={};j.progreso??={};j.granja??='';j.jugador??='';return j}
+function normal(j){j.fallos??=[];for(const k of'cultivos,maquinas,animales,cofres,encargos'.split(','))j[k]??=[];for(const k of['total','listas','porRegar','muertas'])j[k]??=0;j.vecinos??={};j.progreso??={};j.granja??='';j.jugador??='';
+  /* el juego está en otro idioma: los nombres que la guía conoce, en el de esta página */if(((j.idioma||'es')==='es')===EN){const t=x=>{if(x&&x.q in QI)x.n=IT[QI[x.q]].n;if(x&&x.mq in QI)x.mn=IT[QI[x.mq]].n};for(const k of['cultivos','maquinas','cofres'])j[k].forEach(t);j.caja?.cosas?.forEach(t);t(j.progreso.mejorando);{const r=j.riego;if(r&&r.q in QI)r.nombre=IT[QI[r.q]].n}
+    const LU=Object.fromEntries('Mochila=Backpack|Cofre=Chest|Nevera=Fridge|Granja=Farm|Invernadero=Greenhouse|Casa=House|Sótano=Cellar|Cueva de la granja=Farm cave|Granja de la isla=Island farm|Casa de la isla=Island house'.split('|').map(x=>EN?x.split('='):x.split('=').reverse()));for(const k of['cultivos','maquinas','cofres'])for(const x of j[k])if(x.ln)x.ln=x.ln.split(' · ').map(p=>LU[p]||p).join(' · ')}
+  return j}
 const num3=v=>(String(v||'').match(/\d+/g)||[]).slice(0,3).map(Number),compara=(a,b)=>{a=num3(a);b=num3(b);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)-(b[i]||0);return 0};
 const nuevos=()=>[...new Map([...V.cultivos,...V.caja?.cosas||[],...V.maquinas,...V.cofres].filter(x=>x.q&&!(x.q in QI)).map(x=>[x.q,x.n])).values()];
 function versiones(){const e=$('#v-ver'),c=V&&V.juego?compara(V.juego,GUIA):0,clave='granja-aviso-'+(V&&V.juego);let visto=false;try{visto=localStorage[clave]}catch{}
@@ -16,13 +19,13 @@ function versiones(){const e=$('#v-ver'),c=V&&V.juego?compara(V.juego,GUIA):0,cl
 
 /* V: partida que se ve. G: su guardado, si no llega en directo del juego */
 const guardadas=()=>(window.GUARDADAS||[]).slice().sort((a,b)=>a.guardado<b.guardado?1:-1);
-const cuandoG=()=>new Date(G.guardado).toLocaleString('es',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const cuandoG=()=>new Date(G.guardado).toLocaleString('es-ES',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 function usarGuardada(){const L=guardadas();G=L.find(x=>x.estado.partida===elegida)||L[0]||null;V=G&&normal(G.estado);versiones();document.title='Granja en vivo';if(V)sincronizar();if(cur==='vivo')vivoP()}
 function recargarGuardadas(){const s=document.createElement('script');s.src='guardado.js?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)}
 const ico=(q,n=32)=>q in QI?ic(QI[q],n):`<span class="vq" style="width:${n}px;height:${n}px" title="No está en la guía" aria-hidden="true">?</span>`;
 const pl=(n,a,b)=>`${fmt(n)} ${n===1?a:b}`;
 const poner=(id,h)=>{const e=$('#'+id);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
-const fecha=n=>{const x=V.d+n;return x>28?`${x-28} de ${SN[(V.s+1)%4].toLowerCase()}`:`${x} de ${SN[V.s].toLowerCase()}`};
+const fecha=n=>{const x=V.d+n;const d=(d,s)=>EN?SN[s]+' '+d:d+' de '+low(SN[s]);return x>28?d(x-28,(V.s+1)%4):d(x,V.s)};
 const cuando=n=>n<0?'Muerta':n===0?'Lista':n===1?'Mañana':`En ${n} días`;
 const WT={Sun:'Soleado',Rain:'Lluvia',GreenRain:'Lluvia verde',Storm:'Tormenta',Snow:'Nieve',Wind:'Viento',Festival:'Festival',Wedding:'Boda'};
 const suerte=x=>x>.07?'Muy buena':x>.02?'Buena':x>=-.02?'Normal':x>=-.07?'Mala':'Muy mala';
@@ -39,7 +42,7 @@ function estado(){
   const ayuda=averia?'<b>El juego está abierto, pero el mod no puede leer la partida en esta versión.</b> Hace falta actualizar el mod.':conectado?'El juego está abierto: carga tu partida para verla en directo.':ARCHIVO?`Si estás jugando, abre el <a href="${VIVO}">panel en directo</a>.`:'El juego está cerrado. Al abrirlo, esta página se conecta sola.';
   if(!V)return`<div class="vst off"><span>${conectado?'Conectado':'Sin partida guardada'}</span><span class="sub" style="font-weight:400">${ayuda}${conectado?'':' Tras jugar una vez con el mod, aquí verás tu último guardado.'}</span></div>`;
   const L=guardadas();
-  return(G?`<div class="vst off"><span>Último guardado</span><span class="sub" style="font-weight:400">${cuandoG()}. ${ayuda}</span>${L.length>1?`<label class="ck">Partida <select id="v-par">${L.map(x=>`<option value="${esc(x.estado.partida)}"${x===G?' selected':''}>${esc(x.estado.granja)} (${esc(x.estado.jugador)})</option>`).join('')}</select></label>`:''}</div>`:'')+`<div class="vst"><span>Granja ${esc(V.granja)}</span><span>${sea(V.s)} ${cap(DN[(V.d-1)%7])}, ${V.d} de ${SN[V.s].toLowerCase()}, año ${V.ano}</span><span class="num">${hm(V.t)}</span>${V.tiempo?`<span>${WT[V.tiempo]||esc(V.tiempo)}</span>`:''}${V.suerte==null?'':`<span class="sub">Suerte: ${suerte(V.suerte).toLowerCase()}</span>`}<label class="ck"><input type="checkbox" id="v-seg"${seguir?' checked':''}>La guía sigue mi partida</label></div>`}
+  return(G?`<div class="vst off"><span>Último guardado</span><span class="sub" style="font-weight:400">${cuandoG()}. ${ayuda}</span>${L.length>1?`<label class="ck">Partida <select id="v-par">${L.map(x=>`<option value="${esc(x.estado.partida)}"${x===G?' selected':''}>${esc(x.estado.granja)} (${esc(x.estado.jugador)})</option>`).join('')}</select></label>`:''}</div>`:'')+`<div class="vst"><span>Granja ${esc(V.granja)}</span><span>${sea(V.s)} ${cap(DN[(V.d-1)%7])}, ${V.d} de ${low(SN[V.s])}, año ${V.ano}</span><span class="num">${hm(V.t)}</span>${V.tiempo?`<span>${WT[V.tiempo]||esc(V.tiempo)}</span>`:''}${V.suerte==null?'':`<span class="sub">Suerte: ${suerte(V.suerte).toLowerCase()}</span>`}<label class="ck"><input type="checkbox" id="v-seg"${seguir?' checked':''}>La guía sigue mi partida</label></div>`}
 
 const cumple=n=>{const d=(V.d-1+n)%28+1,s=V.d+n>28?(V.s+1)%4:V.s;return D.vil.filter(v=>v.bs===s&&v.bd===d)};
 const tengo=v=>[...new Map(V.cofres.filter(c=>c.q in QI&&(v.own.includes(QI[c.q])||v.u.includes(QI[c.q]))).map(c=>[c.q,c])).values()].slice(0,3);
@@ -49,7 +52,7 @@ function tareas(){
   if(V.porRegar)t(0,`<b>Riega ${pl(V.porRegar,'planta','plantas')}</b>`,max>V.porRegar?`llevas ${max-V.porRegar} de ${max}`:'');else if(V.total)t(1,'Todo regado');
   if(V.listas)t(0,`<b>Recoge ${pl(V.listas,'planta lista','plantas listas')}</b>`);
   const mq=V.maquinas.filter(m=>!m.min).reduce((a,m)=>a+m.num,0);if(mq)t(0,`Vacía ${pl(mq,'máquina terminada','máquinas terminadas')}`);
-  const an=V.animales.filter(a=>!a.acariciado).length;if(an)t(0,`Acaricia a ${pl(an,'animal','animales')}`);
+  const an=V.animales.filter(a=>!a.acariciado).length;if(an)t(0,`Acaricia a ${pl(an,'animal','animales ')}`);
   for(const v of cumple(0)){const f=V.vecinos[v.id],d=f&&f.regalosHoy>0,r=tengo(v);t(d,`Es el cumpleaños de <button class="link" style="padding:0" data-v="${v.i}" data-tb="g">${v.n}</button>`,d?'regalo entregado':r.length?`tienes ${r.map(c=>`${esc(c.n)} (${esc(c.ln.toLowerCase())})`).join(', ')}`:`le encanta: ${v.top.slice(0,3).map(i=>esc(IT[i].n)).join(', ')}`)}
   for(const v of cumple(1))t(2,`Mañana es el cumpleaños de ${v.n}`);
   const f=FE.find(f=>f[0]===V.s&&V.d>=f[1]&&V.d<=f[2]);if(f)t(2,`Hoy: ${f[3]}`,`${f[4]}, ${f[5]}`);
@@ -77,7 +80,7 @@ function dinero(){if(F('dinero'))return'<h3>Dinero</h3>'+ND;const c=V.caja||{tot
 const CAL={1:'Plata',2:'Oro',4:'Iridio'};
 
 function cultivos(){if(F('cultivos'))return ND;const P={};for(const c of V.cultivos)(P[c.ln]??=[]).push(c);const L=Object.entries(P);if(!L.length)return'<p class="note">No tienes nada plantado.</p>';
-  return`<div class="today"><span><b>${pl(V.total,'planta','plantas')}</b></span><span class="${V.listas?'good':''}"><b>${pl(V.listas,'lista','listas')}</b> para recoger</span><span class="${V.porRegar?'bad':''}"><b>${fmt(V.porRegar)}</b> sin regar</span>${V.muertas?`<span class="bad"><b>${pl(V.muertas,'muerta','muertas')}</b></span>`:''}</div>
+  return`<div class="today"><span><b>${pl(V.total,'planta','plantas')}</b></span><span class="${V.listas?'good':''}"><b>${pl(V.listas,'lista ','listas ')}</b> para recoger</span><span class="${V.porRegar?'bad':''}"><b>${fmt(V.porRegar)}</b> sin regar</span>${V.muertas?`<span class="bad"><b>${pl(V.muertas,'muerta','muertas ')}</b></span>`:''}</div>
 <div class="vg">${L.map(([l,a])=>`<article class="card"><h3>${esc(l)}</h3><ul class="vl">${a.map(c=>`<li>${c.q in QI?`<button data-o="${QI[c.q]}" style="border:0;background:none;padding:0;cursor:pointer" aria-label="Ficha de ${esc(c.n)}">${ico(c.q)}</button>`:ico(c.q)}<div>${esc(c.n)} ×${fmt(c.num)}${c.seco?`<span class="sub bad">${c.seco===c.num?'Sin regar':`${c.seco} sin regar`}</span>`:''}${c.marchita?'<span class="sub bad">No le da tiempo antes del cambio de estación</span>':''}${c.rebrota&&c.dias>=0?'<span class="sub">Vuelve a dar fruto</span>':''}</div><span class="r ${c.dias===0?'good':c.dias<0?'bad':''}">${cuando(c.dias)}${c.dias>0?`<span class="sub">${fecha(c.dias)}</span>`:''}</span></li>`).join('')}</ul></article>`).join('')}</div><p class="note">Los días cuentan si riegas todos los días: cada día sin agua es un día más.</p>`}
 
 function maquinas(){if(F('maquinas'))return'<h3>Máquinas</h3>'+ND;const M=V.maquinas;return`<h3>Máquinas</h3>${M.length?`<ul class="vl">${M.slice(0,30).map(m=>`<li>${ico(m.q)}<div>${esc(m.n)}${m.num>1?` ×${m.num}`:''}<span class="sub">${esc(m.mn)} · ${esc(m.ln)}</span></div><span class="r ${m.min?'':'good'}">${m.min?esperaMin(m.min):'Lista'}</span></li>`).join('')}</ul>${M.length>30?`<p class="note">Y ${M.length-30} grupos más.</p>`:''}`:'<p class="note">Ninguna en marcha.</p>'}`}
@@ -112,7 +115,7 @@ at=function(v,m=st.t){const n=V&&!G&&seguir&&V.vecinos[v.id];if(!n||m!==st.t||st
 
 const claveDia=()=>`${V.partida}-${V.ano}-${V.s}-${V.d}`;
 function aviso(t,h){let e=$('#vt');if(!e){e=document.createElement('div');e.id='vt';e.setAttribute('role','status');document.body.append(e)}e.innerHTML=`<h3>${t}</h3><p>${h}</p><button class="btn">Vale</button>`;e.lastElementChild.onclick=()=>e.remove()}
-function nuevoDia(){const a=[];if(F('total'))a.push('No se ha podido contar qué hay que regar o recoger.');if(V.porRegar)a.push(`Tienes que regar <b>${pl(V.porRegar,'planta','plantas')}</b>.`);if(V.listas)a.push(`Hay <b>${pl(V.listas,'planta lista','plantas listas')}</b> para recoger.`);for(const v of cumple(0))a.push(`Es el cumpleaños de ${v.n}.`);if(!a.length)a.push(V.total?'Hoy no hace falta regar.':'No tienes nada plantado.');aviso(`${cap(DN[(V.d-1)%7])}, ${V.d} de ${SN[V.s].toLowerCase()}`,a.join('<br>'))}
+function nuevoDia(){const a=[];if(F('total'))a.push('No se ha podido contar qué hay que regar o recoger.');if(V.porRegar)a.push(`Tienes que regar <b>${pl(V.porRegar,'planta','plantas')}</b>.`);if(V.listas)a.push(`Hay <b>${pl(V.listas,'planta lista','plantas listas')}</b> para recoger.`);for(const v of cumple(0))a.push(`Es el cumpleaños de ${v.n}.`);if(!a.length)a.push(V.total?'Hoy no hace falta regar.':'No tienes nada plantado.');aviso(`${cap(DN[(V.d-1)%7])}, ${V.d} de ${low(SN[V.s])}`,a.join('<br>'))}
 function recibir(j){conectado=true;fallosRed=0;averia=!!j.error;if(!j.listo){diaVisto='';if(!G||!V)usarGuardada();else if(cur==='vivo')vivoP();return}
   V=normal(j);G=null;versiones();elegida=V.partida;const k=claveDia();tope={[k]:Math.max(tope[k]||0,V.porRegar)};if(k!==diaVisto){diaVisto=k;recargarGuardadas();nuevoDia()}
   document.title=(V.porRegar?`(${V.porRegar} por regar) `:'')+'Granja en vivo';sincronizar();if(cur==='vivo')vivoP()}

@@ -15,16 +15,27 @@ static class Abrir
     [STAThread]
     static int Main(string[] a)
     {
-        string carpeta = a.Length == 1 && Directory.Exists(a[0]) ? a[0] : AppDomain.CurrentDomain.BaseDirectory, panel = Path.Combine(carpeta, "panel.html");
+        string carpeta = a.Length == 1 && Directory.Exists(a[0]) ? a[0] : AppDomain.CurrentDomain.BaseDirectory, panel = Path.Combine(carpeta, En(carpeta) ? "panel-en.html" : "panel.html");
+        if (!File.Exists(panel)) panel = Path.Combine(carpeta, "panel.html");
         int puerto = Puerto(Path.Combine(carpeta, "config.json"));
         string destino = EnDirecto(puerto) ? "http://localhost:" + puerto + "/" : panel;
         if (a.Length == 2 && a[0] == "--decir") { File.WriteAllText(a[1], destino); return 0; } // para las pruebas
-        if (destino == panel && !File.Exists(panel)) { Error("Falta panel.html en la carpeta del mod:\n" + carpeta); return 1; }
+        if (destino == panel && !File.Exists(panel)) { Error(T("Falta panel.html en la carpeta del mod:\n", "panel.html is missing from the mod folder:\n") + carpeta); return 1; }
         try { Process.Start(new ProcessStartInfo(destino) { UseShellExecute = true }); return 0; }
-        catch (Exception e) { Error("No se pudo abrir el navegador.\n" + e.Message); return 1; }
+        catch (Exception e) { Error(T("No se pudo abrir el navegador.\n", "Could not open the browser.\n") + e.Message); return 1; }
     }
 
-    static void Error(string m) { MessageBox.Show(m, "Mi granja", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    private static bool ingles;
+    static string T(string es, string en) { return ingles ? en : es; }
+    /// <summary>El mod deja su idioma en idioma.txt; hasta que se abre el juego por primera vez, vale el de Windows.</summary>
+    static bool En(string carpeta)
+    {
+        ingles = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "es";
+        try { ingles = File.ReadAllText(Path.Combine(carpeta, "idioma.txt")).Trim() == "en"; } catch (Exception) { }
+        return ingles;
+    }
+
+    static void Error(string m) { MessageBox.Show(m, T("Mi granja", "My farm"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
 
     static int Puerto(string config)
     {

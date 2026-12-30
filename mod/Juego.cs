@@ -13,6 +13,7 @@ namespace GranjaEnVivo
     {
         public readonly Func<string> Leer, Partida;
         public readonly Func<int[]> Contar;
+        public readonly Func<string, string> Idioma;
         public readonly Action<string> Mensaje;
         public readonly Action<IModHelper, Action, Action<string, Exception>> Botones;
 
@@ -22,6 +23,7 @@ namespace GranjaEnVivo
             this.Leer = Metodo<Func<string>>(t, "Leer"); this.Partida = Metodo<Func<string>>(t, "Partida");
             this.Contar = Metodo<Func<int[]>>(t, "Contar"); this.Mensaje = Metodo<Action<string>>(t, "Mensaje");
             this.Botones = Metodo<Action<IModHelper, Action, Action<string, Exception>>>(t, "Botones");
+            this.Idioma = Metodo<Func<string, string>>(t, "Idioma");
             Metodo<Action<Action<string, Exception>>>(t, "Iniciar")(error);
         }
 

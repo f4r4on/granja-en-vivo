@@ -26,22 +26,24 @@ namespace InstaladorGranja
             this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.Actualizando = o.Actualizar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen;
             this.SuspendLayout();
             this.AutoScaleDimensions = new SizeF(96, 96); this.AutoScaleMode = AutoScaleMode.Dpi; this.Font = new Font("Segoe UI", 10f);
-            this.Text = "Instalador de Granja en vivo" + (Motor.SinConexion ? " (sin conexión)" : ""); this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
+            this.Rotular(); this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Crema; this.ForeColor = Marron; this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             var barra = new Panel { Bounds = new Rectangle(0, 0, 620, 70), BackColor = Naranja };
             barra.Controls.Add(new PictureBox { Image = new Icon(this.Icon, 48, 48).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(18, 13, 44, 44) });
             this.titulo.Bounds = new Rectangle(74, 0, 530, 70); this.titulo.TextAlign = ContentAlignment.MiddleLeft; this.titulo.ForeColor = Color.White; this.titulo.Font = new Font("Segoe UI Semibold", 15f); barra.Controls.Add(this.titulo);
             this.cuerpo.Bounds = new Rectangle(28, 86, 564, 318); this.cuerpo.AutoScroll = true;
             this.pie.Bounds = new Rectangle(0, 412, 620, 58); this.pie.BackColor = Color.FromArgb(246, 227, 184);
-            Boton(this.seguir, new Rectangle(462, 12, 136, 34), true); Boton(this.atras, new Rectangle(330, 12, 122, 34), false); this.atras.Text = "Atrás";
+            Boton(this.seguir, new Rectangle(462, 12, 136, 34), true); Boton(this.atras, new Rectangle(330, 12, 122, 34), false);
             this.seguir.Click += delegate { if (this.alSeguir != null) this.alSeguir(); }; this.atras.Click += delegate { if (this.alVolver != null) this.alVolver(); };
             this.pie.Controls.Add(this.seguir); this.pie.Controls.Add(this.atras); this.AcceptButton = this.seguir;
             this.Controls.Add(barra); this.Controls.Add(this.cuerpo); this.Controls.Add(this.pie);
             this.ResumeLayout(false); this.PerformAutoScale();
-            this.FormClosing += delegate(object s, FormClosingEventArgs e) { if (this.trabajando && e.CloseReason == CloseReason.UserClosing && MessageBox.Show(this, "La instalación no ha terminado. ¿Quieres salir?", this.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) e.Cancel = true; };
+            this.FormClosing += delegate(object s, FormClosingEventArgs e) { if (this.trabajando && e.CloseReason == CloseReason.UserClosing && MessageBox.Show(this, Tx.T("La instalación no ha terminado. ¿Quieres salir?", "The installation has not finished. Do you want to quit?"), this.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) e.Cancel = true; };
             if (o.Actualizar) this.WindowState = FormWindowState.Minimized; // no debe taparle el juego a nadie
             if (o.Directo || o.Adaptar) this.Shown += delegate { this.Instalar(); }; else this.PaginaTienda();
         }
+
+        private void Rotular() { this.Text = Tx.T("Instalador de Granja en vivo", "Granja en vivo installer") + (Motor.SinConexion ? Tx.T(" (sin conexión)", " (offline)") : ""); this.atras.Text = Tx.T("Atrás", "Back"); }
 
         // ---------- Piezas ----------
         private static void Boton(Button b, Rectangle r, bool principal)
@@ -76,23 +78,24 @@ namespace InstaladorGranja
         // ---------- 1. Tienda ----------
         private void PaginaTienda()
         {
-            this.Pagina("¿En qué tienda tienes Stardew Valley?", "Siguiente", null, null);
-            Texto("Así encuentro el juego y te explico cómo abrirlo con el mod.", false, Suave);
-            var o = new[] { Opcion("Steam", null, this.tienda == Tienda.Steam), Opcion("GOG", null, this.tienda == Tienda.Gog), Opcion("Xbox o Game Pass", null, this.tienda == Tienda.Xbox), Opcion("Otra, o prefiero elegir la carpeta", null, this.tienda == Tienda.Otra) };
+            this.Pagina(Tx.T("¿En qué tienda tienes Stardew Valley?", "Which store is your Stardew Valley from?"), Tx.T("Siguiente", "Next"), null, null);
+            Texto(Tx.T("Así encuentro el juego y te explico cómo abrirlo con el mod.", "This lets me find the game and explain how to open it with the mod."), false, Suave);
+            var o = new[] { Opcion("Steam", null, this.tienda == Tienda.Steam), Opcion("GOG", null, this.tienda == Tienda.Gog), Opcion(Tx.T("Xbox o Game Pass", "Xbox or Game Pass"), null, this.tienda == Tienda.Xbox), Opcion(Tx.T("Otra, o prefiero elegir la carpeta", "Another one, or let me choose the folder"), null, this.tienda == Tienda.Otra) };
             this.alSeguir = delegate { this.tienda = (Tienda)Array.FindIndex(o, r => r.Checked); this.motor.Juego = Tiendas.Buscar(this.tienda); if (this.motor.Juego == null && !this.Elegir()) return; this.PaginaJuego(); };
+            BotonAqui(Tx.T("English", "Español"), 110, delegate { this.tienda = (Tienda)Math.Max(0, Array.FindIndex(o, r => r.Checked)); Tx.Ingles = !Tx.Ingles; this.Rotular(); this.PaginaTienda(); });
             this.seguir.Visible = this.seguir.Enabled = true;
         }
 
         private bool Elegir()
         {
-            if (this.motor.Juego == null && this.tienda != Tienda.Otra) MessageBox.Show(this, "No encuentro el juego de " + Tiendas.Nombre(this.tienda) + ". Elige su carpeta en la ventana siguiente: es la que contiene «Stardew Valley.dll».", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
-            using (var d = new FolderBrowserDialog { Description = "Carpeta donde está instalado Stardew Valley", ShowNewFolderButton = false, SelectedPath = this.motor.Juego ?? "" })
+            if (this.motor.Juego == null && this.tienda != Tienda.Otra) MessageBox.Show(this, Tx.T("No encuentro el juego de ", "I can't find the game from ") + Tiendas.Nombre(this.tienda) + Tx.T(". Elige su carpeta en la ventana siguiente: es la que contiene «Stardew Valley.dll».", ". Choose its folder in the next window: it is the one containing “Stardew Valley.dll”."), this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using (var d = new FolderBrowserDialog { Description = Tx.T("Carpeta donde está instalado Stardew Valley", "Folder where Stardew Valley is installed"), ShowNewFolderButton = false, SelectedPath = this.motor.Juego ?? "" })
                 while (d.ShowDialog(this) == DialogResult.OK)
                 {
                     string c = new[] { d.SelectedPath, Path.Combine(d.SelectedPath, "Stardew Valley"), Path.Combine(d.SelectedPath, "Content") }.FirstOrDefault(Tiendas.EsJuego);
                     if (c != null) { this.motor.Juego = c; return true; }
-                    if (File.Exists(Path.Combine(d.SelectedPath, "Stardew Valley.exe"))) MessageBox.Show(this, "Ese juego es anterior a la 1.6 y el mod no funciona con él. Actualízalo primero.", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    else MessageBox.Show(this, "Ahí no está Stardew Valley. Busca la carpeta que contiene «Stardew Valley.dll».", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    if (File.Exists(Path.Combine(d.SelectedPath, "Stardew Valley.exe"))) MessageBox.Show(this, Tx.T("Ese juego es anterior a la 1.6 y el mod no funciona con él. Actualízalo primero.", "That game is older than 1.6 and the mod does not work with it. Update it first."), this.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    else MessageBox.Show(this, Tx.T("Ahí no está Stardew Valley. Busca la carpeta que contiene «Stardew Valley.dll».", "Stardew Valley is not there. Look for the folder containing “Stardew Valley.dll”."), this.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             return false;
         }
@@ -101,27 +104,27 @@ namespace InstaladorGranja
         private void PaginaJuego()
         {
             string v = this.motor.VersionJuego, s = this.motor.VersionSmapi; int c = Version3.Comparar(v, Motor.Referencia); bool vale = Motor.Soportada(v);
-            this.Pagina("Tu juego", "Siguiente", vale ? this.PaginaForma : (Action)null, this.PaginaTienda);
+            this.Pagina(Tx.T("Tu juego", "Your game"), Tx.T("Siguiente", "Next"), vale ? this.PaginaForma : (Action)null, this.PaginaTienda);
             Texto("Stardew Valley " + v, true, null, 2); Texto(this.motor.Juego, false, Suave, 14);
-            if (!vale) Texto("El mod necesita la versión " + Motor.Minima + " o posterior: las anteriores guardan los datos de otra forma. Actualiza el juego y vuelve a abrir el instalador.", true, Color.Firebrick);
-            else if (c == 0) Texto("✓  Es la versión para la que está hecho el mod.", true, Color.DarkGreen);
-            else if (c > 0) Texto("Es más nueva que la del mod (" + Motor.Referencia + "). Lo adaptaré: la guía se crea con los datos de tu juego, así que incluirá lo nuevo que pueda leer.", true, Naranja);
-            else Texto("Es más antigua que la del mod (" + Motor.Referencia + "). Lo adaptaré: la guía solo tendrá lo que existe en tu versión.", true, Naranja);
-            if (vale) Texto(s == null ? "Falta SMAPI, el programa que carga los mods. Lo instalaré también" + (Motor.SinConexion ? "." : ", desde su página oficial.") : "✓  SMAPI " + s + ", el programa que carga los mods, ya está instalado.", false, s == null ? Marron : Color.DarkGreen, 14);
-            if (Directory.Exists(this.motor.CarpetaMod)) Texto("Ya tienes el mod: se actualizará sin perder tu configuración ni tus guardados.", false, Suave, 14);
-            BotonAqui("Cambiar carpeta…", 150, delegate { if (this.Elegir()) this.PaginaJuego(); });
+            if (!vale) Texto(Tx.T("El mod necesita la versión ", "The mod needs version ") + Motor.Minima + Tx.T(" o posterior: las anteriores guardan los datos de otra forma. Actualiza el juego y vuelve a abrir el instalador.", " or later: older ones store their data differently. Update the game and open the installer again."), true, Color.Firebrick);
+            else if (c == 0) Texto(Tx.T("✓  Es la versión para la que está hecho el mod.", "✓  This is the version the mod was made for."), true, Color.DarkGreen);
+            else if (c > 0) Texto(Tx.T("Es más nueva que la del mod (", "It is newer than the mod's (") + Motor.Referencia + Tx.T("). Lo adaptaré: la guía se crea con los datos de tu juego, así que incluirá lo nuevo que pueda leer.", "). I will adapt it: the guide is created from your game's data, so it will include whatever new content it can read."), true, Naranja);
+            else Texto(Tx.T("Es más antigua que la del mod (", "It is older than the mod's (") + Motor.Referencia + Tx.T("). Lo adaptaré: la guía solo tendrá lo que existe en tu versión.", "). I will adapt it: the guide will only have what exists in your version."), true, Naranja);
+            if (vale) Texto(s == null ? Tx.T("Falta SMAPI, el programa que carga los mods. Lo instalaré también", "SMAPI, the program that loads mods, is missing. I will install it too") + (Motor.SinConexion ? "." : Tx.T(", desde su página oficial.", ", from its official page.")) : "✓  SMAPI " + s + Tx.T(", el programa que carga los mods, ya está instalado.", ", the program that loads mods, is already installed."), false, s == null ? Marron : Color.DarkGreen, 14);
+            if (Directory.Exists(this.motor.CarpetaMod)) Texto(Tx.T("Ya tienes el mod: se actualizará sin perder tu configuración ni tus guardados.", "You already have the mod: it will be updated, keeping your settings and saves."), false, Suave, 14);
+            BotonAqui(Tx.T("Cambiar carpeta…", "Change folder…"), 150, delegate { if (this.Elegir()) this.PaginaJuego(); });
         }
 
         // ---------- 3. Cómo ----------
         private void PaginaForma()
         {
             bool hay = Tiendas.Vortex() != null; Button b = this.seguir;
-            this.Pagina("¿Cómo quieres instalarlo?", "Instalar", null, this.PaginaJuego);
-            RadioButton directa = Opcion("Instalación directa (recomendada)", (Motor.SinConexion ? "Lo dejo listo" : "Descargo la última versión de GitHub y la dejo lista") + " en la carpeta Mods del juego. No tienes que hacer nada más.", !this.motor.ConVortex);
-            RadioButton vortex = Opcion("Con Vortex, el gestor de Nexus Mods", hay ? (Motor.SinConexion ? "Se lo paso a Vortex." : "Descargo la última versión de GitHub y se la paso a Vortex.") + " Allí tendrás que activarlo e implementarlo. El mod todavía no está publicado en la web de Nexus." : "No encuentro Vortex en este PC.", this.motor.ConVortex && hay, hay);
-            Texto(Motor.SinConexion ? "Versión sin conexión: no se usa internet. Suele tardar menos de un minuto."
-                : Motor.HayReserva ? "Las herramientas ya están en este PC de la otra vez" + (this.motor.VersionSmapi == null ? ": solo se descargan el mod y SMAPI (42 MB)." : ": solo se descarga el mod, menos de 1 MB.")
-                : "Se descargan unos 70 MB de herramientas" + (this.motor.VersionSmapi == null ? " y 42 MB de SMAPI" : "") + ". Suele tardar menos de dos minutos. Las herramientas se guardan para que las próximas actualizaciones sean casi inmediatas.", false, Suave);
+            this.Pagina(Tx.T("¿Cómo quieres instalarlo?", "How do you want to install it?"), Tx.T("Instalar", "Install"), null, this.PaginaJuego);
+            RadioButton directa = Opcion(Tx.T("Instalación directa (recomendada)", "Direct installation (recommended)"), (Motor.SinConexion ? Tx.T("Lo dejo listo", "I will put it") : Tx.T("Descargo la última versión de GitHub y la dejo lista", "I download the latest version from GitHub and put it")) + Tx.T(" en la carpeta Mods del juego. No tienes que hacer nada más.", " in the game's Mods folder, ready to use. Nothing else to do."), !this.motor.ConVortex);
+            RadioButton vortex = Opcion(Tx.T("Con Vortex, el gestor de Nexus Mods", "With Vortex, the Nexus Mods manager"), hay ? (Motor.SinConexion ? Tx.T("Se lo paso a Vortex.", "I hand it over to Vortex.") : Tx.T("Descargo la última versión de GitHub y se la paso a Vortex.", "I download the latest version from GitHub and hand it over to Vortex.")) + Tx.T(" Allí tendrás que activarlo e implementarlo. El mod todavía no está publicado en la web de Nexus.", " You will have to enable and deploy it there. The mod is not on the Nexus website yet.") : Tx.T("No encuentro Vortex en este PC.", "Vortex was not found on this PC."), this.motor.ConVortex && hay, hay);
+            Texto(Motor.SinConexion ? Tx.T("Versión sin conexión: no se usa internet. Suele tardar menos de un minuto.", "Offline version: the internet is not used. It usually takes less than a minute.")
+                : Motor.HayReserva ? Tx.T("Las herramientas ya están en este PC de la otra vez", "The tools are already on this PC from last time") + (this.motor.VersionSmapi == null ? Tx.T(": solo se descargan el mod y SMAPI (42 MB).", ": only the mod and SMAPI (42 MB) are downloaded.") : Tx.T(": solo se descarga el mod, menos de 1 MB.", ": only the mod is downloaded, less than 1 MB."))
+                : Tx.T("Se descargan unos 70 MB de herramientas", "About 70 MB of tools") + (this.motor.VersionSmapi == null ? Tx.T(" y 42 MB de SMAPI", " and 42 MB of SMAPI") : "") + Tx.T(". Suele tardar menos de dos minutos. Las herramientas se guardan para que las próximas actualizaciones sean casi inmediatas.", " will be downloaded. It usually takes less than two minutes. The tools are kept so that future updates are almost instant."), false, Suave);
             this.alSeguir = delegate { this.motor.ConVortex = vortex.Checked; this.Instalar(); };
             this.seguir.Visible = this.seguir.Enabled = true;
         }
@@ -131,12 +134,12 @@ namespace InstaladorGranja
 
         private async void Instalar()
         {
-            if (!this.motor.Adaptando) while (JuegoAbierto()) if (MessageBox.Show(this, "Stardew Valley está abierto. Guarda la partida, ciérralo y pulsa Reintentar.", this.Text, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) == DialogResult.Cancel) { if (this.alSeguir == null) this.PaginaForma(); return; }
+            if (!this.motor.Adaptando) while (JuegoAbierto()) if (MessageBox.Show(this, Tx.T("Stardew Valley está abierto. Guarda la partida, ciérralo y pulsa Reintentar.", "Stardew Valley is open. Save your game, close it and click Retry."), this.Text, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) == DialogResult.Cancel) { if (this.alSeguir == null) this.PaginaForma(); return; }
             if (!this.motor.SePuedeEscribir()) { this.ComoAdministrador(); return; }
-            this.Pagina(this.motor.Actualizando ? "Actualizando el mod…" : this.motor.Adaptando ? "Adaptando a tu versión del juego" : "Instalando…", "", null, null);
-            if (this.motor.Actualizando) Texto("Hay una versión nueva de Granja en vivo. Puedes seguir jugando: se usará la próxima vez que abras el juego.", false, Suave, 20);
-            else if (this.motor.Adaptando) Texto("El juego ha cambiado a la versión " + this.motor.VersionJuego + ". Rehago la guía con sus datos: puedes seguir jugando.", false, Suave, 20); else this.y = this.E(50);
-            Label paso = Texto("Empezando…", true); paso.AutoSize = false; paso.Size = new Size(this.cuerpo.Width, this.E(28));
+            this.Pagina(this.motor.Actualizando ? Tx.T("Actualizando el mod…", "Updating the mod…") : this.motor.Adaptando ? Tx.T("Adaptando a tu versión del juego", "Adapting to your game version") : Tx.T("Instalando…", "Installing…"), "", null, null);
+            if (this.motor.Actualizando) Texto(Tx.T("Hay una versión nueva de Granja en vivo. Puedes seguir jugando: se usará la próxima vez que abras el juego.", "There is a new version of Granja en vivo. You can keep playing: it will be used the next time you open the game."), false, Suave, 20);
+            else if (this.motor.Adaptando) Texto(Tx.T("El juego ha cambiado a la versión ", "The game changed to version ") + this.motor.VersionJuego + Tx.T(". Rehago la guía con sus datos: puedes seguir jugando.", ". I am rebuilding the guide from its data: you can keep playing."), false, Suave, 20); else this.y = this.E(50);
+            Label paso = Texto(Tx.T("Empezando…", "Starting…"), true); paso.AutoSize = false; paso.Size = new Size(this.cuerpo.Width, this.E(28));
             var p = new ProgressBar { Bounds = new Rectangle(0, this.y, this.cuerpo.Width, this.E(24)), Maximum = 1000, Style = ProgressBarStyle.Continuous }; this.cuerpo.Controls.Add(p);
             this.motor.Paso = s => this.BeginInvoke((Action)(() => { if (!paso.IsDisposed) paso.Text = s; }));
             this.motor.Avance = v => this.BeginInvoke((Action)(() => { if (!p.IsDisposed) p.Value = Math.Max(p.Value, Math.Min(1000, (int)(v * 1000))); }));
@@ -149,40 +152,40 @@ namespace InstaladorGranja
 
         private void ComoAdministrador()
         {
-            if (Program.EsAdministrador()) { this.PaginaError(new Aviso("No se puede escribir en la carpeta del juego:\n" + this.motor.Juego)); return; }
-            MessageBox.Show(this, "La carpeta del juego está protegida por Windows. Ahora te pedirá permiso para continuar.", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (Program.EsAdministrador()) { this.PaginaError(new Aviso(Tx.T("No se puede escribir en la carpeta del juego:\n", "Cannot write to the game folder:\n") + this.motor.Juego)); return; }
+            MessageBox.Show(this, Tx.T("La carpeta del juego está protegida por Windows. Ahora te pedirá permiso para continuar.", "The game folder is protected by Windows. It will now ask for your permission to continue."), this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, Opciones.Escribir(this.tienda, this.motor)) { UseShellExecute = true, Verb = "runas" }); this.Close(); }
-            catch (System.ComponentModel.Win32Exception) { this.PaginaError(new Aviso("Sin ese permiso no puedo copiar el mod en la carpeta del juego.")); }
+            catch (System.ComponentModel.Win32Exception) { this.PaginaError(new Aviso(Tx.T("Sin ese permiso no puedo copiar el mod en la carpeta del juego.", "Without that permission I cannot copy the mod into the game folder."))); }
         }
 
         private void PaginaError(Exception e)
         {
             this.motor.Anotar(e.ToString()); string f = Path.Combine(Path.GetTempPath(), "granja-en-vivo-instalador.txt"); try { File.WriteAllText(f, this.motor.Registro.ToString()); } catch (Exception) { }
-            this.Pagina(this.motor.Actualizando ? "No se ha podido actualizar" : this.motor.Adaptando ? "No se ha podido adaptar" : "No se ha podido instalar", "Reintentar", this.Instalar, this.motor.Adaptando ? (Action)null : this.PaginaTienda);
-            Texto(e is Aviso ? e.Message : "Ha fallado un paso: " + e.Message, true, Color.Firebrick, 14);
-            Texto("Tu partida no se ha tocado. Si vuelve a pasar, el detalle ayuda a arreglarlo.", false, Suave, 12);
-            BotonAqui("Ver el detalle", 130, delegate { try { Process.Start(f); } catch (Exception) { } });
+            this.Pagina(this.motor.Actualizando ? Tx.T("No se ha podido actualizar", "The update failed") : this.motor.Adaptando ? Tx.T("No se ha podido adaptar", "The adaptation failed") : Tx.T("No se ha podido instalar", "The installation failed"), Tx.T("Reintentar", "Retry"), this.Instalar, this.motor.Adaptando ? (Action)null : this.PaginaTienda);
+            Texto(e is Aviso ? e.Message : Tx.T("Ha fallado un paso: ", "A step failed: ") + e.Message, true, Color.Firebrick, 14);
+            Texto(Tx.T("Tu partida no se ha tocado. Si vuelve a pasar, el detalle ayuda a arreglarlo.", "Your save was not touched. If it happens again, the details help to fix it."), false, Suave, 12);
+            BotonAqui(Tx.T("Ver el detalle", "View details"), 130, delegate { try { Process.Start(f); } catch (Exception) { } });
         }
 
         private void PaginaAdaptado()
         {
-            this.Pagina(this.motor.Actualizando ? "Mod actualizado" : "Mod adaptado", "Cerrar", this.Close, null); Texto(this.motor.Actualizando ? "✓  Ya tienes la versión " + this.motor.VersionMod + "." : "✓  La guía ya es de la versión " + this.motor.VersionJuego + ".", true, Color.DarkGreen);
-            Texto("Recarga el panel del navegador para verla. Lo demás se aplica la próxima vez que abras el juego.", false, null, 14); foreach (string n in this.motor.Notas) Texto("•  " + n, false, Naranja);
+            this.Pagina(this.motor.Actualizando ? Tx.T("Mod actualizado", "Mod updated") : Tx.T("Mod adaptado", "Mod adapted"), Tx.T("Cerrar", "Close"), this.Close, null); Texto(this.motor.Actualizando ? Tx.T("✓  Ya tienes la versión ", "✓  You now have version ") + this.motor.VersionMod + "." : Tx.T("✓  La guía ya es de la versión ", "✓  The guide is now for version ") + this.motor.VersionJuego + ".", true, Color.DarkGreen);
+            Texto(Tx.T("Recarga el panel del navegador para verla. Lo demás se aplica la próxima vez que abras el juego.", "Reload the panel in your browser to see it. Everything else applies the next time you open the game."), false, null, 14); foreach (string n in this.motor.Notas) Texto("•  " + n, false, Naranja);
         }
 
         // ---------- 5. Cómo abrir el juego ----------
         private void PaginaFin()
         {
-            this.Pagina(this.motor.ConVortex ? "Casi listo: termina en Vortex" : "¡Instalado! Falta un paso", "Terminar", this.Close, null);
+            this.Pagina(this.motor.ConVortex ? Tx.T("Casi listo: termina en Vortex", "Almost done: finish in Vortex") : Tx.T("¡Instalado! Falta un paso", "Installed! One step left"), Tx.T("Terminar", "Finish"), this.Close, null);
             foreach (string n in this.motor.Notas) Texto("•  " + n, true, Naranja, 6);
-            Texto(this.tienda == Tienda.Steam ? "Para que Steam abra el juego con el mod:" : "Para abrir el juego con el mod" + (this.tienda == Tienda.Otra ? "" : " en " + Tiendas.Nombre(this.tienda)) + ":", true, null, 4);
+            Texto(this.tienda == Tienda.Steam ? Tx.T("Para que Steam abra el juego con el mod:", "To have Steam open the game with the mod:") : Tx.T("Para abrir el juego con el mod", "To open the game with the mod") + (this.tienda == Tienda.Otra ? "" : Tx.T(" en ", " on ") + Tiendas.Nombre(this.tienda)) + ":", true, null, 4);
             Texto(Tiendas.Pasos(this.tienda), false, null, 10);
             string t = Tiendas.Parametros(this.tienda, this.motor.Juego);
             var caja = new TextBox { Text = t, ReadOnly = true, BackColor = Color.White, ForeColor = Marron, Font = new Font("Consolas", 9.5f), Bounds = new Rectangle(0, this.y, this.cuerpo.Width, this.E(26)) }; this.cuerpo.Controls.Add(caja); this.y = caja.Bottom + this.E(8);
-            Button copiar = null; copiar = BotonAqui("Copiar", 100, delegate { try { Clipboard.SetText(t); copiar.Text = "Copiado ✓"; } catch (Exception) { caja.Focus(); caja.SelectAll(); } });
-            if (this.tienda == Tienda.Steam) BotonAqui("Abrir Propiedades en Steam", 210, delegate { Abrir("steam://gameproperties/413150"); }, 110);
-            else BotonAqui("Ver la carpeta", 130, delegate { Process.Start("explorer.exe", "/select,\"" + t + "\""); }, 110);
-            this.y += this.E(42); Texto("El panel se abre solo al arrancar el juego. La primera vez crea el icono «Mi granja» en tu escritorio.", false, Suave);
+            Button copiar = null; copiar = BotonAqui(Tx.T("Copiar", "Copy"), 100, delegate { try { Clipboard.SetText(t); copiar.Text = Tx.T("Copiado ✓", "Copied ✓"); } catch (Exception) { caja.Focus(); caja.SelectAll(); } });
+            if (this.tienda == Tienda.Steam) BotonAqui(Tx.T("Abrir Propiedades en Steam", "Open Properties in Steam"), 210, delegate { Abrir("steam://gameproperties/413150"); }, 110);
+            else BotonAqui(Tx.T("Ver la carpeta", "Show the folder"), 130, delegate { Process.Start("explorer.exe", "/select,\"" + t + "\""); }, 110);
+            this.y += this.E(42); Texto(Tx.T("El panel se abre solo al arrancar el juego. La primera vez crea el icono «Mi granja» en tu escritorio.", "The panel opens by itself when the game starts. The first time, it creates the “My farm” icon on your desktop."), false, Suave);
             this.ActiveControl = copiar;
         }
         private static void Abrir(string u) { try { Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch (Exception) { } }

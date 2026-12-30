@@ -11,6 +11,7 @@ New-Item -ItemType Directory -Force "$o\dist\GranjaEnVivo", "$o\acceso", "$o\web
 foreach ($f in 'GranjaEnVivo.dll', 'GranjaEnVivo.Juego.dll', 'Mi granja.exe', 'icono.png', 'pestana.png', 'manifest.json') { Copy-Item "$raiz\dist\GranjaEnVivo\$f" "$o\dist\GranjaEnVivo" }
 Copy-Item "$raiz\acceso\icono.ico" "$o\acceso"; Copy-Item "$raiz\web\*" "$o\web"; Copy-Item "$raiz\juego\*.cs" "$o\juego"
 Copy-Item "$raiz\generador-guia\*.js", "$raiz\generador-guia\tpl.html", "$raiz\generador-guia\lista.txt", "$raiz\generador-guia\trabajo\Extraer.dll", "$raiz\generador-guia\trabajo\Extraer.runtimeconfig.json" "$o\generador-guia"
+New-Item -ItemType Directory -Force "$o\generador-guia\idiomas" | Out-Null; Copy-Item "$raiz\generador-guia\idiomas\en" "$o\generador-guia\idiomas" -Recurse   # ya traducido por generar.ps1
 # Dos programas: el normal descarga siempre lo ultimo; el otro no usa internet. Cada uno, con su descarga, en su carpeta
 $con = "$s\con-internet"; New-Item -ItemType Directory -Force $con | Out-Null
 Crear-Instalador "$con\Instalar-Granja-en-vivo.exe" @()

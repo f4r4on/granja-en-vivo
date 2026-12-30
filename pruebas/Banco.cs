@@ -191,7 +191,7 @@ static class Banco
         Ver("lectura rapida", reloj.ElapsedMilliseconds / 50.0 < 16, (reloj.ElapsedMilliseconds / 50.0) + " ms");
 
         // 6. Servidor
-        string panel = Path.Combine(a[1], "panel.html"); var s = new Servidor(8799, panel, Path.Combine(a[1], "no-existe.js"), Console.WriteLine); s.Iniciar(); s.Estado = "{\"listo\":true}";
+        string panel = Path.Combine(a[1], "panel.html"); var s = new Servidor(8799, a[1], Path.Combine(a[1], "no-existe.js"), Console.WriteLine); s.Iniciar(); s.Estado = "{\"listo\":true}";
         Ver("nadie mira al empezar", !s.AlguienMira);
         using (var c = new System.Net.Http.HttpClient())
         {
@@ -226,7 +226,9 @@ static class Banco
         string lnk = Path.Combine(esc, AccesoDirecto.Nombre); File.Delete(lnk); File.Delete(Path.Combine(h.DirectoryPath, "acceso-directo-creado.txt"));
         File.Copy(Path.Combine(a[1], "GranjaEnVivo.Juego.dll"), Path.Combine(h.DirectoryPath, "GranjaEnVivo.Juego.dll"), true);
         File.Copy(Path.Combine(a[1], "Mi granja.exe"), Path.Combine(h.DirectoryPath, "Mi granja.exe"), true);
-        var mod = new ModEntry(); mod.Entry(h);
+        File.Delete(Path.Combine(h.DirectoryPath, "idioma.txt")); File.WriteAllText(Path.Combine(h.DirectoryPath, "panel.html"), "vivo ES"); File.WriteAllText(Path.Combine(h.DirectoryPath, "panel-en.html"), "vivo EN");
+        var mod = new ModEntry(); mod.Entry(h); for (int k = 0; k < 4; k++) h.Segundo();
+        Ver("espera a saber el idioma", !File.Exists(Path.Combine(h.DirectoryPath, "idioma.txt")) && !File.Exists(lnk) && abierta == null); h.Segundo();
         Ver("acceso directo creado", File.Exists(lnk)); File.Delete(lnk);
         {
             // Juego actualizado: se pide adaptar como mucho tres veces por versión, y nunca si se compiló a mano
@@ -254,7 +256,7 @@ static class Banco
             File.Delete(m); File.Delete(x); File.Delete(Path.Combine(h.DirectoryPath, "intentos.txt"));
         }
         Ver("no reaparece si se borra", AccesoDirecto.CrearSiEsLaPrimeraVez(h.DirectoryPath, esc) == null && !File.Exists(lnk));
-        Thread.Sleep(4600);
+        for (int k = 0; k < 40 && abierta == null; k++) Thread.Sleep(50);
         Ver("abre el panel al arrancar", abierta == "http://localhost:8731/", abierta);
         File.WriteAllText(Path.Combine(h.DirectoryPath, "config.json"), "{ \"Puerto\": 8731 }"); // otro puerto: el 8732 puede tener una pestaña real mirando
         Ver("lanzador con el juego abierto", Lanzador(h.DirectoryPath) == "http://localhost:8731/");
@@ -273,6 +275,19 @@ static class Banco
         }
         Game1.timeOfDay = 1750; h.Hora(); Ver("sin aviso antes de hora", Game1.hudMessages.Count == 2);
         Game1.timeOfDay = 1800; h.Hora(); Ver("recordatorio de las 18:00", Game1.hudMessages.Count == 3, Game1.hudMessages.Last().message);
+        // 8. En inglés: lo mismo, siguiendo el idioma del juego
+        using (var c = new System.Net.Http.HttpClient())
+        {
+            Func<string, string> pide = delegate(string ruta) { return c.GetStringAsync("http://localhost:8731/" + ruta).Result; };
+            Ver("panel español", pide("") == "vivo ES" && pide("panel-en.html") == "vivo EN" && File.ReadAllText(Path.Combine(h.DirectoryPath, "idioma.txt")) == "es");
+            Idioma.Forzado = "en"; Textos.Forzado = "en"; Idioma.DelJuego = null; int van = Game1.hudMessages.Count; h.Segundo();
+            Ver("panel inglés", pide("") == "vivo EN" && pide("panel.html") == "vivo ES");
+            File.WriteAllText(Path.Combine(h.DirectoryPath, "config.json"), "{ \"Puerto\": 8799 }");
+            Ver("lanzador en inglés", Lanzador(h.DirectoryPath).EndsWith("panel-en.html")); File.Delete(Path.Combine(h.DirectoryPath, "config.json"));
+            h.Inicio(); Ver("avisos en inglés", Game1.hudMessages.Skip(van).All(m => m.message.StartsWith("You need to water ") || m.message.EndsWith(" ready to harvest")), string.Join(" / ", Game1.hudMessages.Skip(van).Select(m => m.message)));
+            string e = lector.Leer(); Ver("lectura en inglés", e.Contains("\"ln\":\"Farm\"") && !e.Contains("\"ln\":\"Granja\"") && !e.Contains("Mochila"));
+            Ver("acceso directo en inglés", AccesoDirecto.Nombre == "My farm.lnk"); Idioma.Forzado = "es"; Textos.Forzado = "es";
+        }
         Ver("sin errores en el registro", h.Errores == 0);
     }
 

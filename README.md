@@ -1,6 +1,8 @@
 # Granja en vivo
 
-Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del navegador, junto con una guía completa del juego en español. Solo lee datos, nunca modifica la partida, y solo es accesible desde tu PC.
+**Español** · [English](README.en.md)
+
+Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del navegador, junto con una guía completa del juego. En español y en inglés. Solo lee datos, nunca modifica la partida, y solo es accesible desde tu PC.
 
 ## Instalar
 
@@ -9,11 +11,11 @@ Elige **una** de las dos descargas:
 | Tu equipo | Descarga | Tamaño |
 |---|---|---|
 | **Tiene internet** (recomendada) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Menos de 1 MB; el resto lo descarga él |
-| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v0.8.1-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
+| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
 
 El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la página de versiones lo usa el instalador: no hace falta descargarlo.
 
-1. Abre `Instalar-Granja-en-vivo.exe`.
+1. Abre `Instalar-Granja-en-vivo.exe`. Empieza en el idioma de tu Windows; en la primera pantalla hay un botón para cambiarlo.
 2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga la última versión del mod y crea la guía con los datos de tu juego.
 3. Al acabar te dice qué poner en tu tienda para que el juego se abra con el mod.
 
@@ -22,6 +24,10 @@ El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la p
 **Si el antivirus lo bloquea**, mira [qué hacer](#si-el-antivirus-lo-bloquea).
 
 Se puede instalar directamente o con **Vortex**. El mod todavía no está en la web de Nexus Mods: en los dos casos se descarga de GitHub.
+
+### Idioma
+
+El panel, los avisos del juego y el icono del escritorio siguen el idioma del juego: español si juegas en español e inglés en cualquier otro. Para usar siempre uno, pon `Idioma` en `es` o `en` en [`config.json`](#ajustes). El botón **ES/EN** de arriba cambia solo el panel. Los textos de las misiones salen siempre en el idioma del juego.
 
 ### Sin conexión a internet
 
@@ -122,7 +128,7 @@ Steam abre por defecto el juego sin mods. Para que el botón **Jugar** use SMAPI
 
 ### Acceso directo «Mi granja»
 
-Si el juego está abierto con el mod, abre el panel en directo; si no, el último guardado. Sirve también para recuperar la pestaña si la cierras sin querer. Si lo borras no vuelve a aparecer, salvo que elimines `acceso-directo-creado.txt` de la carpeta del mod.
+Con el juego en inglés se llama «My farm». Si el juego está abierto con el mod, abre el panel en directo; si no, el último guardado. Sirve también para recuperar la pestaña si la cierras sin querer. Si lo borras no vuelve a aparecer, salvo que elimines `acceso-directo-creado.txt` de la carpeta del mod.
 
 ### Botones dentro del juego
 
@@ -138,6 +144,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
+| `Idioma` | `auto` | Idioma: `auto` (el del juego), `es` o `en` |
 | `Puerto` | `8732` | Dirección del panel |
 | `AbrirPanel` | `true` | Abre el navegador al arrancar |
 | `BotonesEnElJuego` | `true` | Muestra los botones de la casita |
@@ -174,7 +181,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
 | `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los dos archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en este README |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los dos archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |

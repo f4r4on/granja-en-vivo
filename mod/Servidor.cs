@@ -10,15 +10,15 @@ namespace GranjaEnVivo
     public class Servidor
     {
         private readonly HttpListener escucha = new HttpListener();
-        private readonly string panel, guardado;
+        private readonly string carpeta, guardado;
         private readonly Action<string> error;
         private long ultimaPeticion;
         /// <summary>Último estado, ya convertido a texto por el hilo del juego.</summary>
         public volatile string Estado = "{\"listo\":false}";
 
-        public Servidor(int puerto, string rutaPanel, string rutaGuardado, Action<string> error)
+        public Servidor(int puerto, string carpetaPaneles, string rutaGuardado, Action<string> error)
         {
-            this.panel = rutaPanel; this.guardado = rutaGuardado; this.error = error;
+            this.carpeta = carpetaPaneles; this.guardado = rutaGuardado; this.error = error;
             this.escucha.Prefixes.Add("http://localhost:" + puerto + "/");
         }
 
@@ -65,9 +65,11 @@ namespace GranjaEnVivo
                 case "/guardado.js":
                     Enviar(r, "text/javascript; charset=utf-8", File.Exists(this.guardado) ? File.ReadAllBytes(this.guardado) : new byte[0]);
                     break;
-                case "/":
-                    if (File.Exists(this.panel)) Enviar(r, "text/html; charset=utf-8", File.ReadAllBytes(this.panel));
-                    else { r.StatusCode = 404; Enviar(r, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes("Falta panel.html en la carpeta del mod.")); }
+                case "/": case "/panel.html": case "/panel-en.html":
+                    string n = c.Request.Url.AbsolutePath.Substring(1), panel = Path.Combine(this.carpeta, n == "" ? Idioma.Panel : n);
+                    if (!File.Exists(panel)) panel = Path.Combine(this.carpeta, "panel.html");
+                    if (File.Exists(panel)) Enviar(r, "text/html; charset=utf-8", File.ReadAllBytes(panel));
+                    else { r.StatusCode = 404; Enviar(r, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(Idioma.T("Falta panel.html en la carpeta del mod.", "panel.html is missing from the mod folder."))); }
                     break;
                 default: r.StatusCode = 404; break;
             }

@@ -1,8 +1,8 @@
 {
   "Name": "Granja en vivo",
   "Author": "f4r4on",
-  "Version": "0.8.1",
-  "Description": "Muestra tu partida en tiempo real en un panel del navegador. Solo lee datos y solo funciona en tu PC.",
+  "Version": "1.0.0",
+  "Description": "Your save live in a browser panel, with a full guide. Read-only, and only on your PC. / Tu partida en directo en el navegador, con una guía completa.",
   "UniqueID": "f4r4on.GranjaEnVivo",
   "EntryDll": "GranjaEnVivo.dll",
   "MinimumApiVersion": "4.0.0",

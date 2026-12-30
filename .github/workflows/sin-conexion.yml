@@ -29,5 +29,5 @@ jobs:
           ./publicar-sin-conexion.ps1 -Mod "$PWD\mod\GranjaEnVivo.zip"
           $n = $env:VERSION.Substring(1)
           [IO.File]::WriteAllText("$PWD\notas.md", (Get-Content instalador\NOTAS-sin-conexion.md -Raw -Encoding UTF8).Replace('VERSION', $n))
-          gh release create "$env:VERSION-sin-conexion" dist\publicar\sin-conexion\GranjaEnVivo-sin-conexion.zip --title "Granja en vivo $n (sin conexion)" --notes-file notas.md --latest=false
+          gh release create "$env:VERSION-sin-conexion" dist\publicar\sin-conexion\GranjaEnVivo-sin-conexion.zip --title "Granja en vivo $n (sin conexion / offline)" --notes-file notas.md --latest=false
           if ($LASTEXITCODE) { throw 'No se ha podido publicar' }

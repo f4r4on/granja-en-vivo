@@ -12,7 +12,7 @@ namespace InstaladorGranja
     /// <summary>Dónde está el juego según la tienda, y cómo se abre con mods en cada una.</summary>
     public static class Tiendas
     {
-        public static string Nombre(Tienda t) { return t == Tienda.Gog ? "GOG" : t == Tienda.Xbox ? "Xbox / Game Pass" : t == Tienda.Otra ? "otra tienda" : "Steam"; }
+        public static string Nombre(Tienda t) { return t == Tienda.Gog ? "GOG" : t == Tienda.Xbox ? "Xbox / Game Pass" : t == Tienda.Otra ? Tx.T("otra tienda", "another store") : "Steam"; }
 
         public static bool EsJuego(string c) { return !string.IsNullOrEmpty(c) && File.Exists(Path.Combine(c, "Stardew Valley.dll")) && Directory.Exists(Path.Combine(c, "Content")); }
 
@@ -63,10 +63,10 @@ namespace InstaladorGranja
         {
             switch (t)
             {
-                case Tienda.Steam: return "1.  En tu biblioteca de Steam, haz clic derecho en Stardew Valley y elige Propiedades.\n2.  En General, busca «Parámetros de lanzamiento».\n3.  Pega ahí esta línea completa, con las comillas y %command%.\n4.  Cierra la ventana y pulsa Jugar.";
-                case Tienda.Gog: return "Con GOG Galaxy:\n1.  Abre Stardew Valley en tu biblioteca y pulsa el botón de ajustes, junto a Jugar.\n2.  Elige Administrar instalación > Configurar.\n3.  Marca «Ejecutables personalizados», añade otro y elige este archivo.\n4.  Márcalo como predeterminado y pulsa Jugar.\n\nSin Galaxy: abre el juego con este archivo en lugar del acceso directo de siempre.";
-                case Tienda.Xbox: return "La aplicación de Xbox no permite añadir parámetros de lanzamiento.\nPara jugar con mods, abre el juego con este archivo en lugar de hacerlo desde Xbox.";
-                default: return "Para jugar con mods, abre el juego con este archivo en lugar del acceso directo de siempre.\nSi tu tienda permite elegir el ejecutable del juego, indica este mismo.";
+                case Tienda.Steam: return Tx.T("1.  En tu biblioteca de Steam, haz clic derecho en Stardew Valley y elige Propiedades.\n2.  En General, busca «Parámetros de lanzamiento».\n3.  Pega ahí esta línea completa, con las comillas y %command%.\n4.  Cierra la ventana y pulsa Jugar.", "1.  In your Steam library, right-click Stardew Valley and choose Properties.\n2.  Under General, find “Launch Options”.\n3.  Paste this whole line there, including the quotes and %command%.\n4.  Close the window and click Play.");
+                case Tienda.Gog: return Tx.T("Con GOG Galaxy:\n1.  Abre Stardew Valley en tu biblioteca y pulsa el botón de ajustes, junto a Jugar.\n2.  Elige Administrar instalación > Configurar.\n3.  Marca «Ejecutables personalizados», añade otro y elige este archivo.\n4.  Márcalo como predeterminado y pulsa Jugar.\n\nSin Galaxy: abre el juego con este archivo en lugar del acceso directo de siempre.", "With GOG Galaxy:\n1.  Open Stardew Valley in your library and click the settings button next to Play.\n2.  Choose Manage installation > Configure.\n3.  Tick “Custom executables”, add another one and pick this file.\n4.  Set it as default and click Play.\n\nWithout Galaxy: open the game with this file instead of the usual shortcut.");
+                case Tienda.Xbox: return Tx.T("La aplicación de Xbox no permite añadir parámetros de lanzamiento.\nPara jugar con mods, abre el juego con este archivo en lugar de hacerlo desde Xbox.", "The Xbox app does not support launch options.\nTo play with mods, open the game with this file instead of from Xbox.");
+                default: return Tx.T("Para jugar con mods, abre el juego con este archivo en lugar del acceso directo de siempre.\nSi tu tienda permite elegir el ejecutable del juego, indica este mismo.", "To play with mods, open the game with this file instead of the usual shortcut.\nIf your store lets you choose the game's executable, select this one.");
             }
         }
     }

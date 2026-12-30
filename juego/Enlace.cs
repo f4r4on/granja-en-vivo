@@ -15,6 +15,8 @@ namespace GranjaEnVivo
         private static Lector lector;
 
         public static void Iniciar(Action<string, Exception> error) { lector = new Lector(error); }
+        /// <param name="forzado">"es" o "en"; con otra cosa manda el idioma del juego.</param>
+        public static string Idioma(string forzado) { Textos.Forzado = forzado; return Textos.Codigo; }
         public static string Leer() { return lector.Leer(); }
         public static string Partida() { return Game1.uniqueIDForThisGame.ToString(); }
         /// <returns>Plantas por regar y plantas listas.</returns>

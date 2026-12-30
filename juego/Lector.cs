@@ -221,17 +221,17 @@ namespace GranjaEnVivo
                 if (!grupos.TryGetValue(clave, out g)) grupos[clave] = g = new Obj().Con("q", i.QualifiedItemId).Con("n", i.DisplayName).Con("c", i.Quality).Con("ln", donde).Con("num", 0);
                 g["num"] = (int)g["num"] + i.Stack;
             };
-            foreach (Item i in j.Items) sumar(i, "Mochila");
+            foreach (Item i in j.Items) sumar(i, Textos.T("Mochila", "Backpack"));
             foreach (GameLocation l in lugares)
             {
                 foreach (SObject o in l.objects.Values)
                 {
                     var c = o as Chest;
                     if (c != null && c.playerChest.Value && c.SpecialChestType != Chest.SpecialChestTypes.MiniShippingBin)
-                        foreach (Item i in c.GetItemsForPlayer(j.UniqueMultiplayerID)) sumar(i, "Cofre · " + NombreLugar(l));
+                        foreach (Item i in c.GetItemsForPlayer(j.UniqueMultiplayerID)) sumar(i, Textos.T("Cofre · ", "Chest · ") + NombreLugar(l));
                 }
                 Chest nevera = l.GetFridge(false);
-                if (nevera != null) foreach (Item i in nevera.Items) sumar(i, "Nevera · " + NombreLugar(l));
+                if (nevera != null) foreach (Item i in nevera.Items) sumar(i, Textos.T("Nevera · ", "Fridge · ") + NombreLugar(l));
             }
             return grupos.Values.OrderBy(g => (string)g["n"], StringComparer.CurrentCultureIgnoreCase).Cast<object>().ToList();
         }
@@ -343,7 +343,7 @@ namespace GranjaEnVivo
             Farmer j = Game1.player; var fallos = new List<string>(); List<GameLocation> todos = null;
             Func<List<GameLocation>> lugares = delegate { return todos ?? (todos = Lugares()); };
             // Lo imprescindible: sin esto no hay nada que mostrar, así que un fallo aquí sí detiene la lectura
-            var o = new Obj().Con("listo", true).Con("partida", Game1.uniqueIDForThisGame.ToString())
+            var o = new Obj().Con("listo", true).Con("idioma", Textos.Codigo).Con("partida", Game1.uniqueIDForThisGame.ToString())
                 .Con("ano", Game1.year).Con("s", (int)Game1.season).Con("d", Game1.dayOfMonth).Con("t", Game1.timeOfDay / 100 * 60 + Game1.timeOfDay % 100);
             this.Bloque(o, fallos, "juego", delegate { return Version(); });
             this.Bloque(o, fallos, "granja", delegate { return j.farmName.Value; });
@@ -398,13 +398,13 @@ namespace GranjaEnVivo
             string n = l.Name;
             switch (n)
             {
-                case "Farm": return "Granja";
-                case "Greenhouse": return "Invernadero";
-                case "FarmHouse": return "Casa";
-                case "Cellar": return "Sótano";
-                case "FarmCave": return "Cueva de la granja";
-                case "IslandWest": return "Granja de la isla";
-                case "IslandFarmHouse": return "Casa de la isla";
+                case "Farm": return Textos.T("Granja", "Farm");
+                case "Greenhouse": return Textos.T("Invernadero", "Greenhouse");
+                case "FarmHouse": return Textos.T("Casa", "House");
+                case "Cellar": return Textos.T("Sótano", "Cellar");
+                case "FarmCave": return Textos.T("Cueva de la granja", "Farm cave");
+                case "IslandWest": return Textos.T("Granja de la isla", "Island farm");
+                case "IslandFarmHouse": return Textos.T("Casa de la isla", "Island house");
             }
             Building b = l.ParentBuilding;
             if (b != null) { var datos = b.GetData(); if (datos != null && datos.Name != null) return StardewValley.TokenizableStrings.TokenParser.ParseText(datos.Name); }

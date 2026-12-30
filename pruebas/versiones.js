@@ -1,5 +1,5 @@
 // Simula versiones del juego más antiguas (faltan datos) y más nuevas (sobran datos) y comprueba que la guía se sigue creando.
-// Uso, tras generar.ps1:  node pruebas/versiones.js [filtro]      Deja las dos guías de ejemplo en pruebas/salida/versiones
+// Uso, tras generar.ps1:  node pruebas/versiones.js [filtro]   (con IDIOMA=en en el entorno, la guía inglesa)      Deja las dos guías de ejemplo en pruebas/salida/versiones
 const fs=require('fs'),path=require('path'),{execFile}=require('child_process');
 const gen=path.join(__dirname,'..','generador-guia'),base=path.join(gen,'trabajo'),sal=path.join(__dirname,'salida','versiones');
 fs.mkdirSync(sal,{recursive:true});
@@ -8,6 +8,7 @@ async function caso(nombre,cambiar,conservar){
   const d=path.join(sal,'caso'+(++num));for(const s of['json','tex','view'])fs.mkdirSync(path.join(d,s),{recursive:true});
   /* enlaces, no copias; poner() borra antes de escribir para no tocar el original */for(const s of['json','tex'])for(const f of fs.readdirSync(path.join(base,s)))fs.linkSync(path.join(base,s,f),path.join(d,s,f));
   for(const f of fs.readdirSync(gen))if(/\.js$|^tpl\.html$/.test(f))fs.copyFileSync(path.join(gen,f),path.join(d,f));
+  if(process.env.IDIOMA==='en'){const g=path.join(gen,'idiomas','en','guia');for(const f of fs.readdirSync(g))fs.copyFileSync(path.join(g,f),path.join(d,f))}
   cambiar(d);let mal='',det='';
   for(const p of[['medidas.js'],['build.js'],['empaquetar.js','1.6.99',path.join(conservar?sal:d,(conservar||'guia')+'.html')]]){const r=await new Promise(si=>execFile(process.execPath,p,{cwd:d,encoding:'utf8',maxBuffer:1e8},(e,stdout,stderr)=>si({status:e?1:0,stdout,stderr})));if(r.status){mal=p[0]+': '+(r.stderr.match(/^\S*Error.*$/m)||[r.stderr.slice(0,300)])[0]+' '+(r.stderr.match(/\w+\.js:\d+:\d+/)||[''])[0];break}if(p[0]==='build.js'){const m=r.stdout.match(/OMITIDO.*/g);if(m)det=` (${m.length} omitidos, p. ej. ${m.slice(0,3).join(' | ').slice(0,200)})`}}
   console.log(mal?'FALLA':'bien ',nombre,mal||det);fs.rmSync(d,{recursive:true,force:true});return!mal}

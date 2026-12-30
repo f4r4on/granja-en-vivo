@@ -5,3 +5,6 @@ pruebas/salida/
 bin/
 obj/
 *.lnk
+
+# Se crea con idiomas/traducir.js a partir de idiomas/en.json
+generador-guia/idiomas/en/

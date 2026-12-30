@@ -1,14 +1,22 @@
 # Generador de la guía
 
-Crea la guía (`trabajo/index.html`) a partir del juego instalado. Tarda unos segundos.
+Crea la guía en español (`trabajo/index.html`) y en inglés (`trabajo/index-en.html`) a partir del juego instalado. Tarda unos segundos.
 
 ```powershell
 .\generar.ps1                                        # la crea en trabajo\index.html
 .\generar.ps1 -Salida C:\ruta\guia.html              # la guarda donde quieras
-node ..\web\crear-panel.js           # después, rehace el panel del mod (y ejecuta instalar.ps1)
+node ..\web\crear-panel.js           # después, rehace los dos paneles del mod (y ejecuta instalar.ps1)
 ```
 
 Necesita Node y .NET Runtime 6 o posterior. Si el juego está en otra carpeta: `-Juego <carpeta>`.
+
+## En inglés
+
+Los nombres y descripciones del juego salen de sus propios textos en inglés. Lo escrito a mano se traduce con `idiomas/en.json`: `idiomas/traducir.js` cambia cada texto del código por el del diccionario y deja el resultado en `idiomas/en/`. **Si cambias o añades un texto en español, añade también su traducción**: si le falta a uno con tildes o signos españoles, `generar.ps1` se para y dice cuál. Para ver todos los que faltan (la lista incluye también nombres internos):
+
+```powershell
+node --expose-internals idiomas\traducir.js en --lista
+```
 
 ## Tras una actualización del juego
 

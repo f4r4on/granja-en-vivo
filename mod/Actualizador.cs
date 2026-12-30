@@ -70,7 +70,7 @@ namespace GranjaEnVivo
 
         public static void Lanzar(string carpetaMod, string carpetaJuego, bool actualizar)
         {
-            var i = new ProcessStartInfo(Path.Combine(carpetaMod, "Actualizar.exe"), "--adaptar " + (actualizar ? "--actualizar " : "") + "--juego \"" + carpetaJuego.TrimEnd('\\', '/') + "\"");
+            var i = new ProcessStartInfo(Path.Combine(carpetaMod, "Actualizar.exe"), "--adaptar --idioma " + Idioma.Codigo + " " + (actualizar ? "--actualizar " : "") + "--juego \"" + carpetaJuego.TrimEnd('\\', '/') + "\"");
             i.UseShellExecute = true; i.WorkingDirectory = carpetaMod;
             Process.Start(i);
         }

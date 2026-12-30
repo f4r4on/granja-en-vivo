@@ -1,4 +1,6 @@
-﻿GRANJA EN VIVO: VERSIÓN SIN CONEXIÓN
+﻿GRANJA EN VIVO: VERSIÓN SIN CONEXIÓN / OFFLINE VERSION
+
+--- ESPAÑOL ---
 
 1. Haz clic derecho en el zip y elige «Extraer todo». No abras el instalador desde dentro del zip.
 2. Copia la carpeta extraída al equipo sin internet (por ejemplo, con un USB).
@@ -7,9 +9,21 @@
 Necesita Windows 10 u 11 de 64 bits y Stardew Valley 1.6.14 o posterior ya instalado.
 Con la 1.6.0 a la 1.6.13 hace falta un SMAPI más antiguo: el instalador te dirá cuál descargar y dónde dejarlo.
 
-La carpeta «archivos» contiene programas de otros autores, sin modificar:
-- SMAPI, de Pathoschild. Licencia LGPL 3.0. Código: https://github.com/Pathoschild/SMAPI
-- Node.js. Licencia MIT y otras, dentro de su zip. https://nodejs.org
-- .NET Runtime, de Microsoft. Licencia MIT, dentro de su zip. https://dotnet.microsoft.com
+--- ENGLISH ---
 
-Código de este mod: https://github.com/f4r4on/granja-en-vivo
+1. Right-click the zip and choose "Extract All". Don't open the installer from inside the zip.
+2. Copy the extracted folder to the computer without internet (for example, with a USB drive).
+3. Open "Instalar-sin-conexion.exe" and follow the steps. Don't delete the "archivos" folder.
+
+It needs 64-bit Windows 10 or 11 and Stardew Valley 1.6.14 or later already installed.
+With 1.6.0 to 1.6.13 an older SMAPI is needed: the installer tells you which one to download and where to put it.
+
+--- LICENCIAS / LICENSES ---
+
+La carpeta «archivos» contiene programas de otros autores, sin modificar.
+The "archivos" folder contains unmodified programs by other authors:
+- SMAPI, Pathoschild. LGPL 3.0. https://github.com/Pathoschild/SMAPI
+- Node.js. MIT and others, inside its zip. https://nodejs.org
+- .NET Runtime, Microsoft. MIT, inside its zip. https://dotnet.microsoft.com
+
+Código de este mod / Source code of this mod: https://github.com/f4r4on/granja-en-vivo
