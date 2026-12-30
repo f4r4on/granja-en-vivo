@@ -228,6 +228,17 @@ static class Banco
         File.Copy(Path.Combine(a[1], "Mi granja.exe"), Path.Combine(h.DirectoryPath, "Mi granja.exe"), true);
         var mod = new ModEntry(); mod.Entry(h);
         Ver("acceso directo creado", File.Exists(lnk)); File.Delete(lnk);
+        {
+            // Juego actualizado: se pide adaptar como mucho tres veces por versión, y nunca si se compiló a mano
+            string m = Path.Combine(h.DirectoryPath, "version.txt"), x = Path.Combine(h.DirectoryPath, "Actualizar.exe");
+            Ver("sin version.txt no se adapta", Actualizador.HaceFalta(h.DirectoryPath, "1.7.0") == null);
+            File.WriteAllText(m, "1.6.15"); File.WriteAllText(x, "");
+            Ver("misma versión, no se adapta", Actualizador.HaceFalta(h.DirectoryPath, "1.6.15") == null);
+            int veces = 0; for (int k = 0; k < 6; k++) if (Actualizador.HaceFalta(h.DirectoryPath, "1.7.0") == "1.7.0") veces++;
+            Ver("versión nueva, se adapta y no insiste", veces == 3);
+            Ver("otra versión vuelve a contar", Actualizador.HaceFalta(h.DirectoryPath, "1.7.1") == "1.7.1");
+            File.Delete(m); File.Delete(x); File.Delete(Path.Combine(h.DirectoryPath, "intentos.txt"));
+        }
         Ver("no reaparece si se borra", AccesoDirecto.CrearSiEsLaPrimeraVez(h.DirectoryPath, esc) == null && !File.Exists(lnk));
         Thread.Sleep(4600);
         Ver("abre el panel al arrancar", abierta == "http://localhost:8731/", abierta);

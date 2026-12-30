@@ -18,7 +18,9 @@ namespace GranjaEnVivo
         public bool AvisosEnElJuego { get; set; }
         /// <summary>Hora del segundo aviso si queda algo por regar (formato del juego: 1800 = 18:00). 0 lo desactiva.</summary>
         public int HoraRecordatorio { get; set; }
-        public Config() { this.Puerto = 8732; this.AbrirPanel = true; this.BotonesEnElJuego = true; this.AvisosEnElJuego = true; this.HoraRecordatorio = 1800; }
+        /// <summary>Rehacer la guía cuando el juego cambie de versión.</summary>
+        public bool AdaptarAlJuego { get; set; }
+        public Config() { this.AdaptarAlJuego = true; this.Puerto = 8732; this.AbrirPanel = true; this.BotonesEnElJuego = true; this.AvisosEnElJuego = true; this.HoraRecordatorio = 1800; }
     }
 
     public class ModEntry : Mod
@@ -35,10 +37,21 @@ namespace GranjaEnVivo
         /// <summary>Las pruebas lo cambian para no tocar el escritorio.</summary>
         public static string Escritorio = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
 
+        /// <summary>Las pruebas lo cambian para no abrir nada.</summary>
+        public static Action<string, string> Adaptar = Actualizador.Lanzar;
+
         public override void Entry(IModHelper helper)
         {
             this.config = helper.ReadConfig<Config>();
             this.guardado = new Guardado(helper.DirectoryPath, Constants.SavesPath);
+            this.Intentar("comprobar la versión del juego", delegate
+            {
+                Actualizador.Limpiar(helper.DirectoryPath);
+                string nueva = this.config.AdaptarAlJuego ? Actualizador.HaceFalta(helper.DirectoryPath, Actualizador.VersionJuego(Constants.GamePath)) : null;
+                if (nueva == null) return;
+                this.Monitor.Log("El juego ha cambiado a la versión " + nueva + ": se abre Actualizar.exe para adaptar la guía.", LogLevel.Info);
+                Adaptar(helper.DirectoryPath, Constants.GamePath);
+            });
             this.Intentar("reunir los guardados", this.guardado.Reunir);
             this.servidor = new Servidor(this.config.Puerto, Path.Combine(helper.DirectoryPath, "panel.html"), this.guardado.Archivo, this.Avisar);
             try

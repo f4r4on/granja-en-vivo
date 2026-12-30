@@ -2,34 +2,41 @@
 
 Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del navegador, junto con una guía completa del juego en español. Solo lee datos, nunca modifica la partida, y solo es accesible desde tu PC.
 
-## Requisitos
-
-| Qué | Versión | Para qué |
-|---|---|---|
-| Windows | 10 u 11 | El mod se compila con el compilador que ya trae |
-| Stardew Valley para PC (Steam o GOG) | 1.6.15 | Es la versión con la que está probado. [Qué pasa con otras](#versiones-futuras-del-juego) |
-| [SMAPI](https://smapi.io) | 4.0 o posterior | Carga los mods |
-| [Node.js](https://nodejs.org) | 18 o posterior | Crea la guía y el panel. Solo al instalar |
-| [.NET Runtime](https://dotnet.microsoft.com/download) | 6 o posterior | Extrae los datos del juego. Solo al instalar |
-
-El repositorio no incluye gráficos ni textos del juego: se sacan del que tengas instalado. Por eso no hay un mod ya montado para descargar.
-
 ## Instalar
 
-1. Instala **SMAPI**: descárgalo de <https://smapi.io>, descomprímelo y ejecuta `install on Windows.bat`.
-2. Descarga este repositorio (**Code → Download ZIP** y descomprímelo, o `git clone`).
-3. Abre un terminal en su carpeta y ejecuta:
+1. Descarga **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** y ábrelo.
+2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga el mod de este GitHub y crea la guía con los datos de tu juego.
+3. Al acabar te dice qué poner en tu tienda para que el juego se abra con el mod.
 
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File preparar.ps1
-   ```
+**Si Windows muestra una ventana azul** («Windows protegió su PC»), pulsa **Más información → Ejecutar de todas formas**. Sale porque el programa no tiene un certificado de firma, que es de pago. El código está en [`instalador/`](instalador).
 
-   Encuentra el juego por su cuenta. Si no lo consigue, añade `-Juego "C:\ruta\Stardew Valley"`.
-4. Configura Steam como se explica abajo, abre el juego y carga tu partida.
+Se puede instalar directamente o con **Vortex**. El mod todavía no está en la web de Nexus Mods: en los dos casos se descarga de GitHub.
 
-El panel se abre solo unos segundos después de arrancar el juego, en <http://localhost:8732/>. La primera vez, el mod crea además el acceso directo **Mi granja** en el escritorio.
+### Requisitos
 
-Para quitarlo, borra la carpeta `Mods\GranjaEnVivo` del juego y el acceso directo.
+| Qué | Versión |
+|---|---|
+| Windows | 10 u 11, de 64 bits |
+| Stardew Valley para PC | 1.6.0 o posterior. Probado con la 1.6.15; [qué pasa con otras](#otras-versiones-del-juego) |
+| Conexión a internet | Solo al instalar: unos 70 MB de herramientas temporales y 42 MB de SMAPI si no lo tienes |
+
+No hace falta instalar nada más. El instalador usa copias temporales de [Node.js](https://nodejs.org) y [.NET](https://dotnet.microsoft.com), de sus páginas oficiales, y las borra al terminar. El mod publicado no incluye gráficos ni textos del juego: se sacan del que tienes instalado.
+
+### Actualizar y quitar
+
+- **Actualizar el mod:** vuelve a ejecutar el instalador. Conserva tu configuración y tus guardados.
+- **Si se actualiza el juego:** el mod lo detecta al arrancar y rehace la guía solo.
+- **Quitarlo:** borra la carpeta `Mods\GranjaEnVivo` del juego y el acceso directo.
+
+### Compilarlo tú mismo
+
+Con SMAPI, Node.js 18+ y .NET Runtime 6+ instalados, descarga el repositorio y ejecuta:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File preparar.ps1
+```
+
+Si no encuentra el juego, añade `-Juego "C:\ruta\Stardew Valley"`.
 
 ## Parámetros de lanzamiento de Steam
 
@@ -86,6 +93,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `AbrirPanel` | `true` | Abre el navegador al arrancar |
 | `BotonesEnElJuego` | `true` | Muestra los botones de la casita |
 | `AvisosEnElJuego` | `true` | Avisa dentro del juego al cambiar de día |
+| `AdaptarAlJuego` | `true` | Rehace la guía si el juego cambia de versión |
 | `HoraRecordatorio` | `1800` | Hora del segundo aviso; `0` lo desactiva |
 
 ## Limitaciones
@@ -94,10 +102,14 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 - Los botones del juego son para ratón; con mando, el cursor no salta a ellos.
 - Los nombres de los logros que solo existen en Steam o GOG no se guardan en la partida: el mod los deduce con las mismas condiciones que usa el juego.
 
-## Versiones futuras del juego
+## Otras versiones del juego
 
+- **Más nueva que la 1.6.15:** la guía incluye los objetos, vecinos y logros nuevos que pueda leer. El mod se vuelve a compilar contra tu juego.
+- **Más antigua (de la 1.6.0 a la 1.6.14):** la guía solo tiene lo que existe en tu versión, y se instala el SMAPI que le corresponde.
+- **Anterior a la 1.6:** no funciona, porque guarda los datos de otra forma.
 - **Si el juego cambia algo que el mod lee**, falla solo ese bloque: su tarjeta dice que no se ha podido leer y el resto sigue. El registro de SMAPI indica cuál.
-- **Si la versión no coincide con la de la guía**, el panel avisa y nombra los objetos que la guía no conoce. Vuelve a ejecutar `preparar.ps1` para rehacerla.
+- **Lo escrito a mano** (misiones, consejos y ubicaciones) no se actualiza solo: hay que esperar a una versión nueva del mod.
+- **Probado con versiones simuladas**, no con copias reales de otras versiones: ver `pruebas/versiones.js`.
 - **Cómo funciona:** SMAPI rechaza un mod entero si su código menciona algo que el juego ya no tiene. Por eso todo lo que usa clases del juego está en `GranjaEnVivo.Juego.dll`, que el mod carga por su cuenta y con cada lectura protegida. `GranjaEnVivo.dll` se compila sin referencias al juego.
 - **Límite:** si cambian SMAPI, lo imprescindible (fecha e identificador de la partida) o el significado de un dato sin quitarlo, hay que actualizar el mod.
 
@@ -111,6 +123,9 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `generador-guia/` | Crea la guía a partir del juego instalado; tiene su propio README |
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
+| `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
+| `publicar.ps1` | Crea en `dist/publicar` los dos archivos de cada versión de GitHub |
+| `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |
 

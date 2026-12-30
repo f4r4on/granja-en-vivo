@@ -15,7 +15,7 @@ static class Abrir
     [STAThread]
     static int Main(string[] a)
     {
-        string carpeta = AppDomain.CurrentDomain.BaseDirectory, panel = Path.Combine(carpeta, "panel.html");
+        string carpeta = a.Length == 1 && Directory.Exists(a[0]) ? a[0] : AppDomain.CurrentDomain.BaseDirectory, panel = Path.Combine(carpeta, "panel.html");
         int puerto = Puerto(Path.Combine(carpeta, "config.json"));
         string destino = EnDirecto(puerto) ? "http://localhost:" + puerto + "/" : panel;
         if (a.Length == 2 && a[0] == "--decir") { File.WriteAllText(a[1], destino); return 0; } // para las pruebas

@@ -1,10 +1,10 @@
 {
   "Name": "Granja en vivo",
   "Author": "f4r4on",
-  "Version": "0.6.0",
+  "Version": "0.7.0",
   "Description": "Muestra tu partida en tiempo real en un panel del navegador. Solo lee datos y solo funciona en tu PC.",
   "UniqueID": "f4r4on.GranjaEnVivo",
   "EntryDll": "GranjaEnVivo.dll",
   "MinimumApiVersion": "4.0.0",
-  "UpdateKeys": []
+  "UpdateKeys": [ "GitHub:f4r4on/granja-en-vivo" ]
 }

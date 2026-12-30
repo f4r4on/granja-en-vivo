@@ -19,7 +19,8 @@ Necesita Node y .NET Runtime 6 o posterior. Si el juego está en otra carpeta: `
 
 | Archivo | Qué hace |
 |---|---|
-| `Extraer.cs` | Saca datos e imágenes de `Content` |
+| `Extraer.cs` | Saca datos e imágenes de `Content`; añade por su cuenta los archivos nuevos de vecinos, textos e imágenes |
+| `leer.js` | Lee los datos y se salta lo que no exista en esa versión del juego (sale como «OMITIDO») |
 | `medidas.js`, `tbin.js`, `rend.js`, `size.js`, `img.js` | Mapas e imágenes |
 | `build.js`, `geo.js`, `how.js`, `quests.js`, `logros.js` | Datos de la guía |
 | `tpl.html` | Página: diseño y funcionamiento |

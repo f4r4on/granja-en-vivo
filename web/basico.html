@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Granja en vivo</title><script src="guardado.js"></script>
+<style>body{font:18px/1.5 system-ui,sans-serif;background:#f6e3b8;color:#4a2508;max-width:760px;margin:0 auto;padding:24px 16px}h1{font-size:28px}section{background:#fff3d6;border:3px solid #a9602a;border-radius:8px;padding:12px 18px;margin:16px 0}h2{font-size:20px;margin:4px 0}ul{padding-left:20px}.n{color:#7a4a20}</style></head><body>
+<h1>Granja en vivo</h1><section class="n">Es la versión básica del panel: no se pudo crear la guía para tu versión del juego. Vuelve a ejecutar <b>Actualizar.exe</b>, en la carpeta del mod, para intentarlo otra vez.</section><main id="m">Esperando al juego…</main>
+<script>
+// Panel mínimo, por si no se puede crear la guía. No depende de ningún dato de la guía.
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>v==null?'sin datos':Math.floor(v).toLocaleString('es-ES'),S=['primavera','verano','otoño','invierno'];
+function ver(v,g){const L=(a,f)=>(a||[]).map(x=>'<li>'+f(x)+'</li>').join('')||'<li>Nada</li>';
+document.querySelector('#m').innerHTML=`<section><h2>Granja ${esc(v.granja)}</h2>${v.d} de ${S[v.s]}, año ${v.ano}${g?' (último guardado)':''}</section><section><h2>Hoy toca</h2><ul><li>Plantas por regar: <b>${n(v.porRegar)}</b></li><li>Listas para recoger: <b>${n(v.listas)}</b></li></ul></section><section><h2>Dinero</h2>Tienes <b>${n(v.dinero)}</b> de oro${v.caja?` y mañana cobrarás <b>${n(v.caja.total)}</b> por la caja de ventas`:''}.</section><section><h2>Cultivos</h2><ul>${L(v.cultivos,c=>`${esc(c.n)} ×${c.num}: ${c.dias<0?'muerta':c.dias?`faltan ${c.dias} días`:'lista'} (${esc(c.ln)})`)}</ul></section>`}
+const guardada=()=>{const L=(window.GUARDADAS||[]).slice().sort((a,b)=>a.guardado<b.guardado?1:-1)[0];if(L)ver(L.estado,1)};
+async function pedir(){if(!location.protocol.startsWith('http'))return guardada();try{const j=await(await fetch('estado',{cache:'no-store'})).json();j.listo?ver(j):guardada()}catch{guardada()}setTimeout(pedir,2000)}pedir();
+</script></body></html>

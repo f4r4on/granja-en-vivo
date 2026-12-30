@@ -20,6 +20,8 @@ namespace GranjaEnVivo
             object shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell", true));
             object l = Llamar(shell, "CreateShortcut", BindingFlags.InvokeMethod, ruta);
             Llamar(l, "TargetPath", BindingFlags.SetProperty, programa);
+            // Con Vortex el programa es un enlace a otra carpeta, y no sabría por su cuenta cuál es la del mod
+            Llamar(l, "Arguments", BindingFlags.SetProperty, "\"" + carpetaMod.TrimEnd('\\', '/') + "\"");
             Llamar(l, "WorkingDirectory", BindingFlags.SetProperty, carpetaMod);
             Llamar(l, "Description", BindingFlags.SetProperty, "Tu granja: en directo si estás jugando, o el último guardado");
             Llamar(l, "Save", BindingFlags.InvokeMethod);

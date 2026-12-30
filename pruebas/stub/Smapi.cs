@@ -12,6 +12,7 @@ namespace StardewModdingAPI
     public abstract class Mod : IMod { public static IMonitor M; public IModHelper Helper { get { return null; } } public IMonitor Monitor { get { return M; } } public abstract void Entry(IModHelper helper); }
     public static class Constants
     {
+        public static string GamePath { get { return System.IO.Path.GetDirectoryName(typeof(StardewValley.Game1).Assembly.Location); } }
         public static string SavesPath { get { return StardewValley.Program.GetSavesFolder(); } }
     }
     public static class Context { public static bool IsWorldReady { get { return true; } } }
