@@ -2,18 +2,21 @@
 
 [Español](README.md) · **English**
 
-A Stardew Valley mod that shows your save in real time in a browser panel, together with a full guide to the game. In English and Spanish. It only reads data, never changes your save, and can only be opened from your own PC.
+A Stardew Valley mod that shows your save in real time in a browser panel, together with a full guide to the game. In English and Spanish. It only reads data, never changes your save, and can only be opened from your own PC. For Windows and, experimentally, for Mac.
 
 ## Install
 
-Choose **one** of the two downloads:
+Choose **one** download:
 
 | Your computer | Download | Size |
 |---|---|---|
-| **Has internet** (recommended) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Less than 1 MB; it downloads the rest |
-| **No internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, everything included. [How to use it](#without-internet) |
+| **Windows with internet** (recommended) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Less than 1 MB; it downloads the rest |
+| **Windows without internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, everything included. [How to use it](#without-internet) |
+| **Mac** (experimental) | **[Instalar-Granja-en-vivo-Mac.zip](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo-Mac.zip)** | Less than 1 MB; it downloads the rest. [How to use it](#mac) |
 
-Both install the same mod. `GranjaEnVivo.zip`, on the releases page, is used by the installer: you don't need to download it.
+They all install the same mod. `GranjaEnVivo.zip` and `GranjaEnVivo-Mac.zip`, on the releases page, are used by the installers: you don't need to download them.
+
+On Windows:
 
 1. Open `Instalar-Granja-en-vivo.exe`. It starts in the language of your Windows; the first page has a button to change it.
 2. Choose your store (Steam, GOG, Xbox or another) and follow the steps. The installer finds the game, checks its version, installs SMAPI if it is missing, downloads the latest version of the mod and creates the guide from your own game's data.
@@ -24,6 +27,30 @@ Both install the same mod. `GranjaEnVivo.zip`, on the releases page, is used by 
 **If your antivirus blocks it**, see [what to do](#if-your-antivirus-blocks-it).
 
 You can install it directly or with **Vortex**. The mod is not on the Nexus Mods website yet: either way it is downloaded from GitHub.
+
+### Mac
+
+**Experimental:** the installer is tested on Macs with Apple Silicon and with Intel, but not with the real game, because I don't have a Mac with Stardew Valley. If you try it, [tell me how it went](https://github.com/f4r4on/granja-en-vivo/issues).
+
+It needs macOS 12 or later, internet and the Steam or GOG game. The App Store and Apple Arcade versions do not support mods.
+
+1. Download the zip, open it and double-click **Instalar Granja en vivo**.
+2. macOS will say it cannot verify it, because it is not signed with an Apple certificate, which costs money. Close the message, go to **System Settings → Privacy & Security**, scroll down to the file name and click **Open Anyway**. On macOS 14 or earlier: right-click the file → **Open**.
+3. Choose your store and wait. It installs SMAPI if it is missing and creates the guide from your game's data.
+4. Open the game as usual: on Mac there are no launch options to set. A Terminal window also opens; keep it open while you play.
+
+If you prefer not to use the file, open **Terminal** and paste this line, which does the same:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/f4r4on/granja-en-vivo/main/instalador/mac/Instalar.command | bash
+```
+
+- **Desktop permission:** the first time you play, macOS asks for it to create the "My farm" icon.
+- **If the game updates and opens without mods:** the update removed SMAPI. Open the installer again.
+- **If it cannot write to the game folder:** turn on Terminal in **System Settings → Privacy & Security → App Management**.
+- **Where it is:** in `Contents/MacOS/Mods/GranjaEnVivo`, inside the game's folder or app. To update by hand, open `Actualizar.command` there.
+- **Remove it:** delete that folder, `~/Library/Application Support/GranjaEnVivo` (about 80 MB of tools) and the icon.
+- **Differences from Windows:** there is no offline version or Vortex option, and with another game version the mod is not recompiled: the panel says what cannot be read.
 
 ### Language
 
@@ -65,7 +92,7 @@ If it happens to you:
 
 If it happens with the latest version, [let me know here](https://github.com/f4r4on/granja-en-vivo/issues) with the name your antivirus gives.
 
-### Requirements
+### Requirements on Windows
 
 | What | Version |
 |---|---|
@@ -148,7 +175,7 @@ SMAPI creates `config.json` in the mod folder the first time:
 
 ## Limitations
 
-- Not tested in multiplayer, or on consoles, mobile, Linux or macOS.
+- Not tested in multiplayer or on Linux. On macOS it still has to be tested with the real game. It does not work on consoles or mobile.
 - The in-game buttons are made for the mouse; with a controller, the cursor doesn't snap to them.
 - Achievements that only exist on Steam or GOG are not stored in the save: the mod works them out with the same conditions the game uses.
 - The names of files, settings and code comments are in Spanish.

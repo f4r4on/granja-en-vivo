@@ -21,6 +21,8 @@ Crear-Instalador "$con\Instalar-Granja-en-vivo.exe" @()
 # El mod lleva el instalador dentro: asi el que ya tiene cada uno se renueva solo
 Copy-Item "$con\Instalar-Granja-en-vivo.exe" "$o\dist\GranjaEnVivo\Actualizar.exe"
 Crear-Zip $o "$con\GranjaEnVivo.zip"
+# El de Mac, sin los programas de Windows
+Remove-Item "$o\dist\GranjaEnVivo\*.exe"; Crear-Zip $o "$con\GranjaEnVivo-Mac.zip"
 Remove-Item $o -Recurse -Force
 node "$raiz\instalador\mac\crear-zip.js" "$con\Instalar-Granja-en-vivo-Mac.zip"; if ($LASTEXITCODE) { throw 'Fallo al crear el instalador de Mac' }
 # En GitHub la crea la automatizacion .github/workflows/sin-conexion.yml con este mismo script

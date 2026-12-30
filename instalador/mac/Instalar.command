@@ -1,7 +1,7 @@
 #!/bin/bash
 # Granja en vivo: instalador para macOS. También es el Actualizar.command que queda en la carpeta del mod.
 # Consigue Node.js y la última versión del mod, y le pasa el trabajo a instalar.js, que viene dentro del mod. No necesita permisos de administrador.
-# Opciones: --adaptar y --actualizar (las usa el mod), --juego <carpeta>, --idioma es|en, --origen <GranjaEnVivo.zip>, --sin-ventanas
+# Opciones: --adaptar y --actualizar (las usa el mod), --juego <carpeta>, --idioma es|en, --origen <GranjaEnVivo-Mac.zip>, --sin-ventanas
 
 NODE_VERSION="v22.24.0"
 NODE_ARM="3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b"
@@ -67,13 +67,13 @@ principal() {
   t '→ Descargando la última versión del mod…' '→ Downloading the latest version of the mod…'
   local zip="$GRANJA_TMP/mod.zip"
   if [ -n "$ORIGEN" ]; then cp "$ORIGEN" "$zip" || falla "$ORIGEN"
-  elif ! bajar "$WEB/releases/latest/download/GranjaEnVivo.zip" "$zip"; then
-    if [ -n "$ACTUALIZANDO" ] || [ ! -f "$GRANJA_RESERVA/GranjaEnVivo.zip" ]; then falla "$(t 'No se ha podido descargar el mod. Comprueba tu conexión a internet.' 'Could not download the mod. Check your internet connection.')"; fi
+  elif ! bajar "$WEB/releases/latest/download/GranjaEnVivo-Mac.zip" "$zip"; then
+    if [ -n "$ACTUALIZANDO" ] || [ ! -f "$GRANJA_RESERVA/GranjaEnVivo-Mac.zip" ]; then falla "$(t 'No se ha podido descargar el mod. Comprueba tu conexión a internet.' 'Could not download the mod. Check your internet connection.')"; fi
     t '  Sin conexión: uso la última que se descargó en este Mac.' '  No connection: using the last one downloaded on this Mac.'
-    cp "$GRANJA_RESERVA/GranjaEnVivo.zip" "$zip"
+    cp "$GRANJA_RESERVA/GranjaEnVivo-Mac.zip" "$zip"
   fi
   unzip -qo "$zip" -d "$GRANJA_TMP/mod" </dev/null && [ -f "$GRANJA_TMP/mod/instalador/mac/instalar.js" ] || falla "$(t 'El mod descargado está incompleto. Vuelve a intentarlo.' 'The downloaded mod is incomplete. Please try again.')"
-  cp "$zip" "$GRANJA_RESERVA/GranjaEnVivo.zip"
+  cp "$zip" "$GRANJA_RESERVA/GranjaEnVivo-Mac.zip"
 
   unset NODE_OPTIONS DYLD_LIBRARY_PATH DYLD_INSERT_LIBRARIES
   "$GRANJA_TMP/$n/bin/node" "$GRANJA_TMP/mod/instalador/mac/instalar.js" "$@" </dev/null

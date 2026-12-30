@@ -2,18 +2,21 @@
 
 **Español** · [English](README.en.md)
 
-Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del navegador, junto con una guía completa del juego. En español y en inglés. Solo lee datos, nunca modifica la partida, y solo es accesible desde tu PC.
+Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del navegador, junto con una guía completa del juego. En español y en inglés. Solo lee datos, nunca modifica la partida, y solo es accesible desde tu PC. Para Windows y, de forma experimental, para Mac.
 
 ## Instalar
 
-Elige **una** de las dos descargas:
+Elige **una** descarga:
 
 | Tu equipo | Descarga | Tamaño |
 |---|---|---|
-| **Tiene internet** (recomendada) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Menos de 1 MB; el resto lo descarga él |
-| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
+| **Windows con internet** (recomendada) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Menos de 1 MB; el resto lo descarga él |
+| **Windows sin internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
+| **Mac** (experimental) | **[Instalar-Granja-en-vivo-Mac.zip](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo-Mac.zip)** | Menos de 1 MB; el resto lo descarga él. [Cómo se usa](#mac) |
 
-El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la página de versiones lo usa el instalador: no hace falta descargarlo.
+El mod es el mismo con todas. Los archivos `GranjaEnVivo.zip` y `GranjaEnVivo-Mac.zip` que verás en la página de versiones los usan los instaladores: no hace falta descargarlos.
+
+En Windows:
 
 1. Abre `Instalar-Granja-en-vivo.exe`. Empieza en el idioma de tu Windows; en la primera pantalla hay un botón para cambiarlo.
 2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga la última versión del mod y crea la guía con los datos de tu juego.
@@ -24,6 +27,30 @@ El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la p
 **Si el antivirus lo bloquea**, mira [qué hacer](#si-el-antivirus-lo-bloquea).
 
 Se puede instalar directamente o con **Vortex**. El mod todavía no está en la web de Nexus Mods: en los dos casos se descarga de GitHub.
+
+### Mac
+
+**Experimental:** el instalador está probado en Mac con Apple Silicon y con Intel, pero no con el juego de verdad, porque no tengo un Mac con Stardew Valley. Si lo pruebas, [cuéntame cómo ha ido](https://github.com/f4r4on/granja-en-vivo/issues).
+
+Necesita macOS 12 o posterior, internet y el juego de Steam o GOG. Las versiones de la App Store y de Apple Arcade no admiten mods.
+
+1. Descarga el zip, ábrelo y haz doble clic en **Instalar Granja en vivo**.
+2. macOS dirá que no puede verificarlo, porque no está firmado con un certificado de Apple, que es de pago. Cierra el aviso, ve a **Ajustes del Sistema → Privacidad y seguridad**, baja hasta el nombre del archivo y pulsa **Abrir igualmente**. En macOS 14 o anterior: clic derecho en el archivo → **Abrir**.
+3. Elige tu tienda y espera. Instala SMAPI si falta y crea la guía con los datos de tu juego.
+4. Abre el juego como siempre: en Mac no hay que poner parámetros de lanzamiento. Se abre también una ventana de Terminal; no la cierres mientras juegas.
+
+Si prefieres no usar el archivo, abre **Terminal** y pega esta línea, que hace lo mismo:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/f4r4on/granja-en-vivo/main/instalador/mac/Instalar.command | bash
+```
+
+- **Permiso para el escritorio:** la primera vez que juegues, macOS lo pide para crear el icono «Mi granja».
+- **Si el juego se actualiza y se abre sin mods:** la actualización ha quitado SMAPI. Abre otra vez el instalador.
+- **Si no puede escribir en la carpeta del juego:** activa Terminal en **Ajustes del Sistema → Privacidad y seguridad → Gestión de apps**.
+- **Dónde está:** en `Contents/MacOS/Mods/GranjaEnVivo`, dentro de la carpeta o la aplicación del juego. Para actualizar a mano, abre ahí `Actualizar.command`.
+- **Quitarlo:** borra esa carpeta, `~/Library/Application Support/GranjaEnVivo` (unos 80 MB de herramientas) y el icono.
+- **Diferencias con Windows:** no hay versión sin conexión ni opción de Vortex, y con otra versión del juego el mod no se vuelve a compilar: el panel dice qué no se puede leer.
 
 ### Idioma
 
@@ -65,7 +92,7 @@ Si te ocurre:
 
 Si te pasa con la última versión, [avísame aquí](https://github.com/f4r4on/granja-en-vivo/issues) con el nombre que da el antivirus.
 
-### Requisitos
+### Requisitos en Windows
 
 | Qué | Versión |
 |---|---|
@@ -155,7 +182,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 
 ## Limitaciones
 
-- No está probado en multijugador ni en consolas, móvil, Linux o macOS.
+- No está probado en multijugador ni en Linux. En macOS falta probarlo con el juego de verdad. No funciona en consolas ni en móvil.
 - Los botones del juego son para ratón; con mando, el cursor no salta a ellos.
 - Los nombres de los logros que solo existen en Steam o GOG no se guardan en la partida: el mod los deduce con las mismas condiciones que usa el juego.
 
@@ -181,7 +208,9 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
 | `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los dos archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
+| `instalador/mac/` | Instalador para macOS (`Instalar.command` y `instalar.js`) e icono del escritorio (`mi-granja.sh`) |
+| `pruebas/mac/` | Pruebas en macOS con un juego de mentira; se ejecutan [en GitHub](.github/workflows/mac.yml) |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los cuatro archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |

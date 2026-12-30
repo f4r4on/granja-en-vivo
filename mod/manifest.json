@@ -1,7 +1,7 @@
 {
   "Name": "Granja en vivo",
   "Author": "f4r4on",
-  "Version": "1.1.0",
+  "Version": "1.0.0",
   "Description": "Your save live in a browser panel, with a full guide. Read-only, and only on your PC. / Tu partida en directo en el navegador, con una guía completa.",
   "UniqueID": "f4r4on.GranjaEnVivo",
   "EntryDll": "GranjaEnVivo.dll",

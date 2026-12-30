@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prueba el instalador y las partes del mod propias de macOS. Uso, en un Mac: probar.sh <GranjaEnVivo.zip> <Instalar-Granja-en-vivo-Mac.zip>
+# Prueba el instalador y las partes del mod propias de macOS. Uso, en un Mac: probar.sh <GranjaEnVivo-Mac.zip> <Instalar-Granja-en-vivo-Mac.zip>
 A="$(cd "$(dirname "$0")" && pwd)"; ZIP="$1"; F="$(mktemp -d)"; M="$F/Stardew Valley.app/Contents/MacOS"; G="$M/Mods/GranjaEnVivo"; MAL=0; FOTOS="${FOTOS:-$F}"
 ver() { if eval "$2" >/dev/null 2>&1; then echo "OK    $1"; else echo "FALLA $1"; MAL=1; fi; }
 sw_vers; uname -m

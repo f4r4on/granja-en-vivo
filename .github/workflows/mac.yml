@@ -18,9 +18,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p "$PWD/fotos"; export FOTOS="$PWD/fotos"
-          if [ -f pruebas/mac/descarga/GranjaEnVivo.zip ]; then D=pruebas/mac/descarga; else D=bajado; mkdir $D; export PUBLICADO=1
-            for f in GranjaEnVivo.zip Instalar-Granja-en-vivo-Mac.zip; do curl -fsSL -o $D/$f "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"; done; fi
-          bash pruebas/mac/probar.sh "$PWD/$D/GranjaEnVivo.zip" "$PWD/$D/Instalar-Granja-en-vivo-Mac.zip"
+          if [ -f pruebas/mac/descarga/GranjaEnVivo-Mac.zip ]; then D=pruebas/mac/descarga; else D=bajado; mkdir $D; export PUBLICADO=1
+            for f in GranjaEnVivo-Mac.zip Instalar-Granja-en-vivo-Mac.zip; do curl -fsSL -o $D/$f "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/$f"; done; fi
+          bash pruebas/mac/probar.sh "$PWD/$D/GranjaEnVivo-Mac.zip" "$PWD/$D/Instalar-Granja-en-vivo-Mac.zip"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
