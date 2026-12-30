@@ -26,7 +26,7 @@ ver "lee los datos del juego" 'grep -q "Prueba ñ" "$F/e/json/Data__Achievements
 echo "--- icono"
 ver "sin juego, abre el guardado" '[ "$(bash "$G/mi-granja.sh" "$G" --decir)" = "$G/panel-en.html" ]'
 echo es > "$G/idioma.txt"; ver "en español" '[ "$(bash "$G/mi-granja.sh" "$G" --decir)" = "$G/panel.html" ]'
-echo "--- mod"; mkdir "$F/Escritorio"; cd "$A/banco" && MOD="$G" dotnet build -v q --nologo -o "$F/banco" && cp "$M/StardewModdingAPI.dll" "$F/banco/"
+echo "--- mod"; mkdir "$F/Escritorio"; cd "$A/banco" && MOD="$G" NET="$(dirname "$(find "$F/net" -name System.Private.CoreLib.dll)")" dotnet build -v q --nologo -o "$F/banco" && cp "$M/StardewModdingAPI.dll" "$F/banco/"
 rm -f "$G/version.txt.no"; dotnet "$F/banco/Banco.dll" "$G" "$F/Escritorio" > "$F/banco.txt" 2>&1 & B=$!
 for k in $(seq 40); do grep -q SERVIDOR "$F/banco.txt" && break; sleep .5; done
 lsof -nP -iTCP:8732 -sTCP:LISTEN
