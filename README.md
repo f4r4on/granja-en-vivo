@@ -4,7 +4,16 @@ Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del nave
 
 ## Instalar
 
-1. Descarga **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** y ábrelo.
+Elige **una** de las dos descargas:
+
+| Tu equipo | Descarga | Tamaño |
+|---|---|---|
+| **Tiene internet** (recomendada) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Menos de 1 MB; el resto lo descarga él |
+| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v0.8.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
+
+El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la página de versiones lo usa el instalador: no hace falta descargarlo.
+
+1. Abre `Instalar-Granja-en-vivo.exe`.
 2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga la última versión del mod y crea la guía con los datos de tu juego.
 3. Al acabar te dice qué poner en tu tienda para que el juego se abra con el mod.
 
@@ -14,7 +23,7 @@ Se puede instalar directamente o con **Vortex**. El mod todavía no está en la 
 
 ### Sin conexión a internet
 
-Para un equipo sin internet, descarga en otro **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/GranjaEnVivo-sin-conexion.zip)** (111 MB). Lleva dentro el mod, SMAPI y todo lo necesario.
+Descarga el zip en otro equipo. Lleva dentro el mod, SMAPI y todo lo necesario, y su instalador nunca usa internet.
 
 1. Clic derecho en el zip → **Extraer todo**. No abras el instalador desde dentro del zip.
 2. Copia la carpeta extraída al equipo sin internet, por ejemplo con un USB.
@@ -145,7 +154,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
 | `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `publicar.ps1` | Crea en `dist/publicar` los tres archivos de cada versión de GitHub: hay que publicarlos todos en la release |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión: `con-internet` va en la release `vX.Y.Z`, marcada como la última, y `sin-conexion` en otra, `vX.Y.Z-sin-conexion`, sin marcar (y se cambia su enlace en este README) |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |

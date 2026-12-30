@@ -57,7 +57,7 @@ namespace InstaladorGranja
                 File.WriteAllText(o.Registro, m.Registro.ToString()); return r;
             }
             // Abierto desde dentro del zip, Windows solo extrae este archivo y faltaría todo lo demás
-            if (!Motor.SinConexion && Path.GetFileName(Application.ExecutablePath).IndexOf("sin-conexion", StringComparison.OrdinalIgnoreCase) >= 0) { MessageBox.Show("Falta la carpeta «archivos».\n\nHaz clic derecho en el zip, elige «Extraer todo» y abre el instalador desde la carpeta extraída.", "Granja en vivo", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 2; }
+            if (Motor.FaltanArchivos) { MessageBox.Show(Motor.AvisoFaltan, "Granja en vivo", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 2; }
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Ventana(o)); return 0;
         }

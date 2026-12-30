@@ -26,7 +26,7 @@ namespace InstaladorGranja
             this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.Actualizando = o.Actualizar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen;
             this.SuspendLayout();
             this.AutoScaleDimensions = new SizeF(96, 96); this.AutoScaleMode = AutoScaleMode.Dpi; this.Font = new Font("Segoe UI", 10f);
-            this.Text = "Instalador de Granja en vivo"; this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
+            this.Text = "Instalador de Granja en vivo" + (Motor.SinConexion ? " (sin conexión)" : ""); this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Crema; this.ForeColor = Marron; this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             var barra = new Panel { Bounds = new Rectangle(0, 0, 620, 70), BackColor = Naranja };
             barra.Controls.Add(new PictureBox { Image = new Icon(this.Icon, 48, 48).ToBitmap(), SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(18, 13, 44, 44) });

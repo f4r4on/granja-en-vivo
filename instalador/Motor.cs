@@ -37,9 +37,16 @@ namespace InstaladorGranja
         public string VersionMod = "";
         private string tmp;
 
-        /// <summary>La versión sin conexión lleva al lado una carpeta «archivos» con todo; entonces no se usa internet.</summary>
+        // Son dos programas distintos (publicar.ps1 compila uno con SIN_CONEXION): el normal nunca mira la carpeta «archivos» y el otro nunca usa internet
+#if SIN_CONEXION
+        public static readonly bool SinConexion = true;
+#else
+        public static readonly bool SinConexion = false;
+#endif
+        /// <summary>Lo que acompaña a la versión sin conexión.</summary>
         public static readonly string Archivos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "archivos");
-        public static bool SinConexion { get { return File.Exists(Path.Combine(Archivos, NombreMod)); } }
+        public static bool FaltanArchivos { get { return SinConexion && !File.Exists(Path.Combine(Archivos, NombreMod)); } }
+        public const string AvisoFaltan = "Falta la carpeta «archivos».\n\nHaz clic derecho en el zip, elige «Extraer todo» y abre el instalador desde la carpeta extraída.";
         /// <summary>Las herramientas se guardan aquí: así una versión nueva del mod son solo unos KB, y adaptarse al juego no necesita internet.</summary>
         public static readonly string Reserva = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GranjaEnVivo", "herramientas");
         public static bool HayReserva { get { return File.Exists(Path.Combine(Reserva, Nombre(NodeUrl))) && File.Exists(Path.Combine(Reserva, Nombre(NetUrl))); } }
@@ -124,8 +131,9 @@ namespace InstaladorGranja
         /// <summary>El mod: de la carpeta «archivos», o la última versión publicada. Sin internet vale la última que se descargó, salvo que se quiera actualizar.</summary>
         private void ElMod(string destino)
         {
-            string aqui = Path.Combine(Archivos, NombreMod), guardado = Path.Combine(Reserva, NombreMod);
-            if (File.Exists(aqui)) File.Copy(aqui, destino);
+            if (FaltanArchivos) throw new Aviso(AvisoFaltan);
+            string guardado = Path.Combine(Reserva, NombreMod);
+            if (SinConexion) File.Copy(Path.Combine(Archivos, NombreMod), destino);
             else
                 try { this.Bajar(this.Origen, destino, null, null); }
                 catch (Aviso)
@@ -141,7 +149,7 @@ namespace InstaladorGranja
         private void Conseguir(string url, string destino, string huella, Action<double> avance)
         {
             string n = Nombre(url);
-            foreach (string c in new[] { Archivos, Reserva })
+            foreach (string c in SinConexion ? new[] { Archivos, Reserva } : new[] { Reserva })
             {
                 string f = Path.Combine(c, n); if (!File.Exists(f)) continue;
                 File.Copy(f, destino, true);
@@ -184,6 +192,7 @@ namespace InstaladorGranja
 
         private void Bajar(string url, string destino, string huella, Action<double> avance)
         {
+            if (SinConexion) throw new Aviso("Esta versión no usa internet.");
             for (int intento = 1; ; intento++)
                 try
                 {
