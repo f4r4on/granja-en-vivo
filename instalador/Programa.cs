@@ -15,7 +15,7 @@ namespace InstaladorGranja
 {
     public class Opciones
     {
-        public string Juego, Origen, Registro; public bool Adaptar, Actualizar, Directo, Vortex, Relevo; public Tienda Tienda = Tienda.Steam;
+        public string Juego, Origen, Registro; public bool Adaptar, Actualizar, Directo, Vortex; public Tienda Tienda = Tienda.Steam;
 
         public static Opciones Leer(string[] a)
         {
@@ -24,7 +24,6 @@ namespace InstaladorGranja
                 {
                     case "--adaptar": o.Adaptar = true; break;          // lo usa el mod cuando el juego cambia de versión
                     case "--actualizar": o.Actualizar = true; break;    // lo usa el mod, junto con --adaptar, cuando hay una versión nueva suya
-                    case "--relevo": o.Relevo = true; break;            // lo ha abierto un instalador más antiguo
                     case "--instalar": o.Directo = true; break;         // sin preguntas; lo usa al pedir permisos
                     case "--vortex": o.Vortex = true; break;
                     case "--juego": o.Juego = a[++i].TrimEnd('\\', '"'); break;
@@ -50,7 +49,7 @@ namespace InstaladorGranja
             if ((o.Adaptar || o.Directo) && !Tiendas.EsJuego(o.Juego)) { if (o.Registro != null) File.WriteAllText(o.Registro, "No encuentro el juego"); else MessageBox.Show("No encuentro Stardew Valley. Abre el instalador con doble clic.", "Granja en vivo"); return 1; }
             if (o.Registro != null)
             {
-                var m = new Motor { Juego = o.Juego, Adaptando = o.Adaptar, ConVortex = o.Vortex, Actualizando = o.Actualizar, Relevo = o.Relevo }; if (o.Origen != null) m.Origen = o.Origen; int r = 0;
+                var m = new Motor { Juego = o.Juego, Adaptando = o.Adaptar, ConVortex = o.Vortex, Actualizando = o.Actualizar }; if (o.Origen != null) m.Origen = o.Origen; int r = 0;
                 m.Paso = m.Anotar;
                 try { m.Instalar(); } catch (Exception e) { m.Anotar("ERROR " + (e is Aviso ? e.Message : e.ToString())); r = 1; }
                 foreach (string n in m.Notas) m.Anotar("NOTA " + n);

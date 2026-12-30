@@ -9,7 +9,7 @@ Elige **una** de las dos descargas:
 | Tu equipo | Descarga | Tamaño |
 |---|---|---|
 | **Tiene internet** (recomendada) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Menos de 1 MB; el resto lo descarga él |
-| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v0.8.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
+| **No tiene internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v0.8.1-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, con todo dentro. [Cómo se usa](#sin-conexión-a-internet) |
 
 El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la página de versiones lo usa el instalador: no hace falta descargarlo.
 
@@ -18,6 +18,8 @@ El mod es el mismo con las dos. El archivo `GranjaEnVivo.zip` que verás en la p
 3. Al acabar te dice qué poner en tu tienda para que el juego se abra con el mod.
 
 **Si Windows muestra una ventana azul** («Windows protegió su PC»), pulsa **Más información → Ejecutar de todas formas**. Sale porque el programa no tiene un certificado de firma, que es de pago. El código está en [`instalador/`](instalador).
+
+**Si el antivirus lo bloquea**, mira [qué hacer](#si-el-antivirus-lo-bloquea).
 
 Se puede instalar directamente o con **Vortex**. El mod todavía no está en la web de Nexus Mods: en los dos casos se descarga de GitHub.
 
@@ -38,6 +40,24 @@ Si tienes la copia sin DRM de GOG instalada sin Galaxy, o has movido el juego de
 1. En la primera pantalla elige **Otra, o prefiero elegir la carpeta**.
 2. Señala la carpeta que contiene `Stardew Valley.dll`.
 3. Al terminar, abre el juego con `StardewModdingAPI.exe`, que está en esa misma carpeta, en lugar del acceso directo de siempre. Puedes crear uno: clic derecho → **Mostrar más opciones → Enviar a → Escritorio**.
+
+### Si el antivirus lo bloquea
+
+El instalador es un programa sin firma, poco conocido y que descarga archivos. Por eso algunos antivirus pueden confundirlo con un virus (falso positivo). Le pasó a la versión 0.8.0 con Microsoft Defender, que la marcó como `Wacatac.H!ml`: el final `!ml` indica que lo decide un modelo automático, no que reconozca un virus concreto. Desde la 0.8.1 el instalador ya no ejecuta otros instaladores del mod descargados, y Defender no detectó nada al analizarla antes de publicarla.
+
+Si te ocurre:
+
+1. Comprueba que lo has descargado de [este GitHub](https://github.com/f4r4on/granja-en-vivo/releases) y no de otra web, y que es la última versión.
+2. Compara su huella con la que GitHub muestra junto a cada archivo de la versión. Si no coincide, no lo abras:
+
+   ```powershell
+   Get-FileHash "$env:USERPROFILE\Downloads\Instalar-Granja-en-vivo.exe"
+   ```
+
+3. Si coincide y decides confiar en él, permite **solo ese archivo**: **Seguridad de Windows → Protección contra virus y amenazas → Historial de protección**, abre el aviso y elige **Acciones → Permitir** o **Restaurar**. No hace falta desactivar el antivirus.
+4. Si prefieres no ejecutar el instalador, puedes [compilarlo tú mismo](#compilarlo-tú-mismo) a partir del código.
+
+Si te pasa con la última versión, [avísame aquí](https://github.com/f4r4on/granja-en-vivo/issues) con el nombre que da el antivirus.
 
 ### Requisitos
 

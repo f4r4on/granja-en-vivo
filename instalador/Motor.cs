@@ -28,8 +28,8 @@ namespace InstaladorGranja
         private static readonly string[] Datos = { "config.json", "guardado.js", "acceso-directo-creado.txt", "partidas" };
 
         public string Juego, Origen = Web + "/releases/latest/download/GranjaEnVivo.zip";
-        /// <summary>Adaptando: lo abre el mod, sin tocar SMAPI. Actualizando: además, solo interesa si se consigue la versión nueva. Relevo: ya es el instalador más nuevo.</summary>
-        public bool ConVortex, Adaptando, Actualizando, Relevo;
+        /// <summary>Adaptando: lo abre el mod, sin tocar SMAPI. Actualizando: además, solo interesa si se consigue la versión nueva.</summary>
+        public bool ConVortex, Adaptando, Actualizando;
         public Action<string> Paso = delegate { };
         public Action<double> Avance = delegate { };
         public readonly List<string> Notas = new List<string>();
@@ -73,7 +73,7 @@ namespace InstaladorGranja
             try
             {
                 this.Anotar("Juego " + version + " en " + this.Juego);
-                if (this.Descargar(version)) return;
+                this.Descargar(version);
                 string obra = Path.Combine(this.tmp, "mod"), dist = Path.Combine(obra, "dist", "GranjaEnVivo");
                 this.Avance(.55);
                 bool otra = Version3.Comparar(version, Referencia) != 0;
@@ -100,8 +100,8 @@ namespace InstaladorGranja
         }
 
         // ---------- Descargas ----------
-        /// <returns>true si la versión descargada trae un instalador más nuevo y ha terminado él la instalación.</returns>
-        private bool Descargar(string version)
+        // El mod trae su propio Actualizar.exe, que se copia con lo demás. Nunca se ejecuta un instalador descargado: no hace falta y es lo que hace un virus.
+        private void Descargar(string version)
         {
             this.Paso(SinConexion ? "Preparando el mod…" : "Descargando la última versión del mod…");
             string mod = Path.Combine(this.tmp, "mod.zip");
@@ -110,7 +110,6 @@ namespace InstaladorGranja
             Descomprimir(mod, obra, null);
             if (!File.Exists(Path.Combine(obra, "dist", "GranjaEnVivo", "GranjaEnVivo.dll"))) throw new Aviso("El archivo del mod descargado no está completo. Vuelve a intentarlo.");
             this.Avance(.05);
-            if (this.Relevar(Path.Combine(obra, "dist", "GranjaEnVivo", "Actualizar.exe"), mod)) return true;
 
             string smapi = this.Adaptando ? null : this.QueSmapi(version);
             this.Paso((SinConexion || HayReserva && smapi == null ? "Preparando" : "Descargando") + " las herramientas para crear la guía" + (smapi != null ? " y SMAPI" : "") + "…");
@@ -125,7 +124,6 @@ namespace InstaladorGranja
             try { Task.WaitAll(t.ToArray()); } catch (AggregateException e) { throw e.InnerException is Aviso ? e.InnerException : new Aviso("No se ha podido descargar todo: " + e.InnerException.Message); }
             this.Avance(.47);
             if (smapi != null) this.InstalarSmapi(smapi);
-            return false;
         }
 
         /// <summary>El mod: de la carpeta «archivos», o la última versión publicada. Sin internet vale la última que se descargó, salvo que se quiera actualizar.</summary>
@@ -171,23 +169,6 @@ namespace InstaladorGranja
                 foreach (string v in Directory.GetFiles(Reserva, "*.zip")) if (!valen.Contains(Path.GetFileName(v))) File.Delete(v);
             }
             catch (Exception e) { this.Anotar("No se ha guardado " + nombre + ": " + e.Message); }
-        }
-
-        /// <summary>Si el mod descargado trae un instalador más nuevo que este, instala él: así este archivo sirve siempre.</summary>
-        private bool Relevar(string nuevo, string mod)
-        {
-            if (this.Relevo || !File.Exists(nuevo) || Version3.Comparar(Version3.DeArchivo(nuevo), Version3.DeArchivo(Assembly.GetExecutingAssembly().Location)) <= 0) return false;
-            string reg = Path.Combine(this.tmp, "relevo.txt");
-            this.Avance(.1); this.Paso("Instalando la versión " + Version3.DeArchivo(nuevo) + "…"); this.Anotar("Sigue el instalador " + Version3.DeArchivo(nuevo));
-            string args = (this.Adaptando ? "--adaptar" : "--instalar") + (this.ConVortex ? " --vortex" : "") + " --relevo --juego \"" + this.Juego + "\" --origen \"" + mod + "\" --registro \"" + reg + "\"";
-            using (Process p = Process.Start(new ProcessStartInfo(nuevo, args) { UseShellExecute = false }))
-            {
-                double v = .1; while (!p.WaitForExit(1000)) this.Avance(v = Math.Min(.95, v + .01));
-                string[] l = File.Exists(reg) ? File.ReadAllLines(reg) : new string[0];
-                foreach (string s in l) if (s.StartsWith("NOTA ")) this.Notas.Add(s.Substring(5)); else this.Anotar("  " + s);
-                if (p.ExitCode != 0) { string m = l.LastOrDefault(s => s.StartsWith("ERROR ")); throw new Aviso(m == null ? "No ha terminado el instalador de la versión nueva." : m.Substring(6)); }
-            }
-            this.VersionMod = Version3.DeArchivo(nuevo); this.Avance(1); this.Paso("Listo"); return true;
         }
 
         private void Bajar(string url, string destino, string huella, Action<double> avance)
@@ -264,8 +245,8 @@ namespace InstaladorGranja
             this.Paso("Instalando SMAPI " + v + "…");
             string exe = Directory.GetFiles(Path.Combine(this.tmp, "smapi"), "SMAPI.Installer.exe", SearchOption.AllDirectories).FirstOrDefault();
             if (exe == null) throw new Aviso("El instalador de SMAPI no contiene lo esperado. Instálalo desde https://smapi.io y vuelve a abrir este instalador.");
-            // Necesita una consola de verdad (sin ella falla), así que se le da una oculta
-            var i = new ProcessStartInfo(exe, "--install --no-prompt --game-path \"" + this.Juego + "\"") { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true, WindowStyle = ProcessWindowStyle.Hidden };
+            // Necesita una consola de verdad (sin ella falla), así que se le da una minimizada, a la vista
+            var i = new ProcessStartInfo(exe, "--install --no-prompt --game-path \"" + this.Juego + "\"") { WorkingDirectory = Path.GetDirectoryName(exe), UseShellExecute = true, WindowStyle = ProcessWindowStyle.Minimized };
             using (Process p = Process.Start(i)) if (!p.WaitForExit(120000)) { this.Anotar("El instalador de SMAPI no termina"); try { p.Kill(); } catch (Exception) { } }
             if (this.VersionSmapi == null || !File.Exists(Path.Combine(this.Juego, "StardewModdingAPI.exe"))) { throw new Aviso("No se ha podido instalar SMAPI. Instálalo desde https://smapi.io y vuelve a abrir este instalador."); }
         }
