@@ -5,12 +5,30 @@ Mod de Stardew Valley que muestra tu partida en tiempo real en un panel del nave
 ## Instalar
 
 1. Descarga **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** y ábrelo.
-2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga el mod de este GitHub y crea la guía con los datos de tu juego.
+2. Elige tu tienda (Steam, GOG, Xbox u otra) y sigue los pasos. El instalador encuentra el juego, comprueba su versión, instala SMAPI si falta, descarga la última versión del mod y crea la guía con los datos de tu juego.
 3. Al acabar te dice qué poner en tu tienda para que el juego se abra con el mod.
 
 **Si Windows muestra una ventana azul** («Windows protegió su PC»), pulsa **Más información → Ejecutar de todas formas**. Sale porque el programa no tiene un certificado de firma, que es de pago. El código está en [`instalador/`](instalador).
 
 Se puede instalar directamente o con **Vortex**. El mod todavía no está en la web de Nexus Mods: en los dos casos se descarga de GitHub.
+
+### Sin conexión a internet
+
+Para un equipo sin internet, descarga en otro **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/GranjaEnVivo-sin-conexion.zip)** (111 MB). Lleva dentro el mod, SMAPI y todo lo necesario.
+
+1. Clic derecho en el zip → **Extraer todo**. No abras el instalador desde dentro del zip.
+2. Copia la carpeta extraída al equipo sin internet, por ejemplo con un USB.
+3. Abre `Instalar-sin-conexion.exe` y sigue los mismos pasos. No borres la carpeta `archivos`.
+
+Incluye el SMAPI para Stardew Valley 1.6.14 o posterior. Con la 1.6.0 a la 1.6.13, el instalador dice qué SMAPI descargar y en qué carpeta dejarlo.
+
+### Juego fuera de una tienda
+
+Si tienes la copia sin DRM de GOG instalada sin Galaxy, o has movido el juego de sitio:
+
+1. En la primera pantalla elige **Otra, o prefiero elegir la carpeta**.
+2. Señala la carpeta que contiene `Stardew Valley.dll`.
+3. Al terminar, abre el juego con `StardewModdingAPI.exe`, que está en esa misma carpeta, en lugar del acceso directo de siempre. Puedes crear uno: clic derecho → **Mostrar más opciones → Enviar a → Escritorio**.
 
 ### Requisitos
 
@@ -18,15 +36,17 @@ Se puede instalar directamente o con **Vortex**. El mod todavía no está en la 
 |---|---|
 | Windows | 10 u 11, de 64 bits |
 | Stardew Valley para PC | 1.6.0 o posterior. Probado con la 1.6.15; [qué pasa con otras](#otras-versiones-del-juego) |
-| Conexión a internet | Solo al instalar: unos 70 MB de herramientas temporales y 42 MB de SMAPI si no lo tienes |
+| Conexión a internet | La primera vez, unos 70 MB de herramientas y 42 MB de SMAPI si no lo tienes. Después, solo para buscar versiones nuevas del mod (menos de 1 MB). También hay [versión sin conexión](#sin-conexión-a-internet) |
 
-No hace falta instalar nada más. El instalador usa copias temporales de [Node.js](https://nodejs.org) y [.NET](https://dotnet.microsoft.com), de sus páginas oficiales, y las borra al terminar. El mod publicado no incluye gráficos ni textos del juego: se sacan del que tienes instalado.
+No hace falta instalar nada más. El instalador usa copias de [Node.js](https://nodejs.org) y [.NET](https://dotnet.microsoft.com), de sus páginas oficiales, sin instalarlas. Las guarda en `%LOCALAPPDATA%\GranjaEnVivo` (unos 70 MB) para no volver a descargarlas; puedes borrar esa carpeta cuando quieras. El mod publicado no incluye gráficos ni textos del juego: se sacan del que tienes instalado.
 
 ### Actualizar y quitar
 
-- **Actualizar el mod:** vuelve a ejecutar el instalador. Conserva tu configuración y tus guardados.
+- **Actualizar el mod:** se hace solo. Al abrir el juego mira en este GitHub si hay una versión nueva, la instala en segundo plano y la usa la próxima vez que juegues. No envía ningún dato tuyo. Conserva tu configuración y tus guardados. Para desactivarlo, pon `ActualizarSolo` en `false`.
+- **Actualizar a mano:** abre `Actualizar.exe`, en la carpeta del mod, o el instalador que ya tengas. Siempre buscan la última versión, no hay que volver a descargarlos.
+- **Desde la 0.7.0:** esa versión aún no se actualiza sola; abre el instalador una vez más.
 - **Si se actualiza el juego:** el mod lo detecta al arrancar y rehace la guía solo.
-- **Quitarlo:** borra la carpeta `Mods\GranjaEnVivo` del juego y el acceso directo.
+- **Quitarlo:** borra la carpeta `Mods\GranjaEnVivo` del juego, `%LOCALAPPDATA%\GranjaEnVivo` y el acceso directo.
 
 ### Compilarlo tú mismo
 
@@ -93,6 +113,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `AbrirPanel` | `true` | Abre el navegador al arrancar |
 | `BotonesEnElJuego` | `true` | Muestra los botones de la casita |
 | `AvisosEnElJuego` | `true` | Avisa dentro del juego al cambiar de día |
+| `ActualizarSolo` | `true` | Busca e instala versiones nuevas del mod al arrancar |
 | `AdaptarAlJuego` | `true` | Rehace la guía si el juego cambia de versión |
 | `HoraRecordatorio` | `1800` | Hora del segundo aviso; `0` lo desactiva |
 
@@ -124,7 +145,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
 | `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `publicar.ps1` | Crea en `dist/publicar` los dos archivos de cada versión de GitHub |
+| `publicar.ps1` | Crea en `dist/publicar` los tres archivos de cada versión de GitHub: hay que publicarlos todos en la release |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |

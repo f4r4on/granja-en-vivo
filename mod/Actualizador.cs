@@ -1,6 +1,8 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Http;
+using System.Text.RegularExpressions;
 
 namespace GranjaEnVivo
 {
@@ -18,23 +20,57 @@ namespace GranjaEnVivo
             return v.FileMajorPart + "." + v.FileMinorPart + "." + v.FileBuildPart;
         }
 
+        public static string VersionMod(string carpetaMod) { return Regex.Match(File.ReadAllText(Path.Combine(carpetaMod, "manifest.json")), "\"Version\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value; }
+
         /// <returns>La versión nueva si hay que adaptar el mod, o null.</returns>
         public static string HaceFalta(string carpetaMod, string version)
         {
             string marca = Path.Combine(carpetaMod, "version.txt"), intentos = Path.Combine(carpetaMod, "intentos.txt");
             if (!File.Exists(marca) || !File.Exists(Path.Combine(carpetaMod, "Actualizar.exe"))) return null;
             if (File.ReadAllText(marca).Trim() == version) { if (File.Exists(intentos)) File.Delete(intentos); return null; }
-            // Sin internet o con un error que se repite, no se insiste en cada arranque para siempre
-            string[] p = File.Exists(intentos) ? File.ReadAllText(intentos).Trim().Split(' ') : new string[0];
-            int n = 0; if (p.Length == 2 && p[0] == version) int.TryParse(p[1], out n);
-            if (n >= MaxIntentos) return null;
-            File.WriteAllText(intentos, version + " " + (n + 1));
-            return version;
+            return Insistir(intentos, version) ? version : null;
         }
 
-        public static void Lanzar(string carpetaMod, string carpetaJuego)
+        /// <summary>Sin internet o con un error que se repite, no se insiste en cada arranque para siempre.</summary>
+        private static bool Insistir(string intentos, string version)
         {
-            var i = new ProcessStartInfo(Path.Combine(carpetaMod, "Actualizar.exe"), "--adaptar --juego \"" + carpetaJuego.TrimEnd('\\', '/') + "\"");
+            string[] p = File.Exists(intentos) ? File.ReadAllText(intentos).Trim().Split(' ') : new string[0];
+            int n = 0; if (p.Length == 2 && p[0] == version) int.TryParse(p[1], out n);
+            if (n >= MaxIntentos) return false;
+            File.WriteAllText(intentos, version + " " + (n + 1));
+            return true;
+        }
+
+        /// <summary>Dirección que redirige a la última versión publicada. No se envía ningún dato. Las pruebas la cambian.</summary>
+        public static string Ultima = "https://github.com/f4r4on/granja-en-vivo/releases/latest";
+
+        /// <summary>Consulta GitHub; se llama desde otro hilo.</summary>
+        /// <returns>La versión publicada si es más nueva que la instalada, o null. Sin internet lanza una excepción.</returns>
+        public static string HayNueva(string instalada)
+        {
+            using (var h = new HttpClientHandler { AllowAutoRedirect = false })
+            using (var c = new HttpClient(h) { Timeout = TimeSpan.FromSeconds(10) })
+            {
+                c.DefaultRequestHeaders.UserAgent.ParseAdd("GranjaEnVivo");
+                using (HttpResponseMessage r = c.GetAsync(Ultima, HttpCompletionOption.ResponseHeadersRead).Result)
+                {
+                    Match m = Regex.Match(r.Headers.Location == null ? "" : r.Headers.Location.ToString(), @"/tag/v(\d+\.\d+\.\d+)$");
+                    return m.Success && new Version(m.Groups[1].Value) > new Version(instalada) ? m.Groups[1].Value : null;
+                }
+            }
+        }
+
+        /// <summary>Si se puede actualizar solo: lo puso el instalador y no ha fallado ya varias veces con esa versión.</summary>
+        public static bool PuedeActualizar(string carpetaMod, string nueva)
+        {
+            return File.Exists(Path.Combine(carpetaMod, "version.txt")) && File.Exists(Path.Combine(carpetaMod, "Actualizar.exe")) && Insistir(Path.Combine(carpetaMod, "intentos-mod.txt"), nueva);
+        }
+
+        public static void Lanzar(string carpetaMod, string carpetaJuego) { Lanzar(carpetaMod, carpetaJuego, false); }
+
+        public static void Lanzar(string carpetaMod, string carpetaJuego, bool actualizar)
+        {
+            var i = new ProcessStartInfo(Path.Combine(carpetaMod, "Actualizar.exe"), "--adaptar " + (actualizar ? "--actualizar " : "") + "--juego \"" + carpetaJuego.TrimEnd('\\', '/') + "\"");
             i.UseShellExecute = true; i.WorkingDirectory = carpetaMod;
             Process.Start(i);
         }

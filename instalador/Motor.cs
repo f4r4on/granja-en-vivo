@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Security.Cryptography;
+using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -27,13 +28,23 @@ namespace InstaladorGranja
         private static readonly string[] Datos = { "config.json", "guardado.js", "acceso-directo-creado.txt", "partidas" };
 
         public string Juego, Origen = Web + "/releases/latest/download/GranjaEnVivo.zip";
-        public bool ConVortex, Adaptando;
+        /// <summary>Adaptando: lo abre el mod, sin tocar SMAPI. Actualizando: además, solo interesa si se consigue la versión nueva. Relevo: ya es el instalador más nuevo.</summary>
+        public bool ConVortex, Adaptando, Actualizando, Relevo;
         public Action<string> Paso = delegate { };
         public Action<double> Avance = delegate { };
         public readonly List<string> Notas = new List<string>();
         public readonly StringBuilder Registro = new StringBuilder();
         public string VersionMod = "";
         private string tmp;
+
+        /// <summary>La versión sin conexión lleva al lado una carpeta «archivos» con todo; entonces no se usa internet.</summary>
+        public static readonly string Archivos = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "archivos");
+        public static bool SinConexion { get { return File.Exists(Path.Combine(Archivos, NombreMod)); } }
+        /// <summary>Las herramientas se guardan aquí: así una versión nueva del mod son solo unos KB, y adaptarse al juego no necesita internet.</summary>
+        public static readonly string Reserva = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GranjaEnVivo", "herramientas");
+        public static bool HayReserva { get { return File.Exists(Path.Combine(Reserva, Nombre(NodeUrl))) && File.Exists(Path.Combine(Reserva, Nombre(NetUrl))); } }
+        private const string NombreMod = "GranjaEnVivo.zip";
+        private static string Nombre(string url) { return url.Substring(url.LastIndexOf('/') + 1); }
 
         public string VersionJuego { get { return Version3.DeArchivo(Path.Combine(this.Juego, "Stardew Valley.dll")); } }
         public string CarpetaMod { get { return Path.Combine(this.Juego, "Mods", "GranjaEnVivo"); } }
@@ -55,7 +66,7 @@ namespace InstaladorGranja
             try
             {
                 this.Anotar("Juego " + version + " en " + this.Juego);
-                this.Descargar(version);
+                if (this.Descargar(version)) return;
                 string obra = Path.Combine(this.tmp, "mod"), dist = Path.Combine(obra, "dist", "GranjaEnVivo");
                 this.Avance(.55);
                 bool otra = Version3.Comparar(version, Referencia) != 0;
@@ -73,7 +84,7 @@ namespace InstaladorGranja
                 }
                 this.Avance(.9); this.Paso("Copiando el mod…");
                 File.WriteAllText(Path.Combine(dist, "version.txt"), version);
-                File.Copy(System.Reflection.Assembly.GetExecutingAssembly().Location, Path.Combine(dist, "Actualizar.exe"), true);
+                if (!File.Exists(Path.Combine(dist, "Actualizar.exe"))) File.Copy(Assembly.GetExecutingAssembly().Location, Path.Combine(dist, "Actualizar.exe"));
                 this.VersionMod = Regex.Match(File.ReadAllText(Path.Combine(dist, "manifest.json")), "\"Version\"\\s*:\\s*\"([^\"]+)\"").Groups[1].Value;
                 if (this.ConVortex) this.AVortex(dist); else Copiar(dist, this.CarpetaMod);
                 this.Avance(1); this.Paso("Listo"); this.Anotar("Instalado el mod " + this.VersionMod);
@@ -82,29 +93,93 @@ namespace InstaladorGranja
         }
 
         // ---------- Descargas ----------
-        private void Descargar(string version)
+        /// <returns>true si la versión descargada trae un instalador más nuevo y ha terminado él la instalación.</returns>
+        private bool Descargar(string version)
         {
-            this.Paso("Descargando el mod de GitHub…");
+            this.Paso(SinConexion ? "Preparando el mod…" : "Descargando la última versión del mod…");
             string mod = Path.Combine(this.tmp, "mod.zip");
             string obra = Path.Combine(this.tmp, "mod");
-            if (File.Exists(this.Origen)) File.Copy(this.Origen, mod); else this.Bajar(this.Origen, mod, null, null);
+            if (File.Exists(this.Origen)) File.Copy(this.Origen, mod); else this.ElMod(mod);
             Descomprimir(mod, obra, null);
             if (!File.Exists(Path.Combine(obra, "dist", "GranjaEnVivo", "GranjaEnVivo.dll"))) throw new Aviso("El archivo del mod descargado no está completo. Vuelve a intentarlo.");
             this.Avance(.05);
+            if (this.Relevar(Path.Combine(obra, "dist", "GranjaEnVivo", "Actualizar.exe"), mod)) return true;
 
             string smapi = this.Adaptando ? null : this.QueSmapi(version);
-            this.Paso("Descargando las herramientas para crear la guía" + (smapi != null ? " y SMAPI" : "") + "…");
+            this.Paso((SinConexion || HayReserva && smapi == null ? "Preparando" : "Descargando") + " las herramientas para crear la guía" + (smapi != null ? " y SMAPI" : "") + "…");
             var partes = new double[3]; object llave = new object();
             Func<int, Action<double>> parte = i => p => { lock (llave) { partes[i] = p; this.Avance(.05 + .4 * (smapi == null ? (partes[0] + partes[1]) / 2 : partes.Sum() / 3)); } };
             var t = new List<Task>
             {
-                Task.Run(() => { string z = Path.Combine(this.tmp, "node.zip"); this.Bajar(NodeUrl, z, NodeSha256, parte(0)); Descomprimir(z, Path.Combine(this.tmp, "node"), n => n.EndsWith("/node.exe")); }),
-                Task.Run(() => { string z = Path.Combine(this.tmp, "net.zip"); this.Bajar(NetUrl, z, NetSha512, parte(1)); Descomprimir(z, Path.Combine(this.tmp, "net"), null); })
+                Task.Run(() => { string z = Path.Combine(this.tmp, "node.zip"); this.Conseguir(NodeUrl, z, NodeSha256, parte(0)); Descomprimir(z, Path.Combine(this.tmp, "node"), n => n.EndsWith("/node.exe")); }),
+                Task.Run(() => { string z = Path.Combine(this.tmp, "net.zip"); this.Conseguir(NetUrl, z, NetSha512, parte(1)); Descomprimir(z, Path.Combine(this.tmp, "net"), null); })
             };
-            if (smapi != null) t.Add(Task.Run(() => { string z = Path.Combine(this.tmp, "smapi.zip"); this.Bajar("https://github.com/Pathoschild/SMAPI/releases/download/" + smapi + "/SMAPI-" + smapi + "-installer.zip", z, null, parte(2)); Descomprimir(z, Path.Combine(this.tmp, "smapi"), null); }));
+            if (smapi != null) t.Add(Task.Run(() => { string z = Path.Combine(this.tmp, "smapi.zip"); this.Conseguir("https://github.com/Pathoschild/SMAPI/releases/download/" + smapi + "/SMAPI-" + smapi + "-installer.zip", z, null, parte(2)); Descomprimir(z, Path.Combine(this.tmp, "smapi"), null); }));
             try { Task.WaitAll(t.ToArray()); } catch (AggregateException e) { throw e.InnerException is Aviso ? e.InnerException : new Aviso("No se ha podido descargar todo: " + e.InnerException.Message); }
             this.Avance(.47);
             if (smapi != null) this.InstalarSmapi(smapi);
+            return false;
+        }
+
+        /// <summary>El mod: de la carpeta «archivos», o la última versión publicada. Sin internet vale la última que se descargó, salvo que se quiera actualizar.</summary>
+        private void ElMod(string destino)
+        {
+            string aqui = Path.Combine(Archivos, NombreMod), guardado = Path.Combine(Reserva, NombreMod);
+            if (File.Exists(aqui)) File.Copy(aqui, destino);
+            else
+                try { this.Bajar(this.Origen, destino, null, null); }
+                catch (Aviso)
+                {
+                    if (this.Actualizando || !File.Exists(guardado)) throw;
+                    File.Copy(guardado, destino, true); this.Anotar("Sin conexión: se usa el mod guardado");
+                    this.Notas.Add("No hay conexión: he usado la última versión del mod que se descargó en este PC.");
+                }
+            this.Guardar(destino, NombreMod);
+        }
+
+        /// <summary>Un archivo que no cambia nunca: de «archivos», de la reserva o de internet, por ese orden.</summary>
+        private void Conseguir(string url, string destino, string huella, Action<double> avance)
+        {
+            string n = Nombre(url);
+            foreach (string c in new[] { Archivos, Reserva })
+            {
+                string f = Path.Combine(c, n); if (!File.Exists(f)) continue;
+                File.Copy(f, destino, true);
+                if (huella != null && !Coincide(destino, huella)) { this.Anotar("No coincide con el original: " + f); continue; }
+                this.Anotar("Usado " + f); if (huella != null && c == Archivos) this.Guardar(destino, n); return;
+            }
+            if (SinConexion) throw new Aviso("Falta un archivo en esta versión sin conexión, o está dañado: " + n + ".\n\nDescárgalo en otro equipo y déjalo en la carpeta «archivos», junto al instalador:\n" + url);
+            this.Bajar(url, destino, huella, avance); if (huella != null) this.Guardar(destino, n);
+        }
+
+        /// <summary>Si no se puede guardar no pasa nada: la próxima vez se descarga.</summary>
+        private void Guardar(string f, string nombre)
+        {
+            try
+            {
+                Directory.CreateDirectory(Reserva); string d = Path.Combine(Reserva, nombre), t = d + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                File.Copy(f, t); File.Delete(d); File.Move(t, d);
+                var valen = new[] { NombreMod, Nombre(NodeUrl), Nombre(NetUrl) };
+                foreach (string v in Directory.GetFiles(Reserva, "*.zip")) if (!valen.Contains(Path.GetFileName(v))) File.Delete(v);
+            }
+            catch (Exception e) { this.Anotar("No se ha guardado " + nombre + ": " + e.Message); }
+        }
+
+        /// <summary>Si el mod descargado trae un instalador más nuevo que este, instala él: así este archivo sirve siempre.</summary>
+        private bool Relevar(string nuevo, string mod)
+        {
+            if (this.Relevo || !File.Exists(nuevo) || Version3.Comparar(Version3.DeArchivo(nuevo), Version3.DeArchivo(Assembly.GetExecutingAssembly().Location)) <= 0) return false;
+            string reg = Path.Combine(this.tmp, "relevo.txt");
+            this.Avance(.1); this.Paso("Instalando la versión " + Version3.DeArchivo(nuevo) + "…"); this.Anotar("Sigue el instalador " + Version3.DeArchivo(nuevo));
+            string args = (this.Adaptando ? "--adaptar" : "--instalar") + (this.ConVortex ? " --vortex" : "") + " --relevo --juego \"" + this.Juego + "\" --origen \"" + mod + "\" --registro \"" + reg + "\"";
+            using (Process p = Process.Start(new ProcessStartInfo(nuevo, args) { UseShellExecute = false }))
+            {
+                double v = .1; while (!p.WaitForExit(1000)) this.Avance(v = Math.Min(.95, v + .01));
+                string[] l = File.Exists(reg) ? File.ReadAllLines(reg) : new string[0];
+                foreach (string s in l) if (s.StartsWith("NOTA ")) this.Notas.Add(s.Substring(5)); else this.Anotar("  " + s);
+                if (p.ExitCode != 0) { string m = l.LastOrDefault(s => s.StartsWith("ERROR ")); throw new Aviso(m == null ? "No ha terminado el instalador de la versión nueva." : m.Substring(6)); }
+            }
+            this.VersionMod = Version3.DeArchivo(nuevo); this.Avance(1); this.Paso("Listo"); return true;
         }
 
         private void Bajar(string url, string destino, string huella, Action<double> avance)
@@ -119,7 +194,7 @@ namespace InstaladorGranja
                         while ((n = e.Read(b, 0, b.Length)) > 0) { s.Write(b, 0, n); van += n; if (avance != null && total > 0) avance((double)van / total); }
                         if (total > 0 && van != total) throw new IOException("descarga incompleta");
                     }
-                    if (huella != null && !Huella(destino, huella.Length == 64 ? (HashAlgorithm)SHA256.Create() : SHA512.Create()).Equals(huella, StringComparison.OrdinalIgnoreCase)) throw new IOException("el archivo no coincide con el original");
+                    if (huella != null && !Coincide(destino, huella)) throw new IOException("el archivo no coincide con el original");
                     this.Anotar("Descargado " + url); return;
                 }
                 catch (Exception x)
@@ -130,6 +205,7 @@ namespace InstaladorGranja
                 }
         }
 
+        private static bool Coincide(string f, string huella) { return Huella(f, huella.Length == 64 ? (HashAlgorithm)SHA256.Create() : SHA512.Create()).Equals(huella, StringComparison.OrdinalIgnoreCase); }
         private static string Huella(string f, HashAlgorithm h) { using (h) using (FileStream s = File.OpenRead(f)) return BitConverter.ToString(h.ComputeHash(s)).Replace("-", ""); }
 
         private static void Descomprimir(string zip, string destino, Func<string, bool> cuales)
@@ -165,6 +241,7 @@ namespace InstaladorGranja
 
         private string UltimoSmapi()
         {
+            if (SinConexion) return null;
             try
             {
                 string f = Path.Combine(this.tmp, "smapi.json"); this.Bajar("https://api.github.com/repos/Pathoschild/SMAPI/releases/latest", f, null, null);

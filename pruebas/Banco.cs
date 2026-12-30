@@ -237,6 +237,20 @@ static class Banco
             int veces = 0; for (int k = 0; k < 6; k++) if (Actualizador.HaceFalta(h.DirectoryPath, "1.7.0") == "1.7.0") veces++;
             Ver("versión nueva, se adapta y no insiste", veces == 3);
             Ver("otra versión vuelve a contar", Actualizador.HaceFalta(h.DirectoryPath, "1.7.1") == "1.7.1");
+            // Versión nueva del mod en GitHub, con un servidor de mentira que redirige igual
+            using (var l = new System.Net.HttpListener())
+            {
+                l.Prefixes.Add("http://localhost:8797/"); l.Start(); string va = "v0.9.0";
+                var hs = new Thread(delegate() { try { while (true) { var c = l.GetContext(); c.Response.StatusCode = 302; c.Response.Headers["Location"] = "https://ejemplo/releases/tag/" + va; c.Response.Close(); } } catch (Exception) { } }); hs.IsBackground = true; hs.Start();
+                string antes = Actualizador.Ultima; Actualizador.Ultima = "http://localhost:8797/";
+                Ver("ve la versión nueva del mod", Actualizador.HayNueva("0.8.0") == "0.9.0");
+                Ver("misma versión o anterior, nada", Actualizador.HayNueva("0.9.0") == null && Actualizador.HayNueva("0.10.0") == null);
+                va = "raro"; Ver("respuesta rara, nada", Actualizador.HayNueva("0.8.0") == null);
+                l.Stop(); bool fallo = false; try { Actualizador.HayNueva("0.8.0"); } catch (Exception) { fallo = true; } Ver("sin conexión lo dice y no se cuelga", fallo);
+                Actualizador.Ultima = antes;
+            }
+            veces = 0; for (int k = 0; k < 6; k++) if (Actualizador.PuedeActualizar(h.DirectoryPath, "0.9.0")) veces++;
+            Ver("actualizar no insiste", veces == 3); File.Delete(Path.Combine(h.DirectoryPath, "intentos-mod.txt"));
             File.Delete(m); File.Delete(x); File.Delete(Path.Combine(h.DirectoryPath, "intentos.txt"));
         }
         Ver("no reaparece si se borra", AccesoDirecto.CrearSiEsLaPrimeraVez(h.DirectoryPath, esc) == null && !File.Exists(lnk));

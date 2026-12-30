@@ -23,7 +23,7 @@ namespace InstaladorGranja
 
         public Ventana(Opciones o)
         {
-            this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen;
+            this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.Actualizando = o.Actualizar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen;
             this.SuspendLayout();
             this.AutoScaleDimensions = new SizeF(96, 96); this.AutoScaleMode = AutoScaleMode.Dpi; this.Font = new Font("Segoe UI", 10f);
             this.Text = "Instalador de Granja en vivo"; this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
@@ -39,6 +39,7 @@ namespace InstaladorGranja
             this.Controls.Add(barra); this.Controls.Add(this.cuerpo); this.Controls.Add(this.pie);
             this.ResumeLayout(false); this.PerformAutoScale();
             this.FormClosing += delegate(object s, FormClosingEventArgs e) { if (this.trabajando && e.CloseReason == CloseReason.UserClosing && MessageBox.Show(this, "La instalación no ha terminado. ¿Quieres salir?", this.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) e.Cancel = true; };
+            if (o.Actualizar) this.WindowState = FormWindowState.Minimized; // no debe taparle el juego a nadie
             if (o.Directo || o.Adaptar) this.Shown += delegate { this.Instalar(); }; else this.PaginaTienda();
         }
 
@@ -106,7 +107,7 @@ namespace InstaladorGranja
             else if (c == 0) Texto("✓  Es la versión para la que está hecho el mod.", true, Color.DarkGreen);
             else if (c > 0) Texto("Es más nueva que la del mod (" + Motor.Referencia + "). Lo adaptaré: la guía se crea con los datos de tu juego, así que incluirá lo nuevo que pueda leer.", true, Naranja);
             else Texto("Es más antigua que la del mod (" + Motor.Referencia + "). Lo adaptaré: la guía solo tendrá lo que existe en tu versión.", true, Naranja);
-            if (vale) Texto(s == null ? "Falta SMAPI, el programa que carga los mods. Lo instalaré también, desde su página oficial." : "✓  SMAPI " + s + ", el programa que carga los mods, ya está instalado.", false, s == null ? Marron : Color.DarkGreen, 14);
+            if (vale) Texto(s == null ? "Falta SMAPI, el programa que carga los mods. Lo instalaré también" + (Motor.SinConexion ? "." : ", desde su página oficial.") : "✓  SMAPI " + s + ", el programa que carga los mods, ya está instalado.", false, s == null ? Marron : Color.DarkGreen, 14);
             if (Directory.Exists(this.motor.CarpetaMod)) Texto("Ya tienes el mod: se actualizará sin perder tu configuración ni tus guardados.", false, Suave, 14);
             BotonAqui("Cambiar carpeta…", 150, delegate { if (this.Elegir()) this.PaginaJuego(); });
         }
@@ -116,9 +117,11 @@ namespace InstaladorGranja
         {
             bool hay = Tiendas.Vortex() != null; Button b = this.seguir;
             this.Pagina("¿Cómo quieres instalarlo?", "Instalar", null, this.PaginaJuego);
-            RadioButton directa = Opcion("Instalación directa (recomendada)", "Lo descargo de GitHub y lo dejo listo en la carpeta Mods del juego. No tienes que hacer nada más.", !this.motor.ConVortex);
-            RadioButton vortex = Opcion("Con Vortex, el gestor de Nexus Mods", hay ? "Lo descargo de GitHub y se lo paso a Vortex. Allí tendrás que activarlo e implementarlo. El mod todavía no está publicado en la web de Nexus." : "No encuentro Vortex en este PC.", this.motor.ConVortex && hay, hay);
-            Texto("Se descargan unos 70 MB de herramientas temporales" + (this.motor.VersionSmapi == null ? " y 42 MB de SMAPI" : "") + ". Suele tardar menos de dos minutos y al acabar se borran.", false, Suave);
+            RadioButton directa = Opcion("Instalación directa (recomendada)", (Motor.SinConexion ? "Lo dejo listo" : "Descargo la última versión de GitHub y la dejo lista") + " en la carpeta Mods del juego. No tienes que hacer nada más.", !this.motor.ConVortex);
+            RadioButton vortex = Opcion("Con Vortex, el gestor de Nexus Mods", hay ? (Motor.SinConexion ? "Se lo paso a Vortex." : "Descargo la última versión de GitHub y se la paso a Vortex.") + " Allí tendrás que activarlo e implementarlo. El mod todavía no está publicado en la web de Nexus." : "No encuentro Vortex en este PC.", this.motor.ConVortex && hay, hay);
+            Texto(Motor.SinConexion ? "Versión sin conexión: no se usa internet. Suele tardar menos de un minuto."
+                : Motor.HayReserva ? "Las herramientas ya están en este PC de la otra vez" + (this.motor.VersionSmapi == null ? ": solo se descargan el mod y SMAPI (42 MB)." : ": solo se descarga el mod, menos de 1 MB.")
+                : "Se descargan unos 70 MB de herramientas" + (this.motor.VersionSmapi == null ? " y 42 MB de SMAPI" : "") + ". Suele tardar menos de dos minutos. Las herramientas se guardan para que las próximas actualizaciones sean casi inmediatas.", false, Suave);
             this.alSeguir = delegate { this.motor.ConVortex = vortex.Checked; this.Instalar(); };
             this.seguir.Visible = this.seguir.Enabled = true;
         }
@@ -130,8 +133,9 @@ namespace InstaladorGranja
         {
             if (!this.motor.Adaptando) while (JuegoAbierto()) if (MessageBox.Show(this, "Stardew Valley está abierto. Guarda la partida, ciérralo y pulsa Reintentar.", this.Text, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) == DialogResult.Cancel) { if (this.alSeguir == null) this.PaginaForma(); return; }
             if (!this.motor.SePuedeEscribir()) { this.ComoAdministrador(); return; }
-            this.Pagina(this.motor.Adaptando ? "Adaptando a tu versión del juego" : "Instalando…", "", null, null);
-            if (this.motor.Adaptando) Texto("El juego ha cambiado a la versión " + this.motor.VersionJuego + ". Rehago la guía con sus datos: puedes seguir jugando.", false, Suave, 20); else this.y = this.E(50);
+            this.Pagina(this.motor.Actualizando ? "Actualizando el mod…" : this.motor.Adaptando ? "Adaptando a tu versión del juego" : "Instalando…", "", null, null);
+            if (this.motor.Actualizando) Texto("Hay una versión nueva de Granja en vivo. Puedes seguir jugando: se usará la próxima vez que abras el juego.", false, Suave, 20);
+            else if (this.motor.Adaptando) Texto("El juego ha cambiado a la versión " + this.motor.VersionJuego + ". Rehago la guía con sus datos: puedes seguir jugando.", false, Suave, 20); else this.y = this.E(50);
             Label paso = Texto("Empezando…", true); paso.AutoSize = false; paso.Size = new Size(this.cuerpo.Width, this.E(28));
             var p = new ProgressBar { Bounds = new Rectangle(0, this.y, this.cuerpo.Width, this.E(24)), Maximum = 1000, Style = ProgressBarStyle.Continuous }; this.cuerpo.Controls.Add(p);
             this.motor.Paso = s => this.BeginInvoke((Action)(() => { if (!paso.IsDisposed) paso.Text = s; }));
@@ -139,6 +143,7 @@ namespace InstaladorGranja
             this.motor.Notas.Clear(); this.trabajando = true; Exception mal = null;
             try { await Task.Run((Action)this.motor.Instalar); } catch (Exception e) { mal = e; }
             this.trabajando = false; if (this.IsDisposed) return;
+            if (this.motor.Actualizando && this.WindowState == FormWindowState.Minimized) { this.Close(); return; } // el mod lo vuelve a intentar si ha fallado
             if (mal != null) this.PaginaError(mal); else if (this.motor.Adaptando) this.PaginaAdaptado(); else this.PaginaFin();
         }
 
@@ -153,7 +158,7 @@ namespace InstaladorGranja
         private void PaginaError(Exception e)
         {
             this.motor.Anotar(e.ToString()); string f = Path.Combine(Path.GetTempPath(), "granja-en-vivo-instalador.txt"); try { File.WriteAllText(f, this.motor.Registro.ToString()); } catch (Exception) { }
-            this.Pagina(this.motor.Adaptando ? "No se ha podido adaptar" : "No se ha podido instalar", "Reintentar", this.Instalar, this.motor.Adaptando ? (Action)null : this.PaginaTienda);
+            this.Pagina(this.motor.Actualizando ? "No se ha podido actualizar" : this.motor.Adaptando ? "No se ha podido adaptar" : "No se ha podido instalar", "Reintentar", this.Instalar, this.motor.Adaptando ? (Action)null : this.PaginaTienda);
             Texto(e is Aviso ? e.Message : "Ha fallado un paso: " + e.Message, true, Color.Firebrick, 14);
             Texto("Tu partida no se ha tocado. Si vuelve a pasar, el detalle ayuda a arreglarlo.", false, Suave, 12);
             BotonAqui("Ver el detalle", 130, delegate { try { Process.Start(f); } catch (Exception) { } });
@@ -161,7 +166,7 @@ namespace InstaladorGranja
 
         private void PaginaAdaptado()
         {
-            this.Pagina("Mod adaptado", "Cerrar", this.Close, null); Texto("✓  La guía ya es de la versión " + this.motor.VersionJuego + ".", true, Color.DarkGreen);
+            this.Pagina(this.motor.Actualizando ? "Mod actualizado" : "Mod adaptado", "Cerrar", this.Close, null); Texto(this.motor.Actualizando ? "✓  Ya tienes la versión " + this.motor.VersionMod + "." : "✓  La guía ya es de la versión " + this.motor.VersionJuego + ".", true, Color.DarkGreen);
             Texto("Recarga el panel del navegador para verla. Lo demás se aplica la próxima vez que abras el juego.", false, null, 14); foreach (string n in this.motor.Notas) Texto("•  " + n, false, Naranja);
         }
 

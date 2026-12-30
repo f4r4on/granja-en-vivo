@@ -15,7 +15,7 @@ namespace InstaladorGranja
 {
     public class Opciones
     {
-        public string Juego, Origen, Registro; public bool Adaptar, Directo, Vortex; public Tienda Tienda = Tienda.Steam;
+        public string Juego, Origen, Registro; public bool Adaptar, Actualizar, Directo, Vortex, Relevo; public Tienda Tienda = Tienda.Steam;
 
         public static Opciones Leer(string[] a)
         {
@@ -23,6 +23,8 @@ namespace InstaladorGranja
             for (int i = 0; i < a.Length; i++) switch (a[i])
                 {
                     case "--adaptar": o.Adaptar = true; break;          // lo usa el mod cuando el juego cambia de versión
+                    case "--actualizar": o.Actualizar = true; break;    // lo usa el mod, junto con --adaptar, cuando hay una versión nueva suya
+                    case "--relevo": o.Relevo = true; break;            // lo ha abierto un instalador más antiguo
                     case "--instalar": o.Directo = true; break;         // sin preguntas; lo usa al pedir permisos
                     case "--vortex": o.Vortex = true; break;
                     case "--juego": o.Juego = a[++i].TrimEnd('\\', '"'); break;
@@ -33,7 +35,7 @@ namespace InstaladorGranja
             if ((o.Adaptar || o.Directo) && o.Juego == null) o.Juego = Tiendas.Buscar(o.Tienda);
             return o;
         }
-        public static string Escribir(Tienda t, Motor m) { return (m.Adaptando ? "--adaptar" : "--instalar") + (m.ConVortex ? " --vortex" : "") + " --tienda " + t + " --juego \"" + m.Juego + "\"" + (File.Exists(m.Origen) ? " --origen \"" + m.Origen + "\"" : ""); }
+        public static string Escribir(Tienda t, Motor m) { return (m.Adaptando ? "--adaptar" : "--instalar") + (m.Actualizando ? " --actualizar" : "") + (m.ConVortex ? " --vortex" : "") + " --tienda " + t + " --juego \"" + m.Juego + "\"" + (File.Exists(m.Origen) ? " --origen \"" + m.Origen + "\"" : ""); }
     }
 
     static class Program
@@ -48,12 +50,14 @@ namespace InstaladorGranja
             if ((o.Adaptar || o.Directo) && !Tiendas.EsJuego(o.Juego)) { if (o.Registro != null) File.WriteAllText(o.Registro, "No encuentro el juego"); else MessageBox.Show("No encuentro Stardew Valley. Abre el instalador con doble clic.", "Granja en vivo"); return 1; }
             if (o.Registro != null)
             {
-                var m = new Motor { Juego = o.Juego, Adaptando = o.Adaptar, ConVortex = o.Vortex }; if (o.Origen != null) m.Origen = o.Origen; int r = 0;
+                var m = new Motor { Juego = o.Juego, Adaptando = o.Adaptar, ConVortex = o.Vortex, Actualizando = o.Actualizar, Relevo = o.Relevo }; if (o.Origen != null) m.Origen = o.Origen; int r = 0;
                 m.Paso = m.Anotar;
                 try { m.Instalar(); } catch (Exception e) { m.Anotar("ERROR " + (e is Aviso ? e.Message : e.ToString())); r = 1; }
                 foreach (string n in m.Notas) m.Anotar("NOTA " + n);
                 File.WriteAllText(o.Registro, m.Registro.ToString()); return r;
             }
+            // Abierto desde dentro del zip, Windows solo extrae este archivo y faltaría todo lo demás
+            if (!Motor.SinConexion && Path.GetFileName(Application.ExecutablePath).IndexOf("sin-conexion", StringComparison.OrdinalIgnoreCase) >= 0) { MessageBox.Show("Falta la carpeta «archivos».\n\nHaz clic derecho en el zip, elige «Extraer todo» y abre el instalador desde la carpeta extraída.", "Granja en vivo", MessageBoxButtons.OK, MessageBoxIcon.Warning); return 2; }
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Ventana(o)); return 0;
         }

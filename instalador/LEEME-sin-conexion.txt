@@ -1,0 +1,15 @@
+﻿GRANJA EN VIVO: VERSIÓN SIN CONEXIÓN
+
+1. Haz clic derecho en el zip y elige «Extraer todo». No abras el instalador desde dentro del zip.
+2. Copia la carpeta extraída al equipo sin internet (por ejemplo, con un USB).
+3. Abre «Instalar-sin-conexion.exe» y sigue los pasos. No borres la carpeta «archivos».
+
+Necesita Windows 10 u 11 de 64 bits y Stardew Valley 1.6.14 o posterior ya instalado.
+Con la 1.6.0 a la 1.6.13 hace falta un SMAPI más antiguo: el instalador te dirá cuál descargar y dónde dejarlo.
+
+La carpeta «archivos» contiene programas de otros autores, sin modificar:
+- SMAPI, de Pathoschild. Licencia LGPL 3.0. Código: https://github.com/Pathoschild/SMAPI
+- Node.js. Licencia MIT y otras, dentro de su zip. https://nodejs.org
+- .NET Runtime, de Microsoft. Licencia MIT, dentro de su zip. https://dotnet.microsoft.com
+
+Código de este mod: https://github.com/f4r4on/granja-en-vivo

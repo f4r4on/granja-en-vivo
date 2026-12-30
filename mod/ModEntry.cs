@@ -20,7 +20,9 @@ namespace GranjaEnVivo
         public int HoraRecordatorio { get; set; }
         /// <summary>Rehacer la guía cuando el juego cambie de versión.</summary>
         public bool AdaptarAlJuego { get; set; }
-        public Config() { this.AdaptarAlJuego = true; this.Puerto = 8732; this.AbrirPanel = true; this.BotonesEnElJuego = true; this.AvisosEnElJuego = true; this.HoraRecordatorio = 1800; }
+        /// <summary>Al arrancar, mirar en GitHub si hay una versión nueva del mod e instalarla.</summary>
+        public bool ActualizarSolo { get; set; }
+        public Config() { this.AdaptarAlJuego = true; this.ActualizarSolo = true; this.Puerto = 8732; this.AbrirPanel = true; this.BotonesEnElJuego = true; this.AvisosEnElJuego = true; this.HoraRecordatorio = 1800; }
     }
 
     public class ModEntry : Mod
@@ -39,6 +41,8 @@ namespace GranjaEnVivo
 
         /// <summary>Las pruebas lo cambian para no abrir nada.</summary>
         public static Action<string, string> Adaptar = Actualizador.Lanzar;
+        /// <summary>Igual, para las versiones nuevas del mod.</summary>
+        public static Action<string, string> Renovar = delegate(string mod, string juego) { Actualizador.Lanzar(mod, juego, true); };
 
         public override void Entry(IModHelper helper)
         {
@@ -48,7 +52,8 @@ namespace GranjaEnVivo
             {
                 Actualizador.Limpiar(helper.DirectoryPath);
                 string nueva = this.config.AdaptarAlJuego ? Actualizador.HaceFalta(helper.DirectoryPath, Actualizador.VersionJuego(Constants.GamePath)) : null;
-                if (nueva == null) return;
+                // Adaptarse ya descarga la última versión del mod, así que no se hacen las dos cosas a la vez
+                if (nueva == null) { if (this.config.ActualizarSolo) this.BuscarVersion(helper.DirectoryPath, Constants.GamePath); return; }
                 this.Monitor.Log("El juego ha cambiado a la versión " + nueva + ": se abre Actualizar.exe para adaptar la guía.", LogLevel.Info);
                 Adaptar(helper.DirectoryPath, Constants.GamePath);
             });
@@ -76,6 +81,23 @@ namespace GranjaEnVivo
             helper.Events.GameLoop.DayStarted += this.NuevoDia;
             helper.Events.GameLoop.TimeChanged += this.CambioHora;
             helper.Events.GameLoop.ReturnedToTitle += this.AlTitulo;
+        }
+
+        /// <summary>En otro hilo: sin internet tarda, y el arranque no debe esperar.</summary>
+        private void BuscarVersion(string carpetaMod, string carpetaJuego)
+        {
+            var hilo = new Thread(delegate()
+            {
+                try
+                {
+                    string nueva = Actualizador.HayNueva(Actualizador.VersionMod(carpetaMod));
+                    if (nueva == null || !Actualizador.PuedeActualizar(carpetaMod, nueva)) return;
+                    this.Monitor.Log("Hay una versión nueva, la " + nueva + ". Se instala en segundo plano y se usará la próxima vez que abras el juego.", LogLevel.Info);
+                    Renovar(carpetaMod, carpetaJuego);
+                }
+                catch (Exception e) { this.Monitor.Log("No se ha podido buscar una versión nueva: " + e.GetBaseException().Message, LogLevel.Trace); }
+            });
+            hilo.IsBackground = true; hilo.Start();
         }
 
         /// <summary>Si ya hay un panel abierto de antes, se reconecta solo en unos segundos y no se abre otro.</summary>
