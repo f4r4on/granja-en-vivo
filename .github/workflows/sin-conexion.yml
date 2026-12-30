@@ -1,0 +1,33 @@
+# Al publicar una versión, monta la descarga sin conexión y la publica aparte, sin marcarla como la última.
+name: Version sin conexion
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Etiqueta de la version ya publicada (por ejemplo v0.8.0)
+        required: true
+permissions:
+  contents: write
+jobs:
+  montar:
+    if: ${{ !endsWith(github.event.release.tag_name, '-sin-conexion') }}
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ github.event.release.tag_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:VERSION -notmatch '^v\d+\.\d+\.\d+$') { throw 'Version no valida' }
+          gh release download $env:VERSION --pattern GranjaEnVivo.zip --dir mod
+          if ($LASTEXITCODE) { throw 'No esta el mod de esa version' }
+          ./publicar-sin-conexion.ps1 -Mod "$PWD\mod\GranjaEnVivo.zip"
+          $n = $env:VERSION.Substring(1)
+          [IO.File]::WriteAllText("$PWD\notas.md", (Get-Content instalador\NOTAS-sin-conexion.md -Raw -Encoding UTF8).Replace('VERSION', $n))
+          gh release create "$env:VERSION-sin-conexion" dist\publicar\sin-conexion\GranjaEnVivo-sin-conexion.zip --title "Granja en vivo $n (sin conexion)" --notes-file notas.md --latest=false
+          if ($LASTEXITCODE) { throw 'No se ha podido publicar' }

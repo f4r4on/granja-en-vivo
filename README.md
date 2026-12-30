@@ -154,7 +154,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
 | `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión: `con-internet` va en la release `vX.Y.Z`, marcada como la última, y `sin-conexion` en otra, `vX.Y.Z-sin-conexion`, sin marcar (y se cambia su enlace en este README) |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los dos archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en este README |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |
