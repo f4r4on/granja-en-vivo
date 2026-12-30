@@ -43,7 +43,7 @@ header::after{content:"";position:absolute;inset:auto 0 0;height:149px;backgroun
 .btn.s{padding:0 2px;min-height:30px;line-height:1}
 /* pestañas */
 main{position:relative;max-width:1240px;margin:-112px auto 40px;padding:0 12px}
-nav{display:grid;grid-template-columns:3fr 4fr 3fr;gap:8px 18px;padding:0 4px 4px}
+/* cada grupo crece según sus botones (--n): así todos miden lo mismo */nav{display:flex;gap:8px 18px;padding:0 4px 4px}#nav>div{flex:var(--n) 1 calc((var(--n) - 1)*6px);min-width:0}#nav button span:last-child{display:grid;place-items:center;min-height:2.3em}
 nav .gt{display:block;color:var(--ink2);font-size:13px;margin:0 0 4px 2px}
 #nav>div{display:flex;flex-direction:column}nav .gs{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}#nav button{flex-direction:column;gap:3px;font-size:14px;text-align:center;padding-inline:2px}
 nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:5px 6px;border:3px solid var(--line);border-radius:3px;background:#fff0cb;cursor:pointer;font-weight:700;line-height:1.15;text-align:left}
@@ -144,7 +144,8 @@ dialog::backdrop{background:#1b0d06b8}
 ul.l{margin:0;padding:0;list-style:none}ul.l li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 0}
 footer{color:#d8f0c8;max-width:1240px;margin:0 auto;padding:0 24px 40px;font-size:13px}
 [data-season="2"] footer{color:#ffe9c4}[data-season="3"] footer{color:#eaf5ff}
-@media(max-width:700px){.brand canvas{width:min(250px,70vw)!important}header{padding-inline:8px}main{padding:0 4px}.box.nav{border-width:12px;border-image-width:12px}nav{grid-template-columns:1fr}nav button{flex-direction:column;gap:2px;font-size:13px;text-align:center}.steps{grid-template-columns:repeat(2,1fr)}.panel{padding-inline:0}.frame .face{width:72px;height:72px}}
+@media(max-width:1080px){nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}#nav>div{grid-column:span var(--n)}}
+@media(max-width:700px){.brand canvas{width:min(250px,70vw)!important}header{padding-inline:8px}main{padding:0 4px}.box.nav{border-width:12px;border-image-width:12px}nav button{flex-direction:column;gap:2px;font-size:13px;text-align:center}.steps{grid-template-columns:repeat(2,1fr)}.panel{padding-inline:0}.frame .face{width:72px;height:72px}}
 </style>
 </head>
 <body>
@@ -186,8 +187,11 @@ const SUP={i:-2,q:'(O)?',n:'(no está en tu versión)',z:'',c:'Varios',k:0,p:0};
 const byQ=new Proxy({},{get:(t,k)=>t[k]||SUP});IT.forEach(o=>byQ[o.q]=o);
 const match=(z,q)=>nrm(q).split(/\s+/).every(w=>z.includes(w));
 /* sprites */
+/* icono del menú: misma superficie visible para todos, sea cual sea la forma del dibujo */
+const icn=i=>{const a=IT[i].a;if(!a)return ic(i,40);const k=Math.min(34/Math.sqrt(a[2]*a[3]),40/Math.max(a[2],a[3]));return`<span class="icb" style="width:40px;height:40px">${spr(a,k)}</span>`};
+const spr=(a,k)=>`<i class="ic" style="width:${a[2]*k}px;height:${a[3]*k}px;background-size:${D.aw*k}px ${D.ah*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px"></i>`;
 function ic(i,box=32){const a=IT[i].a;if(!a)return`<span class="icb" style="width:${box}px;height:${box}px"></span>`;let k=box/Math.max(a[2],a[3]);if(k>1)k=Math.min(Math.max(1,Math.round(k*2)/2),box/16);if(Math.max(a[2],a[3])*k>box)k=box/Math.max(a[2],a[3]);
-return`<span class="icb" style="width:${box}px;height:${box}px"><i class="ic" style="width:${a[2]*k}px;height:${a[3]*k}px;background-size:${D.aw*k}px ${D.ah*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px"></i></span>`}
+return`<span class="icb" style="width:${box}px;height:${box}px">${spr(a,k)}</span>`}
 const face=i=>`<i class="face" style="display:block;background-position:${(i%8)/7*100}% ${(i>>3)/(Math.ceil(D.vil.length/8)-1)*100}%"></i>`;
 const fmt=n=>Math.floor(n).toLocaleString('es-ES',{useGrouping:'always'});
 const g=n=>`<span class="num">${fmt(n)}</span> <i class="u coin" role="img" aria-label="de oro"></i>`;
@@ -508,7 +512,7 @@ $('#vc').onclick=e=>{const b=e.target.closest('[data-cs]');if(b){cs=+b.dataset.c
 document.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-x]'))return dlg.close();const pl=e.target.closest('[data-pl]');if(pl){const [l,n,x,y]=pl.dataset.pl.split('|');return plan(l,n,x===undefined?null:[+x,+y])}const v=e.target.closest('[data-v]');if(v)return vil(+v.dataset.v,v.dataset.tb);const o=e.target.closest('[data-o]');if(o&&!e.target.closest('input,label'))item(+o.dataset.o)});
 /* pestañas y fecha */
 const GR=[['Granja',[['precios','Precios','(O)254'],['herramientas','Mejoras','(T)IridiumPickaxe'],['objetos','Objetos','(BC)130']]],['Pueblo',[['aldeanos','Aldeanos','(O)458'],['mapa','Mapa','(O)434'],['misiones','Misiones','(O)79'],['festivales','Festivales','(O)373']]],['Colecciones',[['peces','Peces','(O)128'],['museo','Museo','(O)124'],['civico','Centro Cívico','(O)221'],['logros','Logros','(H)1']]]];const TABS=GR.flatMap(g=>g[1]);
-$('#nav').innerHTML=GR.map(([n,l])=>`<div><span class="gt">${n}</span><div class="gs">${l.map(([k,n,q])=>`<button role="tab" id="n-${k}" data-t="${k}" aria-controls="s-${k}">${ic(byQ[q].i,32)}<span>${n}</span></button>`).join('')}</div></div>`).join('');
+$('#nav').innerHTML=GR.map(([n,l])=>`<div style="--n:${l.length}"><span class="gt">${n}</span><div class="gs">${l.map(([k,n,q])=>`<button role="tab" id="n-${k}" data-t="${k}" aria-controls="s-${k}">${icn(byQ[q].i)}<span>${n}</span></button>`).join('')}</div></div>`).join('');
 let cur;const drawn={};const R={precios:prices,aldeanos:vils,mapa:mapv,peces:fishes,herramientas:tools,objetos:objs,misiones:quests,festivales:fests,museo:museum,civico:civic,logros:logs};
 function tab(k){if(!R[k])k='precios';cur=k;TABS.forEach(([t])=>{$('#s-'+t).hidden=t!==k;const b=$('#n-'+t);b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1});if(!drawn[k]){drawn[k]=1;try{R[k]()}catch(e){console.error(k,e)/* una pestaña que falla no se lleva a las demás */}}if(fi?.complete)pxAll($('#s-'+k))}
 function all(){for(const k in drawn)delete drawn[k];tab(cur)}
