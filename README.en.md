@@ -107,7 +107,7 @@ Nothing else to install. The installer uses copies of [Node.js](https://nodejs.o
 - **Updating the mod:** automatic. When the game starts, it checks this GitHub for a new version, installs it in the background and uses it the next time you play. It sends none of your data. Your settings and saves are kept. To turn it off, set `ActualizarSolo` to `false`.
 - **Updating by hand:** open `Actualizar.exe`, in the mod folder, or the installer you already have.
 - **When the game is updated:** the mod notices at startup and rebuilds the guide by itself.
-- **Removing it:** open [Desinstalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Desinstalar-Granja-en-vivo.exe) (the uninstaller), or the installer and click **Uninstall the mod…**. It shows what it will delete and asks whether to remove SMAPI too. It doesn't touch your saves, SMAPI's backups or other mods. If you remove SMAPI and use Steam, delete the line in the launch options afterwards: with it, Play doesn't work.
+- **Removing it:** open the installer and click **Uninstall the mod…**. It shows what it will delete and asks whether to remove SMAPI too. It doesn't touch your saves, SMAPI's backups or other mods. If you remove SMAPI and use Steam, delete the line in the launch options afterwards: with it, Play doesn't work.
 
 ### Build it yourself
 

@@ -108,7 +108,7 @@ No hace falta instalar nada más. El instalador usa copias de [Node.js](https://
 - **Actualizar a mano:** abre `Actualizar.exe`, en la carpeta del mod, o el instalador que ya tengas. Siempre buscan la última versión, no hay que volver a descargarlos.
 - **Desde la 0.7.0:** esa versión aún no se actualiza sola; abre el instalador una vez más.
 - **Si se actualiza el juego:** el mod lo detecta al arrancar y rehace la guía solo.
-- **Quitarlo:** abre [Desinstalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Desinstalar-Granja-en-vivo.exe), o el instalador y pulsa **Desinstalar el mod…**. Te enseña lo que va a borrar y pregunta si quieres quitar también SMAPI. No toca tus partidas, las copias de seguridad de SMAPI ni otros mods. Si quitas SMAPI y usas Steam, borra después la línea de los parámetros de lanzamiento: con ella, Jugar no funciona.
+- **Quitarlo:** abre el instalador y pulsa **Desinstalar el mod…**. Te enseña lo que va a borrar y pregunta si quieres quitar también SMAPI. No toca tus partidas, las copias de seguridad de SMAPI ni otros mods. Si quitas SMAPI y usas Steam, borra después la línea de los parámetros de lanzamiento: con ella, Jugar no funciona.
 
 ### Compilarlo tú mismo
 
@@ -219,7 +219,7 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `instalador/` | Instalador y desinstalador para Windows (C#, usa el .NET Framework que ya trae) |
 | `instalador/mac/` | Instalador para macOS (`Instalar.command` y `instalar.js`), desinstalador (`Desinstalar.command`) e icono del escritorio (`mi-granja.sh`) |
 | `pruebas/mac/` | Pruebas en macOS con un juego de mentira; se ejecutan [en GitHub](.github/workflows/mac.yml) |
-| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los cinco archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los cuatro archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
 | `pruebas/probar-quitar.ps1` | Prueba el desinstalador en un juego de mentira |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |

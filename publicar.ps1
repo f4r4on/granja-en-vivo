@@ -24,8 +24,6 @@ Crear-Zip $o "$con\GranjaEnVivo.zip"
 # El de Mac, sin los programas de Windows
 Remove-Item "$o\dist\GranjaEnVivo\*.exe"; Crear-Zip $o "$con\GranjaEnVivo-Mac.zip"
 Remove-Item $o -Recurse -Force
-# El mismo programa con otro nombre: asi se abre directamente para desinstalar
-Copy-Item "$con\Instalar-Granja-en-vivo.exe" "$con\Desinstalar-Granja-en-vivo.exe"
 node "$raiz\instalador\mac\crear-zip.js" "$con\Instalar-Granja-en-vivo-Mac.zip"; if ($LASTEXITCODE) { throw 'Fallo al crear el instalador de Mac' }
 # En GitHub la crea la automatizacion .github/workflows/sin-conexion.yml con este mismo script
 & "$raiz\publicar-sin-conexion.ps1" -Mod "$con\GranjaEnVivo.zip"

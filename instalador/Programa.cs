@@ -20,8 +20,6 @@ namespace InstaladorGranja
         public static Opciones Leer(string[] a)
         {
             var o = new Opciones();
-            // La descarga «Desinstalar-Granja-en-vivo.exe» es este mismo programa con otro nombre
-            if (Path.GetFileName(Application.ExecutablePath).StartsWith("Desinstalar", StringComparison.OrdinalIgnoreCase)) o.Quitar = true;
             for (int i = 0; i < a.Length; i++) switch (a[i])
                 {
                     case "--adaptar": o.Adaptar = true; break;          // lo usa el mod cuando el juego cambia de versión
