@@ -13,3 +13,6 @@
 @media(max-width:700px){.vst .ck{margin-left:0}}
 .vst .ck{gap:8px;display:inline-flex;align-items:center}
 .vq{display:grid;place-items:center;border:2px dashed var(--line);font-weight:700}
+
+.vl.qui li{grid-template-columns:44px 1fr auto;align-items:start}.vl.qui .fc{width:40px;height:40px;border:0;background:none;padding:0;cursor:pointer;display:block}.vl.qui .fc .face{width:40px;height:40px}
+.esb>.sub{margin-bottom:4px}.esb ul{margin-bottom:12px}

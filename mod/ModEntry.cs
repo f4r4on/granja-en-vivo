@@ -36,6 +36,7 @@ namespace GranjaEnVivo
         private Guardado guardado;
         /// <summary>null si no se pudo cargar la parte que lee el juego.</summary>
         private Juego juego;
+        private OtrosMods otros;
         private readonly HashSet<string> avisados = new HashSet<string>();
         /// <summary>Cómo se abre una página. Las pruebas lo cambian para no abrir el navegador.</summary>
         public static Action<string> Abrir = delegate(string url) { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); };
@@ -78,6 +79,7 @@ namespace GranjaEnVivo
             helper.Events.GameLoop.OneSecondUpdateTicked += this.PrimerosSegundos;
             if (this.juego == null) { this.servidor.Estado = SinLectura; return; } // quedan la guía y los guardados
             if (this.config.BotonesEnElJuego) this.Intentar(Idioma.T("poner los botones", "add the buttons"), delegate { this.juego.Botones(helper, this.AbrirNavegador, this.Fallo); });
+            this.otros = new OtrosMods(helper.DirectoryPath, this.juego);
             helper.Events.GameLoop.OneSecondUpdateTicked += this.CadaSegundo;
             helper.Events.GameLoop.DayStarted += this.NuevoDia;
             helper.Events.GameLoop.TimeChanged += this.CambioHora;
@@ -136,11 +138,14 @@ namespace GranjaEnVivo
         private void CadaSegundo(object s, OneSecondUpdateTickedEventArgs e)
         {
             this.AnotarIdioma();
-            if (Context.IsWorldReady && this.servidor.AlguienMira) this.Actualizar();
+            if (!Context.IsWorldReady) return;
+            this.Intentar(Idioma.T("reunir lo que añaden otros mods", "gather what other mods add"), this.otros.Seguir);
+            if (this.servidor.AlguienMira) this.Actualizar();
         }
 
         private void NuevoDia(object s, DayStartedEventArgs e)
         {
+            this.Intentar(Idioma.T("reunir lo que añaden otros mods", "gather what other mods add"), this.otros.Empezar);
             // No se anota un estado a medias encima de un guardado bueno: si la lectura falla del todo, Actualizar devuelve false
             if (this.Actualizar()) this.Intentar(Idioma.T("anotar el guardado", "record the save"), delegate { this.guardado.Anotar(this.juego.Partida(), this.servidor.Estado); });
             if (!this.config.AvisosEnElJuego) return;

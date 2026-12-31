@@ -65,7 +65,7 @@ namespace GranjaEnVivo
         }
 
         /// <summary>Escribe en un archivo aparte y lo cambia de golpe, para que un corte no lo deje a medias.</summary>
-        private static void Escribir(string ruta, string texto)
+        public static void Escribir(string ruta, string texto)
         {
             File.WriteAllText(ruta + ".tmp", texto, new UTF8Encoding(false));
             File.Move(ruta + ".tmp", ruta, true);

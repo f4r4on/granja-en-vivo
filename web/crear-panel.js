@@ -17,7 +17,7 @@ cambiar("const R={precios:prices","const R={vivo:enVivo.vivoP,precios:prices");
 cambiar("if(!R[k])k='precios'","if(!R[k])k='vivo'");
 cambiar("tab(location.hash.slice(1)||'precios');","tab(location.hash.slice(1)||'vivo');enVivo.pedir();");
 // Estado del último guardado, para ver la partida con el juego cerrado
-t=t.replace('<script>',()=>'<script src="guardado.js"></script>\n<script>');
+t=t.replace('<script>',()=>'<script src="otros.js"></script>\n<script src="guardado.js"></script>\n<script>');
 const d=path.join(raiz,'dist','GranjaEnVivo');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,T('panel.html','panel-en.html')),t);
 console.log('Panel creado:',(t.length/1048576).toFixed(1),'MB');
 // Los instaladores anteriores a la 1.0.0 solo piden el panel en español: aquí se crea también la guía inglesa, si hace falta. Si falla, queda la española

@@ -36,5 +36,5 @@ if(require.main===module){const[,,l,a]=process.argv,g=path.join(__dirname,'..'),
     /* un texto con tilde o signos españoles que no esté en el diccionario saldría en español */
     const mal=[...T.faltan.keys()].filter(k=>/[áéíóúñ¿¡«]/i.test(k)&&!/[\u0300]/.test(k));if(mal.length){console.error('Faltan en '+l+'.json:\n'+mal.join('\n'));process.exitCode=1}
     if(sobran.length)console.log('Ya no se usan: '+sobran.join(' | '));console.log('Traducido:',T.usadas.size,'textos')}
-  function hacer(T,a){for(const [de,sub,fs2] of[[g,'guia',['build.js','how.js','geo.js','quests.js','logros.js','tpl.html']],[w,'web',['vivo.js','basico.html']]]){if(a)fs.mkdirSync(path.join(a,sub),{recursive:true});
+  function hacer(T,a){for(const [de,sub,fs2] of[[g,'guia',['build.js','how.js','geo.js','quests.js','logros.js','easter.js','tpl.html']],[w,'web',['vivo.js','basico.html']]]){if(a)fs.mkdirSync(path.join(a,sub),{recursive:true});
     for(const f of fs2){const t=T[/html$/.test(f)?'html':'js'](fs.readFileSync(path.join(de,f),'utf8'),f);if(a)fs.writeFileSync(path.join(a,sub,f),t)}}}}

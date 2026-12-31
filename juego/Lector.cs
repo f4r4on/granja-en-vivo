@@ -9,7 +9,6 @@ using StardewValley.GameData.Crops;
 using StardewValley.Locations;
 using StardewValley.Objects;
 using StardewValley.Quests;
-using StardewValley.SpecialOrders;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
 using SObject = StardewValley.Object;
@@ -25,6 +24,9 @@ namespace GranjaEnVivo
         private readonly Action<string, Exception> error;
 
         public Lector(Action<string, Exception> error) { this.error = error; }
+
+        /// <summary>Cambia cuando hay una lista nueva de objetos y vecinos de otros mods, para que el panel la vuelva a pedir.</summary>
+        public string Sello = "";
 
         /// <summary>Se lee en marcha: escrito como Game1.version, el compilador podría dejar fija la versión con la que se compiló.</summary>
         private static object Version() { return typeof(Game1).GetField("version").GetValue(null); }
@@ -150,7 +152,7 @@ namespace GranjaEnVivo
             for (int p = 0; p <= max; p++)
             {
                 double coste = Riego.Coste(p, j.FarmingLevel, eficiente);
-                int usos = Riego.Usos(j.Stamina, coste);
+                int usos = j.hasBuff("statue_of_blessings_2") ? -1 : Riego.Usos(j.Stamina, coste); // Bendición de la Energía: no baja
                 modos.Add(new Obj().Con("casillas", Riego.Casillas[p]).Con("coste", coste).Con("usos", usos).Con("plantas", usos < 0 ? -1 : usos * Riego.Casillas[p]).Con("agua", p + 1));
             }
             return new Obj().Con("nombre", r.DisplayName).Con("q", r.QualifiedItemId).Con("nivel", r.UpgradeLevel).Con("agua", r.WaterLeft).Con("aguaMax", r.waterCanMax).Con("sinFondo", sinFondo).Con("modos", modos);
@@ -258,9 +260,7 @@ namespace GranjaEnVivo
         {
             var r = new List<object>();
             foreach (Quest q in j.questLog)
-                if (q != null && !q.IsHidden()) r.Add(new Obj().Con("n", q.GetName()).Con("o", string.Join(" ", q.GetObjectiveDescriptions())).Con("dias", q.IsTimedQuest() ? q.GetDaysLeft() : -1).Con("hecho", q.completed.Value));
-            foreach (SpecialOrder o in j.team.specialOrders)
-                r.Add(new Obj().Con("n", o.GetName()).Con("o", string.Join(" ", o.GetObjectiveDescriptions())).Con("dias", o.GetDaysLeft()).Con("hecho", o.questState.Value == SpecialOrderStatus.Complete));
+                if (q != null && !q.IsHidden() && !q.dailyQuest.Value) r.Add(new Obj().Con("n", q.GetName()).Con("o", string.Join(" ", q.GetObjectiveDescriptions())).Con("dias", q.IsTimedQuest() ? q.GetDaysLeft() : -1).Con("hecho", q.completed.Value));
             return r;
         }
 
@@ -325,6 +325,10 @@ namespace GranjaEnVivo
             this.Bloque(o, fallos, "bus", delegate { return dueno().mailReceived.Contains("ccVault") || dueno().mailReceived.Contains("jojaVault"); });
             this.Bloque(o, fallos, "puente", delegate { return Puente(); });
             this.Bloque(o, fallos, "logros", delegate { return Logros.Leer(j); });
+            this.Bloque(o, fallos, "maestrias", delegate { return Extras.Maestrias(j); });
+            this.Bloque(o, fallos, "isla", delegate { return dueno().mailReceived.Contains("willyBoatFixed"); });
+            this.Bloque(o, fallos, "alcantarillas", delegate { return j.hasRustyKey; });
+            this.Bloque(o, fallos, "enano", delegate { return j.canUnderstandDwarves; });
             this.Bloque(o, fallos, "leo", delegate { return dueno().mailReceived.Contains("leoMoved"); });
             return o;
         }
@@ -367,6 +371,12 @@ namespace GranjaEnVivo
             this.Bloque(o, fallos, "cofres", delegate { return Cofres(j, lugares()); });
             this.Bloque(o, fallos, "vecinos", delegate { return Vecinos(j); });
             this.Bloque(o, fallos, "encargos", delegate { return Encargos(j); });
+            this.Bloque(o, fallos, "ayuda", delegate { return Extras.Ayuda(j); });
+            this.Bloque(o, fallos, "pedidos", delegate { return Extras.Pedidos(j); });
+            this.Bloque(o, fallos, "bufos", delegate { return Extras.Bufos(j); });
+            this.Bloque(o, fallos, "mariposa", delegate { return Extras.Mariposa(j); });
+            this.Bloque(o, fallos, "granjaTipo", delegate { return Game1.whichFarm; });
+            o.Con("otros", this.Sello);
             o.Con("progreso", this.Progreso(j, lugares, fallos)).Con("fallos", fallos);
             return Json.Texto(o);
         }

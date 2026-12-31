@@ -18,12 +18,12 @@ namespace InstaladorGranja
         private readonly Button atras = new Button(), seguir = new Button();
         private Action alSeguir, alVolver;
         private Tienda tienda;
-        private bool trabajando;
+        private bool trabajando, quitando, conSmapi;
         private int y;
 
         public Ventana(Opciones o)
         {
-            this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.Actualizando = o.Actualizar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen;
+            this.motor.Juego = o.Juego; this.motor.Adaptando = o.Adaptar; this.motor.Actualizando = o.Actualizar; this.motor.ConVortex = o.Vortex; this.tienda = o.Tienda; if (o.Origen != null) this.motor.Origen = o.Origen; this.quitando = o.Quitar; this.conSmapi = o.ConSmapi;
             this.SuspendLayout();
             this.AutoScaleDimensions = new SizeF(96, 96); this.AutoScaleMode = AutoScaleMode.Dpi; this.Font = new Font("Segoe UI", 10f);
             this.Rotular(); this.ClientSize = new Size(620, 470); this.FormBorderStyle = FormBorderStyle.FixedSingle; this.MaximizeBox = false; this.StartPosition = FormStartPosition.CenterScreen;
@@ -40,10 +40,10 @@ namespace InstaladorGranja
             this.ResumeLayout(false); this.PerformAutoScale();
             this.FormClosing += delegate(object s, FormClosingEventArgs e) { if (this.trabajando && e.CloseReason == CloseReason.UserClosing && MessageBox.Show(this, Tx.T("La instalación no ha terminado. ¿Quieres salir?", "The installation has not finished. Do you want to quit?"), this.Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No) e.Cancel = true; };
             if (o.Actualizar) this.WindowState = FormWindowState.Minimized; // no debe taparle el juego a nadie
-            if (o.Directo || o.Adaptar) this.Shown += delegate { this.Instalar(); }; else this.PaginaTienda();
+            if (!o.Quitar && (o.Directo || o.Adaptar)) this.Shown += delegate { this.Instalar(); }; else if (o.Quitar && o.Directo) this.Shown += delegate { this.HacerQuitar(); }; else this.PaginaTienda();
         }
 
-        private void Rotular() { this.Text = Tx.T("Instalador de Granja en vivo", "Granja en vivo installer") + (Motor.SinConexion ? Tx.T(" (sin conexión)", " (offline)") : ""); this.atras.Text = Tx.T("Atrás", "Back"); }
+        private void Rotular() { this.Text = (this.quitando ? Tx.T("Desinstalador de Granja en vivo", "Granja en vivo uninstaller") : Tx.T("Instalador de Granja en vivo", "Granja en vivo installer")) + (Motor.SinConexion ? Tx.T(" (sin conexión)", " (offline)") : ""); this.atras.Text = Tx.T("Atrás", "Back"); }
 
         // ---------- Piezas ----------
         private static void Boton(Button b, Rectangle r, bool principal)
@@ -79,10 +79,11 @@ namespace InstaladorGranja
         private void PaginaTienda()
         {
             this.Pagina(Tx.T("¿En qué tienda tienes Stardew Valley?", "Which store is your Stardew Valley from?"), Tx.T("Siguiente", "Next"), null, null);
-            Texto(Tx.T("Así encuentro el juego y te explico cómo abrirlo con el mod.", "This lets me find the game and explain how to open it with the mod."), false, Suave);
+            Texto(this.quitando ? Tx.T("Voy a desinstalar el mod. Antes necesito encontrar el juego.", "I am going to uninstall the mod. First I need to find the game.") : Tx.T("Así encuentro el juego y te explico cómo abrirlo con el mod.", "This lets me find the game and explain how to open it with the mod."), false, Suave);
             var o = new[] { Opcion("Steam", null, this.tienda == Tienda.Steam), Opcion("GOG", null, this.tienda == Tienda.Gog), Opcion(Tx.T("Xbox o Game Pass", "Xbox or Game Pass"), null, this.tienda == Tienda.Xbox), Opcion(Tx.T("Otra, o prefiero elegir la carpeta", "Another one, or let me choose the folder"), null, this.tienda == Tienda.Otra) };
-            this.alSeguir = delegate { this.tienda = (Tienda)Array.FindIndex(o, r => r.Checked); this.motor.Juego = Tiendas.Buscar(this.tienda); if (this.motor.Juego == null && !this.Elegir()) return; this.PaginaJuego(); };
+            this.alSeguir = delegate { this.tienda = (Tienda)Array.FindIndex(o, r => r.Checked); this.motor.Juego = Tiendas.Buscar(this.tienda); if (this.motor.Juego == null && !this.Elegir()) return; if (this.quitando) this.PaginaQuitar(); else this.PaginaJuego(); };
             BotonAqui(Tx.T("English", "Español"), 110, delegate { this.tienda = (Tienda)Math.Max(0, Array.FindIndex(o, r => r.Checked)); Tx.Ingles = !Tx.Ingles; this.Rotular(); this.PaginaTienda(); });
+            BotonAqui(this.quitando ? Tx.T("Prefiero instalarlo", "Install it instead") : Tx.T("Desinstalar el mod…", "Uninstall the mod…"), 170, delegate { this.tienda = (Tienda)Math.Max(0, Array.FindIndex(o, r => r.Checked)); this.quitando = !this.quitando; this.Rotular(); this.PaginaTienda(); }, 120);
             this.seguir.Visible = this.seguir.Enabled = true;
         }
 
@@ -188,6 +189,47 @@ namespace InstaladorGranja
             this.y += this.E(42); Texto(Tx.T("El panel se abre solo al arrancar el juego. La primera vez crea el icono «Mi granja» en tu escritorio.", "The panel opens by itself when the game starts. The first time, it creates the “My farm” icon on your desktop."), false, Suave);
             this.ActiveControl = copiar;
         }
+
+        // ---------- Desinstalar ----------
+        private void PaginaQuitar()
+        {
+            var q = new Quitar(this.motor.Juego); var l = q.Mod(); bool smapi = q.HaySmapi; var otros = smapi ? q.OtrosMods() : new System.Collections.Generic.List<string>();
+            this.Pagina(Tx.T("Desinstalar", "Uninstall"), Tx.T("Desinstalar", "Uninstall"), null, this.PaginaTienda);
+            Texto(this.motor.Juego, false, Suave, 10);
+            if (l.Count == 0) Texto(Tx.T("El mod no está instalado aquí.", "The mod is not installed here."), true, Naranja);
+            else { Texto(Tx.T("Se quitará el mod, con sus ajustes y el último guardado que muestra el panel:", "This removes the mod, with its settings and the last save shown in the panel:"), true, null, 4); Texto(string.Join("\n", l.Select(f => "•  " + f)), false, Suave, 12); }
+            CheckBox c = null;
+            if (smapi)
+            {
+                c = new CheckBox { Text = Tx.T("Quitar también SMAPI, el programa que carga los mods", "Also remove SMAPI, the program that loads mods"), Checked = this.conSmapi, AutoSize = true, Location = new Point(this.E(4), this.y), Font = new Font("Segoe UI Semibold", 11f), UseMnemonic = false }; this.cuerpo.Controls.Add(c); this.y = c.Bottom + this.E(4);
+                Texto(otros.Count == 0 ? Tx.T("No tienes otros mods. El juego queda como recién instalado.", "You have no other mods. The game is left as freshly installed.") : Tx.T("Tienes otros mods, que no se borran pero dejarán de funcionar: ", "You have other mods. They are not deleted, but will stop working: ") + string.Join(", ", otros.Take(6)) + (otros.Count > 6 ? "…" : "."), false, otros.Count == 0 ? Suave : Color.Firebrick, 12);
+            }
+            Texto(Tx.T("Tus partidas no se tocan.", "Your saves are not touched."), false, Color.DarkGreen);
+            this.alSeguir = delegate { this.conSmapi = c != null && c.Checked; this.HacerQuitar(); };
+            this.seguir.Visible = this.seguir.Enabled = l.Count > 0 || smapi;
+        }
+
+        private void HacerQuitar()
+        {
+            while (JuegoAbierto()) if (MessageBox.Show(this, Tx.T("Stardew Valley está abierto. Guarda la partida, ciérralo y pulsa Reintentar.", "Stardew Valley is open. Save your game, close it and click Retry."), this.Text, MessageBoxButtons.RetryCancel, MessageBoxIcon.Warning) == DialogResult.Cancel) { if (this.alSeguir == null) this.PaginaQuitar(); return; }
+            if (!this.motor.SePuedeEscribir() && !Program.EsAdministrador())
+            {
+                MessageBox.Show(this, Tx.T("La carpeta del juego está protegida por Windows. Ahora te pedirá permiso para continuar.", "The game folder is protected by Windows. It will now ask for your permission to continue."), this.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--quitar --instalar" + (this.conSmapi ? " --con-smapi" : "") + " --idioma " + Tx.Codigo + " --tienda " + this.tienda + " --juego \"" + this.motor.Juego + "\"") { UseShellExecute = true, Verb = "runas" }); this.Close(); } catch (System.ComponentModel.Win32Exception) { this.PaginaQuitar(); }
+                return;
+            }
+            var q = new Quitar(this.motor.Juego); Exception mal = null; try { q.Hacer(this.conSmapi); } catch (Exception e) { mal = e; }
+            this.Pagina(mal != null ? Tx.T("No se ha podido quitar todo", "Not everything could be removed") : Tx.T("Desinstalado", "Uninstalled"), Tx.T("Cerrar", "Close"), this.Close, null);
+            if (mal != null) Texto(mal.Message, true, Color.Firebrick); else Texto(this.conSmapi ? Tx.T("✓  El mod y SMAPI ya no están. Tus partidas siguen igual.", "✓  The mod and SMAPI are gone. Your saves are unchanged.") : Tx.T("✓  El mod ya no está. Tus partidas siguen igual.", "✓  The mod is gone. Your saves are unchanged."), true, Color.DarkGreen);
+            foreach (string n in q.Notas) Texto("•  " + n, false, Naranja, 6);
+            if (this.conSmapi)
+            {
+                if (this.tienda == Tienda.Steam) { Texto(Tx.T("Importante: si pusiste la línea de SMAPI en los parámetros de lanzamiento de Steam, bórrala. Con ella, el botón Jugar no funcionará.", "Important: if you added the SMAPI line to Steam's launch options, delete it. With it, the Play button will not work."), true, null, 6); BotonAqui(Tx.T("Abrir Propiedades en Steam", "Open Properties in Steam"), 210, delegate { Abrir("steam://gameproperties/413150"); }); this.y += this.E(42); }
+                else Texto(Tx.T("Si tu tienda abría el juego con StardewModdingAPI.exe, vuelve a poner el ejecutable de siempre.", "If your store opened the game with StardewModdingAPI.exe, set it back to the usual executable."), true);
+            }
+            Texto(Tx.T("Solo queda lo que marcaste en la guía, que lo guarda tu navegador: se borra con los datos de navegación.", "All that remains is what you ticked in the guide, stored by your browser: it goes away with your browsing data."), false, Suave);
+        }
+
         private static void Abrir(string u) { try { Process.Start(new ProcessStartInfo(u) { UseShellExecute = true }); } catch (Exception) { } }
     }
 }

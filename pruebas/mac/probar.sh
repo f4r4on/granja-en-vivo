@@ -44,4 +44,11 @@ if [ -n "$PUBLICADO" ]; then ver "se actualiza desde GitHub" 'grep -q "✔" "$HO
 echo "--- ventanas"
 "$I" --idioma es --origen "$ZIP" > "$F/v1.txt" 2>&1 & sleep 20; screencapture -x "$FOTOS/tienda.png"; pgrep -fl osascript; ver "pregunta la tienda" 'pgrep -f "osascript.*tienda"'; pkill osascript; wait %% 2>/dev/null
 "$I" --idioma es --origen "$ZIP" --juego "$F" > "$F/v2.txt" 2>&1 & V=$!; for k in $(seq 60); do pgrep -f "osascript.*instalado" >/dev/null && break; sleep 1; done; sleep 2; screencapture -x "$FOTOS/final.png"; ver "avisa al terminar" 'pgrep -f "osascript.*instalado"'; pkill osascript; wait $V; tail -5 "$F/v2.txt"
+echo "--- desinstalador"; Q="$F/bajado/Desinstalar Granja en vivo.command"
+mkdir -p "$M/Mods/Otro" "$M/save-backups"; echo '{"UniqueID": "alguien.Otro"}' > "$M/Mods/Otro/manifest.json"; touch "$M/save-backups/copia.zip"
+"$Q" --sin-ventanas --idioma es --juego "$F/Stardew Valley.app"
+ver "quita el mod y deja SMAPI" '[ -x "$Q" ] && [ ! -e "$G" ] && [ ! -e "$HOME/Library/Application Support/GranjaEnVivo" ] && [ -f "$M/StardewModdingAPI.dll" ]'
+"$Q" --sin-ventanas --con-smapi --idioma en --juego "$F"
+ver "quita SMAPI y devuelve el original" '[ ! -e "$M/StardewModdingAPI.dll" ] && [ ! -e "$M/smapi-internal" ] && grep -q original "$M/StardewValley" && [ -x "$M/StardewValley" ] && [ ! -e "$M/StardewValley-original" ]'
+ver "deja otros mods y las copias" '[ -f "$M/Mods/Otro/manifest.json" ] && [ -f "$M/save-backups/copia.zip" ] && [ ! -e "$M/Mods/SaveBackup" ]'
 [ $MAL = 0 ] && echo "TODO BIEN" || echo "HAY FALLOS"; exit $MAL

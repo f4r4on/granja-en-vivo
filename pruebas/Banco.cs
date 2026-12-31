@@ -40,7 +40,9 @@ static class Banco
     {
         public Contenido(string r) : base(new Servicios(), r) { }
         static bool Tex(Type t) { return t == typeof(Microsoft.Xna.Framework.Graphics.Texture2D); }
-        static T Vacia<T>() { object o = FormatterServices.GetUninitializedObject(typeof(T)); GC.SuppressFinalize(o); return (T)o; }
+        static T Vacia<T>() { object o = FormatterServices.GetUninitializedObject(typeof(T)); GC.SuppressFinalize(o);
+            foreach (FieldInfo c in typeof(T).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)) if (c.FieldType == typeof(int) && (c.Name == "width" || c.Name == "height" || c.Name == "ActualWidth" || c.Name == "ActualHeight" || c.Name.Contains("ActualWidth") || c.Name.Contains("ActualHeight"))) c.SetValue(o, 512);
+            return (T)o; }
         public override T Load<T>(string n) { return Tex(typeof(T)) ? Vacia<T>() : base.Load<T>(n); }
         public override T Load<T>(string n, LanguageCode l) { return Tex(typeof(T)) ? Vacia<T>() : base.Load<T>(n, l); }
         public override LocalizedContentManager CreateTemporary() { return new Contenido(this.RootDirectory); }
@@ -218,6 +220,8 @@ static class Banco
         Ver("logros: envios", pct("34") == Math.Round((double)Utility.getFarmerItemsShippedPercent(yo), 4), pct("34").ToString());
         Console.WriteLine("  logros " + Json.Texto(lo["hechos"]) + " " + Json.Texto(cu));
 
+        PruebasExtras(lector, yo, a);
+
         // 7. El mod completo con un SMAPI simulado
         var h = new Ayudante { DirectoryPath = Path.Combine(Path.GetDirectoryName(a[3]), "mod") }; Directory.CreateDirectory(h.DirectoryPath);
         string yaEstaba = Path.Combine(h.DirectoryPath, "guardado.js"); if (File.Exists(yaEstaba)) File.Delete(yaEstaba);
@@ -291,6 +295,88 @@ static class Banco
         Ver("sin errores en el registro", h.Errores == 0);
     }
 
+    /// <summary>Efectos, mariposa, tablones, maestrías, amistad y contenido de otros mods.</summary>
+    static void PruebasExtras(Lector lector, Farmer yo, string[] a)
+    {
+        // Mariposa: el propio juego la coloca y debe estar donde dice el panel
+        Ver("sin bendición no hay mariposa", lector.Leer().Contains("\"mariposa\":null"));
+        if (Game1.buffsDisplay == null) Game1.buffsDisplay = (StardewValley.Menus.BuffsDisplay)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(StardewValley.Menus.BuffsDisplay));
+        foreach (FieldInfo c in typeof(StardewValley.Menus.BuffsDisplay).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+            if (c.FieldType.GetConstructor(Type.EmptyTypes) != null && c.FieldType.IsGenericType && c.GetValue(Game1.buffsDisplay) == null) c.SetValue(Game1.buffsDisplay, Activator.CreateInstance(c.FieldType));
+        foreach (Buff b in new[] { new Buff("statue_of_blessings_6"), new Buff("statue_of_blessings_3"), new Buff("dwarfStatue_2") }) yo.applyBuff(b);
+        MethodInfo poner = typeof(GameLocation).GetMethod("tryAddPrismaticButterfly", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+        foreach (string z in Extras.Zonas)
+        {
+            GameLocation l = Game1.getLocationFromName(z); l.mapPath.Value = "Maps\\" + z; l.map = new Contenido(Path.Combine(a[0], "Content")).Load<xTile.Map>(l.mapPath.Value);
+            Poner(typeof(GameLocation), "loadedMapPath", l.mapPath.Value, l);
+        }
+        GameLocation donde = yo.currentLocation; uint antes = Game1.stats.DaysPlayed; int bien = 0, dias = 60; string mal = ""; var vistas = new HashSet<string>();
+        for (int d = 1; d <= dias; d++)
+        {
+            Game1.stats.DaysPlayed = (uint)d; yo.currentLocation = donde; var p = (Obj)Extras.Mariposa(yo); int puestas = 0; bool ok = true; string real = "";
+            foreach (string z in Extras.Zonas)
+            {
+                GameLocation l = Game1.getLocationFromName(z); l.critters = new List<StardewValley.BellsAndWhistles.Critter>(); poner.Invoke(l, null);
+                foreach (var c in l.critters)
+                {
+                    puestas++; real = "" + c.position / 64; ok &= z == (string)p["l"] && (int)(c.position.X / 64) == (int)p["x"] && (int)(c.position.Y / 64) == (int)p["y"];
+                    yo.currentLocation = l; var v = (Obj)Extras.Mariposa(yo); ok &= (bool)v["vista"] && (string)v["l"] == z; vistas.Add(z);
+                }
+                l.critters = null;
+            }
+            if (ok && puestas == 1) bien++; else mal += d + ":" + p["l"] + "/" + puestas + " " + p["x"] + "," + p["y"] + " juego " + real + "; ";
+        }
+        Game1.stats.DaysPlayed = antes; yo.currentLocation = donde;
+        Ver("mariposa: zona y casilla como el juego (" + dias + " días, " + vistas.Count + " zonas)", bien == dias, mal);
+        string e = lector.Leer();
+        Ver("efectos de las estatuas", e.Contains("\"id\":\"statue_of_blessings_3\"") && e.Contains("\"id\":\"dwarfStatue_2\"") && !e.Contains("{0}"), Trozo(e, "\"bufos\"", 420));
+        yo.applyBuff(new Buff("statue_of_blessings_0")); yo.applyBuff(new Buff("statue_of_blessings_1")); e = lector.Leer();
+        Ver("lo que suma cada efecto", e.Contains("\"Speed\":") && e.Contains("\"LuckLevel\":1"));
+        yo.applyBuff(new Buff("statue_of_blessings_2")); Ver("energía infinita al regar", lector.Leer().Contains("\"usos\":-1"), Trozo(lector.Leer(), "\"riego\"", 200)); yo.buffs.Remove("statue_of_blessings_2");
+        yo.buffs.Remove("statue_of_blessings_6"); Ver("mariposa atrapada, desaparece", lector.Leer().Contains("\"mariposa\":null"));
+
+        // Tablones
+        yo.questLog.Clear(); var q = new StardewValley.Quests.ItemDeliveryQuest(); q.target.Value = "Penny"; q.ItemId.Value = "(O)24"; q.number.Value = 2; q.dailyQuest.Value = true; q.daysLeft.Value = 2;
+        q.parts.Clear(); q.dialogueparts.Clear(); Poner(typeof(StardewValley.Quests.Quest), "_loadedDescription", true, q); q.questTitle = "Encargo"; q.questDescription = "Trae chirivías"; q.currentObjective = "Lleva 2"; Poner(typeof(StardewValley.Network.NetWorldState), "<QuestOfTheDay>k__BackingField", q, Game1.netWorldState.Value); e = lector.Leer();
+        Ver("necesito ayuda", e.Contains("\"quien\":\"Penny\",\"q\":\"(O)24\"") && e.Contains("\"aceptada\":false"), Trozo(e, "\"ayuda\"", 300));
+        yo.questLog.Add(q); yo.acceptedDailyQuest.Value = true; e = lector.Leer();
+        Ver("petición aceptada, fuera del diario", e.Contains("\"aceptada\":true,\"activas\":[{") && e.Contains("\"encargos\":[]"));
+        yo.team.availableSpecialOrders.Clear(); yo.team.availableSpecialOrders.Add(StardewValley.SpecialOrders.SpecialOrder.GetSpecialOrder("Clint", 1)); yo.team.availableSpecialOrders.Add(StardewValley.SpecialOrders.SpecialOrder.GetSpecialOrder("Willy", 1));
+        yo.team.AddSpecialOrder("Robin2", 1, false); e = lector.Leer();
+        Ver("pedidos especiales", e.Contains("\"k\":\"Clint\"") && e.Contains("\"k\":\"Willy\"") && e.Contains("\"k\":\"Robin2\""), Trozo(e, "\"pedidos\"", 900));
+
+        // Maestrías
+        yo.stats.Set("MasteryExp", 26000); yo.stats.Set("mastery_1", 1); e = lector.Leer();
+        Ver("maestrías", e.Contains("\"exp\":26000,\"nivel\":2,") && e.Contains("\"hechas\":[false,true,false,false,false]"), Trozo(e, "\"maestrias\"", 160));
+
+        // Amistad: sube y baja con el juego
+        if (!yo.friendshipData.ContainsKey("Penny")) yo.friendshipData.Add("Penny", new Friendship(0));
+        NPC penny = Game1.getCharacterFromName("Penny"); yo.friendshipData["Penny"].Points = 1000; yo.changeFriendship(20, penny); Ver("la amistad sube", yo.friendshipData["Penny"].Points > 1000 && lector.Leer().Contains("\"Penny\":" + yo.friendshipData["Penny"].Points));
+        yo.changeFriendship(-300, penny); Ver("la amistad baja", yo.friendshipData["Penny"].Points < 1000 && lector.Leer().Contains("\"Penny\":" + yo.friendshipData["Penny"].Points));
+        Game1.NPCGiftTastes = DataLoader.NpcGiftTastes(Game1.content);
+        Item soso = null; foreach (string id in new[] { "(O)388", "(O)390", "(O)286", "(O)176", "(O)16", "(O)334" }) { Item i = ItemRegistry.Create(id); if (penny.getGiftTasteForThisItem(i) == 8) soso = i; }
+        Console.WriteLine("  neutro para Penny: " + (soso == null ? "-" : soso.DisplayName));
+
+        // Sin otros mods, nada del juego debe parecer de otro mod
+        var co = new HashSet<string>(); var cv = new HashSet<string>(); OtrosMods.Conocidos(File.ReadAllText(Path.Combine(a[1], "panel.html")), co, cv);
+        var limpio = new Otros(co.ToList(), cv.ToList()); string nada = null; int vl = 0; while (nada == null && vl++ < 5000) nada = limpio.Seguir(10);
+        Ver("sin otros mods, nada de más (" + co.Count + " objetos, " + cv.Count + " vecinos)", nada != null && nada.StartsWith("{\"items\":[],") && nada.EndsWith("\"vecinos\":[]}"), (nada ?? "nulo").Substring(0, Math.Min(900, (nada ?? "nulo").Length)));
+
+        // Otros mods: un objeto, uno roto y un vecino que la guía no conoce
+        Game1.objectData["Prueba.Mod_Baya"] = new StardewValley.GameData.Objects.ObjectData { Name = "Prueba.Mod_Baya", DisplayName = "Baya lunar", Description = "De otro mod", Type = "Basic", Category = -79, Price = 123, Edibility = 20 };
+        Game1.objectData["Prueba.Mod_Rota"] = new StardewValley.GameData.Objects.ObjectData { Name = null, DisplayName = null, Texture = "No\\Existe" };
+        var ficha = new StardewValley.GameData.Characters.CharacterData { DisplayName = "Luna", BirthSeason = Season.Summer, BirthDay = 9, CanBeRomanced = true }; Game1.characterData["Prueba.Mod_Luna"] = ficha;
+        ItemRegistry.ResetCache();
+        var ob = new List<string>(); foreach (var t in ItemRegistry.ItemTypes) foreach (string id in t.GetAllIds()) if (!id.StartsWith("Prueba")) ob.Add(t.Identifier + id);
+        var otros = new Otros(ob, Game1.characterData.Keys.Where(k => k != "Prueba.Mod_Luna").ToList()); string r = null; int vueltas = 0; while (r == null && vueltas++ < 2000) r = otros.Seguir(10);
+        Ver("objeto de otro mod", r != null && r.Contains("\"n\":\"Baya lunar\"") && r.Contains("\"p\":123"), (r ?? "").Substring(0, Math.Min(400, (r ?? "").Length)));
+        Ver("vecino de otro mod", r != null && r.Contains("\"id\":\"Prueba.Mod_Luna\",\"n\":\"Luna\",\"bs\":1,\"bd\":9"));
+        File.WriteAllText(a[3].Replace(".json", "-otros.js"), "window.OTROS={\"sello\":\"prueba\"," + r.Substring(1) + ";");
+        yo.addItemToInventory(ItemRegistry.Create("(O)Prueba.Mod_Baya", 3)); Ver("la partida se lee igual con otros mods", lector.Leer().Contains("\"fallos\":[]"), Trozo(lector.Leer(), "\"fallos\"", 200));
+        lector.Sello = "prueba"; yo.applyBuff(new Buff("statue_of_blessings_6")); File.WriteAllText(a[3].Replace(".json", "-ejemplo.json"), lector.Leer());
+        foreach (string id in yo.buffs.AppliedBuffs.Keys.ToList()) yo.buffs.Remove(id);
+    }
+
     class Ayudante : StardewModdingAPI.IModHelper, StardewModdingAPI.IMonitor, StardewModdingAPI.Events.IModEvents, StardewModdingAPI.Events.IGameLoopEvents, StardewModdingAPI.IInputHelper, StardewModdingAPI.Events.IDisplayEvents, StardewModdingAPI.Events.IInputEvents
     {
         public string DirectoryPath { get; set; } public int Errores;
@@ -316,5 +402,5 @@ static class Banco
         return File.Exists(f) ? File.ReadAllText(f) : "";
     }
 
-    static string Trozo(string s, string de, int n) { int i = s.IndexOf(de); return i < 0 ? "" : s.Substring(i, n); }
+    static string Trozo(string s, string de, int n) { int i = s.IndexOf(de); return i < 0 ? "" : s.Substring(i, Math.Min(n, s.Length - i)); }
 }

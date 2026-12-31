@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/f4r4on/granja-en-vivo/main/instalad
 - **Si el juego se actualiza y se abre sin mods:** la actualización ha quitado SMAPI. Abre otra vez el instalador.
 - **Si no puede escribir en la carpeta del juego:** activa Terminal en **Ajustes del Sistema → Privacidad y seguridad → Gestión de apps**.
 - **Dónde está:** en `Contents/MacOS/Mods/GranjaEnVivo`, dentro de la carpeta o la aplicación del juego. Para actualizar a mano, abre ahí `Actualizar.command`.
-- **Quitarlo:** borra esa carpeta, `~/Library/Application Support/GranjaEnVivo` (unos 80 MB de herramientas) y el icono.
+- **Quitarlo:** en el mismo zip viene **Desinstalar Granja en vivo**. Se abre igual que el instalador, y puede quitar también SMAPI.
 - **Diferencias con Windows:** no hay versión sin conexión ni opción de Vortex, y con otra versión del juego el mod no se vuelve a compilar: el panel dice qué no se puede leer.
 
 ### Idioma
@@ -108,7 +108,7 @@ No hace falta instalar nada más. El instalador usa copias de [Node.js](https://
 - **Actualizar a mano:** abre `Actualizar.exe`, en la carpeta del mod, o el instalador que ya tengas. Siempre buscan la última versión, no hay que volver a descargarlos.
 - **Desde la 0.7.0:** esa versión aún no se actualiza sola; abre el instalador una vez más.
 - **Si se actualiza el juego:** el mod lo detecta al arrancar y rehace la guía solo.
-- **Quitarlo:** borra la carpeta `Mods\GranjaEnVivo` del juego, `%LOCALAPPDATA%\GranjaEnVivo` y el acceso directo.
+- **Quitarlo:** abre [Desinstalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Desinstalar-Granja-en-vivo.exe), o el instalador y pulsa **Desinstalar el mod…**. Te enseña lo que va a borrar y pregunta si quieres quitar también SMAPI. No toca tus partidas, las copias de seguridad de SMAPI ni otros mods. Si quitas SMAPI y usas Steam, borra después la línea de los parámetros de lanzamiento: con ella, Jugar no funciona.
 
 ### Compilarlo tú mismo
 
@@ -149,8 +149,10 @@ Steam abre por defecto el juego sin mods. Para que el botón **Jugar** use SMAPI
 - **Riego y energía:** cuántas plantas puedes regar con la energía que tienes.
 - **Dinero:** el que tienes, el que cobrarás por la caja de ventas y el total de mañana.
 - **Cultivos:** cuánto falta a cada uno y cuáles no llegan antes del cambio de estación.
-- **Máquinas, animales, misiones y buscador de cofres.**
-- **Logros:** los 49, con sus requisitos, cómo conseguirlos, cuánto llevas y qué te falta.
+- **Qué pide la gente:** la petición de «Necesito ayuda», los pedidos especiales y tus misiones, con lo que llevas de cada uno.
+- **Efectos:** los que tienes activos, qué suman y cuánto les queda. Si te toca la Bendición de la Mariposa, dónde está la mariposa prismática.
+- **Máquinas, animales y buscador de cofres.**
+- **Logros:** los 49, con sus requisitos, cómo conseguirlos, cuánto llevas y qué te falta. Y una lista de easter eggs, tapada para no destripar nada.
 - **La guía completa**, sincronizada con tu partida: precios, objetos, aldeanos, mapa, peces, museo, Centro Cívico, misiones, festivales y mejoras.
 
 ### Acceso directo «Mi granja»
@@ -186,6 +188,13 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 - Los botones del juego son para ratón; con mando, el cursor no salta a ellos.
 - Los nombres de los logros que solo existen en Steam o GOG no se guardan en la partida: el mod los deduce con las mismas condiciones que usa el juego.
 
+## Con otros mods
+
+- **Objetos y vecinos de otros mods:** el mod los detecta al cargar la partida y los añade a la guía, con su dibujo, precio, cumpleaños, casa y gustos. Salen marcados como «De otro mod».
+- **Lo que no aparece:** sus rutinas, sus escenas, dónde se consiguen los objetos y los planos de lugares nuevos.
+- **Si otro mod cambia algo que ya existía** (un precio, un gusto), la guía sigue mostrando lo del juego original. El panel «En vivo» sí usa los datos de tu partida.
+- **Probado con contenido simulado**, incluido un objeto defectuoso, no con mods concretos.
+
 ## Otras versiones del juego
 
 - **Más nueva que la 1.6.15:** la guía incluye los objetos, vecinos y logros nuevos que pueda leer. El mod se vuelve a compilar contra tu juego.
@@ -207,11 +216,12 @@ SMAPI crea `config.json` en la carpeta del mod la primera vez:
 | `generador-guia/` | Crea la guía a partir del juego instalado; tiene su propio README |
 | `web/` | Pestaña «En vivo»; `node web/crear-panel.js` la añade a una copia de la guía |
 | `pruebas/` | `probar.ps1` abre una copia de una partida con las clases del juego, sin ventana. Con `-Anotar <carpeta del mod>` la registra como último guardado. Espera `pruebas/salida/partida/<nombre>.xml` (copia de tu partida sin el bloque `<options>`) |
-| `instalador/` | Instalador para Windows (C#, usa el .NET Framework que ya trae) |
-| `instalador/mac/` | Instalador para macOS (`Instalar.command` y `instalar.js`) e icono del escritorio (`mi-granja.sh`) |
+| `instalador/` | Instalador y desinstalador para Windows (C#, usa el .NET Framework que ya trae) |
+| `instalador/mac/` | Instalador para macOS (`Instalar.command` y `instalar.js`), desinstalador (`Desinstalar.command`) e icono del escritorio (`mi-granja.sh`) |
 | `pruebas/mac/` | Pruebas en macOS con un juego de mentira; se ejecutan [en GitHub](.github/workflows/mac.yml) |
-| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los cuatro archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
+| `publicar.ps1` | Crea en `dist/publicar` las descargas de cada versión. Los cinco archivos de `con-internet` se publican en la release `vX.Y.Z`; al hacerlo, [una automatización](.github/workflows/sin-conexion.yml) monta la descarga sin conexión y la publica aparte, en `vX.Y.Z-sin-conexion`. Después hay que cambiar su enlace en los dos README |
 | `pruebas/versiones.js` | Quita y añade datos del juego y comprueba que la guía se sigue creando |
+| `pruebas/probar-quitar.ps1` | Prueba el desinstalador en un juego de mentira |
 | `preparar.ps1` | Hace los cuatro pasos: guía, compilar, panel e instalar |
 | `compilar.ps1`, `instalar.ps1` | Los pasos por separado |
 

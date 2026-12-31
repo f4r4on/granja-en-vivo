@@ -21,6 +21,11 @@ namespace GranjaEnVivo
         public static string Partida() { return Game1.uniqueIDForThisGame.ToString(); }
         /// <returns>Plantas por regar y plantas listas.</returns>
         public static int[] Contar() { Resumen r = lector.Contar(); return new[] { r.PorRegar, r.Listas }; }
+        private static Otros otros;
+        /// <summary>Reúne lo que la guía no conoce. Se llama una vez por segundo hasta que devuelve algo.</summary>
+        /// <param name="objetos">Los que sí conoce, para empezar de nuevo; null para seguir.</param>
+        public static string Otros(ICollection<string> objetos, ICollection<string> vecinos) { if (objetos != null) otros = new Otros(objetos, vecinos); return otros == null ? null : otros.Seguir(10); }
+        public static void Sello(string sello) { lector.Sello = sello; }
         public static void Mensaje(string texto) { Game1.addHUDMessage(new HUDMessage(texto)); }
         public static void Botones(IModHelper helper, Action abrir, Action<string, Exception> error) { new Botones(helper, abrir, error); }
     }

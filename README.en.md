@@ -49,7 +49,7 @@ curl -fsSL https://raw.githubusercontent.com/f4r4on/granja-en-vivo/main/instalad
 - **If the game updates and opens without mods:** the update removed SMAPI. Open the installer again.
 - **If it cannot write to the game folder:** turn on Terminal in **System Settings → Privacy & Security → App Management**.
 - **Where it is:** in `Contents/MacOS/Mods/GranjaEnVivo`, inside the game's folder or app. To update by hand, open `Actualizar.command` there.
-- **Remove it:** delete that folder, `~/Library/Application Support/GranjaEnVivo` (about 80 MB of tools) and the icon.
+- **Remove it:** the same zip includes **Desinstalar Granja en vivo** (the uninstaller). It opens the same way as the installer, and can also remove SMAPI.
 - **Differences from Windows:** there is no offline version or Vortex option, and with another game version the mod is not recompiled: the panel says what cannot be read.
 
 ### Language
@@ -107,7 +107,7 @@ Nothing else to install. The installer uses copies of [Node.js](https://nodejs.o
 - **Updating the mod:** automatic. When the game starts, it checks this GitHub for a new version, installs it in the background and uses it the next time you play. It sends none of your data. Your settings and saves are kept. To turn it off, set `ActualizarSolo` to `false`.
 - **Updating by hand:** open `Actualizar.exe`, in the mod folder, or the installer you already have.
 - **When the game is updated:** the mod notices at startup and rebuilds the guide by itself.
-- **Removing it:** delete the game's `Mods\GranjaEnVivo` folder, `%LOCALAPPDATA%\GranjaEnVivo` and the shortcut.
+- **Removing it:** open [Desinstalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Desinstalar-Granja-en-vivo.exe) (the uninstaller), or the installer and click **Uninstall the mod…**. It shows what it will delete and asks whether to remove SMAPI too. It doesn't touch your saves, SMAPI's backups or other mods. If you remove SMAPI and use Steam, delete the line in the launch options afterwards: with it, Play doesn't work.
 
 ### Build it yourself
 
@@ -148,8 +148,10 @@ By default Steam opens the game without mods. To make the **Play** button use SM
 - **Watering and energy:** how many plants you can water with the energy you have.
 - **Money:** what you have, what the shipping bin will pay and tomorrow's total.
 - **Crops:** how long each one needs and which won't be ready before the season changes.
-- **Machines, animals, quests and a chest search.**
-- **Achievements:** all 49, with their requirements, how to get them, your progress and what is missing.
+- **What people need:** the “Help Wanted” request, special orders and your quests, with your progress.
+- **Effects:** the ones you have, what they add and how long they last. If you get the Blessing Of The Butterfly, where the prismatic butterfly is.
+- **Machines, animals and a chest search.**
+- **Achievements:** all 49, with their requirements, how to get them, your progress and what is missing. Plus a list of easter eggs, hidden to avoid spoilers.
 - **The full guide**, in sync with your save: prices, items, villagers, map, fish, museum, Community Center, quests, festivals and upgrades.
 
 **“My farm” shortcut.** If the game is open with the mod, it opens the live panel; if not, your last save. If you delete it, it doesn't come back unless you delete `acceso-directo-creado.txt` from the mod folder.
@@ -179,6 +181,13 @@ SMAPI creates `config.json` in the mod folder the first time:
 - The in-game buttons are made for the mouse; with a controller, the cursor doesn't snap to them.
 - Achievements that only exist on Steam or GOG are not stored in the save: the mod works them out with the same conditions the game uses.
 - The names of files, settings and code comments are in Spanish.
+
+## With other mods
+
+- **Items and villagers from other mods:** the mod finds them when a save loads and adds them to the guide, with their picture, price, birthday, home and tastes. They are marked “From another mod”.
+- **What is not shown:** their routines, their events, where to get the items and plans of new places.
+- **If another mod changes something that already existed** (a price, a taste), the guide still shows the original game's. The “Live” panel does use your save's data.
+- **Tested with simulated content**, including a broken item, not with specific mods.
 
 ## Other game versions
 

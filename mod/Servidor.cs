@@ -65,6 +65,10 @@ namespace GranjaEnVivo
                 case "/guardado.js":
                     Enviar(r, "text/javascript; charset=utf-8", File.Exists(this.guardado) ? File.ReadAllBytes(this.guardado) : new byte[0]);
                     break;
+                case "/otros.js":
+                    string otros = Path.Combine(this.carpeta, OtrosMods.Nombre);
+                    Enviar(r, "text/javascript; charset=utf-8", File.Exists(otros) ? File.ReadAllBytes(otros) : new byte[0]);
+                    break;
                 case "/": case "/panel.html": case "/panel-en.html":
                     string n = c.Request.Url.AbsolutePath.Substring(1), panel = Path.Combine(this.carpeta, n == "" ? Idioma.Panel : n);
                     if (!File.Exists(panel)) panel = Path.Combine(this.carpeta, "panel.html");

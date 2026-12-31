@@ -8,6 +8,8 @@ ESPAÑOL
    archivo, pulsa "Abrir igualmente".
    En macOS 14 o anterior: clic derecho en el archivo → Abrir.
 3. Sigue las ventanas. Necesita internet.
+Para quitarlo: "Desinstalar Granja en vivo.command", con los mismos pasos.
+Puede quitar también SMAPI. Tus partidas no se tocan.
 
 ENGLISH
 1. Double-click "Instalar Granja en vivo.command".
@@ -17,5 +19,7 @@ ENGLISH
    click "Open Anyway".
    On macOS 14 or earlier: right-click the file → Open.
 3. Follow the windows. It needs an internet connection.
+To remove it: "Desinstalar Granja en vivo.command", same steps.
+It can also remove SMAPI. Your saves are not touched.
 
 https://github.com/f4r4on/granja-en-vivo

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using StardewModdingAPI;
@@ -14,7 +15,8 @@ namespace GranjaEnVivo
         public readonly Func<string> Leer, Partida;
         public readonly Func<int[]> Contar;
         public readonly Func<string, string> Idioma;
-        public readonly Action<string> Mensaje;
+        public readonly Action<string> Mensaje, Sello;
+        public readonly Func<ICollection<string>, ICollection<string>, string> Otros;
         public readonly Action<IModHelper, Action, Action<string, Exception>> Botones;
 
         public Juego(string carpeta, Action<string, Exception> error)
@@ -24,6 +26,7 @@ namespace GranjaEnVivo
             this.Contar = Metodo<Func<int[]>>(t, "Contar"); this.Mensaje = Metodo<Action<string>>(t, "Mensaje");
             this.Botones = Metodo<Action<IModHelper, Action, Action<string, Exception>>>(t, "Botones");
             this.Idioma = Metodo<Func<string, string>>(t, "Idioma");
+            this.Otros = Metodo<Func<ICollection<string>, ICollection<string>, string>>(t, "Otros"); this.Sello = Metodo<Action<string>>(t, "Sello");
             Metodo<Action<Action<string, Exception>>>(t, "Iniciar")(error);
         }
 

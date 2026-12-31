@@ -25,7 +25,7 @@ namespace InstaladorGranja
         private const string NodeUrl = "https://nodejs.org/dist/v22.24.0/node-v22.24.0-win-x64.zip", NodeSha256 = "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366";
         private const string NetUrl = "https://builds.dotnet.microsoft.com/dotnet/Runtime/8.0.34/dotnet-runtime-8.0.34-win-x64.zip", NetSha512 = "d86d165a29dcdb71df23dd150a3fc5db6386fa55da5cb18c0c22889a0dab5071a3a2d852572e6cebfecf12b489870ac76243ae35665a746ed5b1011e7c68979d";
         private const string SmapiFijo = "4.5.2";
-        private static readonly string[] Datos = { "config.json", "guardado.js", "acceso-directo-creado.txt", "partidas" };
+        private static readonly string[] Datos = { "config.json", "guardado.js", "acceso-directo-creado.txt", "partidas", "idioma.txt", "otros.js" };
 
         public string Juego, Origen = Web + "/releases/latest/download/GranjaEnVivo.zip";
         /// <summary>Adaptando: lo abre el mod, sin tocar SMAPI. Actualizando: además, solo interesa si se consigue la versión nueva.</summary>
