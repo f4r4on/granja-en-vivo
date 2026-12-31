@@ -11,7 +11,7 @@ Choose **one** download:
 | Your computer | Download | Size |
 |---|---|---|
 | **Windows with internet** (recommended) | **[Instalar-Granja-en-vivo.exe](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo.exe)** | Less than 1 MB; it downloads the rest |
-| **Windows without internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.0.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, everything included. [How to use it](#without-internet) |
+| **Windows without internet** | **[GranjaEnVivo-sin-conexion.zip](https://github.com/f4r4on/granja-en-vivo/releases/download/v1.1.0-sin-conexion/GranjaEnVivo-sin-conexion.zip)** | 111 MB, everything included. [How to use it](#without-internet) |
 | **Mac** (experimental) | **[Instalar-Granja-en-vivo-Mac.zip](https://github.com/f4r4on/granja-en-vivo/releases/latest/download/Instalar-Granja-en-vivo-Mac.zip)** | Less than 1 MB; it downloads the rest. [How to use it](#mac) |
 
 They all install the same mod. `GranjaEnVivo.zip` and `GranjaEnVivo-Mac.zip`, on the releases page, are used by the installers: you don't need to download them.
